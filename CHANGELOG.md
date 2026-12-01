@@ -4,7 +4,7 @@ Newest first. Each version's section is what the pages show before an
 upgrade (and, going back, what is given up), so it says what changed for
 the people who run acme - one `## X.Y.Z - date` heading per version.
 
-## 1.0.159 - not released
+## 1.0.159 - 2026-12-01
 
 - The TLS test: the TLSA records are asked for again - 1.0.158 asked by a name the DNS part of acme does not know and said "unknown record type TLSA" for every server.
 
