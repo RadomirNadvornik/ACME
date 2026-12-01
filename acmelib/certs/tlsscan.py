@@ -661,6 +661,7 @@ def scan(host, port, sni='', store=None, budget=SCAN_S):
     out['http'] = _http(host, port, sni) if port in (443, 8443, 4443, 9443) or \
         'http/1.1' in (feat.get('alpn') or []) or 'h2' in (feat.get('alpn') or []) else None
     out['caa'] = _caa(sni or host, store)
+    out['tlsa'] = _tlsa(sni or host, port, (out['chain'] or {}).pop('_ders', []), store)
     out['vulns'] = _vulns(out, offered)
     out['rating'] = _rating(out, offered)
     out['connections'] = count['n']
@@ -729,6 +730,7 @@ def _chain(host, port, sni):
                       for i in range(0, len(base64.b64encode(d)), 64))) for d in got['chain'])
         out.update(tls=got.get('tls') or '', cipher=got.get('cipher') or '',
                    sent=len(got['chain']), alpn=got.get('alpn') or '')
+        out['_ders'] = list(got['chain'])
     except Exception as e:                              # noqa: BLE001
         out['why'] = str(e)[:300]
         return out
@@ -837,6 +839,65 @@ def _caa(name, store):
         if recs:
             out['name'], out['records'] = q, recs
             return out
+    return out
+
+
+TLSA_USAGE = {0: 'PKIX-TA (a CA of the chain, trusted as well)',
+              1: 'PKIX-EE (the server\'s certificate, trusted as well)',
+              2: 'DANE-TA (a CA of the chain, as the anchor)',
+              3: 'DANE-EE (the server\'s certificate itself)'}
+TLSA_SEL = {0: 'the whole certificate', 1: 'its public key (SPKI)'}
+TLSA_MATCH = {0: 'exactly', 1: 'SHA-256', 2: 'SHA-512'}
+
+
+def _spki_der(der):
+    from acmelib.certs import asn1 as A
+    tbs = A.parse(der)[0]
+    i = 1 if tbs[0].is_ctx(0) else 0
+    return tbs[i + 5].raw
+
+
+def _tlsa(name, port, ders, store):
+    """DANE (RFC 6698/7671): the TLSA records of _port._tcp.name, each matched against the
+    chain served; whether the answer came DNSSEC-validated (the resolver's AD bit)."""
+    out = {'name': '', 'records': [], 'dnssec': None, 'error': '', 'matches': None}
+    n = str(name or '').strip('.').lower()
+    if not n or re.match(r'^[0-9.]+\Z|:', n):
+        out['error'] = 'an IP address has no TLSA'
+        return out
+    q = '_%d._tcp.%s' % (port, n)
+    out['name'] = q
+    try:
+        from acmelib.certs import dnssets
+        m = dnssets.resolver('public', store).ask_any(q, 'TLSA', timeout=3)
+    except Exception as e:                              # noqa: BLE001
+        out['error'] = str(e)[:200]
+        return out
+    out['dnssec'] = bool(getattr(m, 'flags', 0) & 0x0020)
+    leaf = ders[0] if ders else None
+    cas = ders[1:] if ders else []
+    for rr in m.answer:
+        if getattr(rr, 'rtype', 0) != 52 or not rr.raw or len(rr.raw) < 4:
+            continue
+        u, sel, mt, data = rr.raw[0], rr.raw[1], rr.raw[2], rr.raw[3:]
+        cands = [leaf] if u in (1, 3) else cas
+        hit = False
+        for d in [c for c in cands if c]:
+            try:
+                blob = d if sel == 0 else _spki_der(d)
+            except Exception:                           # noqa: BLE001
+                continue
+            v = blob if mt == 0 else hashlib.sha256(blob).digest() if mt == 1 else \
+                hashlib.sha512(blob).digest() if mt == 2 else None
+            if v is not None and v == data:
+                hit = True
+                break
+        out['records'].append({'text': '%d %d %d %s' % (u, sel, mt, data.hex()),
+                               'usage': TLSA_USAGE.get(u, str(u)),
+                               'selector': TLSA_SEL.get(sel, str(sel)),
+                               'matching': TLSA_MATCH.get(mt, str(mt)), 'match': hit})
+    if out['records']:
+        out['matches'] = any(r['match'] for r in out['records'])
     return out
 
 

@@ -966,6 +966,11 @@
     if (hs && hs.max_age >= 15552000) note('good', 'HTTP Strict Transport Security (HSTS) with a long duration.');
     else if (hs) note('warn', 'HSTS is set, but for less than 180 days.');
     else if (r.http && !r.http.error) note('warn', 'No HTTP Strict Transport Security (HSTS).');
+    var tl = r.tlsa || {};
+    if (tl.records && tl.records.length) {
+      if (tl.matches) note(tl.dnssec ? 'good' : 'warn', tl.dnssec ? 'DANE: a TLSA record matches the certificate served, DNSSEC-validated.' : 'DANE: a TLSA record matches the certificate served - but the answer was not DNSSEC-validated by the resolver.');
+      else note('bad', 'DANE: the TLSA records match nothing the server sends - clients that check DANE refuse it.');
+    }
     if ((r.caa || {}).records && r.caa.records.length) note('good', 'A DNS CAA policy is found for this name.');
     else if (r.caa && !r.caa.error) note('warn', 'No DNS CAA policy for this name.');
     wrap.appendChild(notes);
@@ -1148,6 +1153,24 @@
       dc.appendChild(cl);
     }
     g4.appendChild(dc);
+    var tc = tcard('key', 'DANE (TLSA)', 'The certificate or key pinned in DNS (RFC 6698), matched against the chain served.');
+    if (tl.error) tc.appendChild(data('p', 'muted small', tl.error));
+    else if (!tl.records || !tl.records.length) tc.appendChild(data('p', 'muted small', tr('No TLSA record at {0}.').replace('{0}', tl.name || '')));
+    else {
+      tc.appendChild(kv([['Asked', tl.name], ['DNSSEC-validated', yesNo(tl.dnssec)], ['Matches', yesNo(tl.matches)]]));
+      var tll = el('div', 'cv-tlsa');
+      tl.records.forEach(function (x) {
+        var row = el('div', 'cv-tlsa-r ' + (x.match ? 'ok' : 'bad'));
+        row.appendChild(icon(x.match ? 'check' : 'close', 14));
+        var w = el('div', '');
+        w.appendChild(data('code', '', x.text));
+        w.appendChild(el('span', 'muted small', x.usage + ' · ' + x.selector + ' · ' + x.matching));
+        row.appendChild(w);
+        tll.appendChild(row);
+      });
+      tc.appendChild(tll);
+    }
+    g4.appendChild(tc);
     panes.http.appendChild(g4);
     Object.keys(panes).forEach(function (k) { wrap.appendChild(panes[k]); });
     pane.appendChild(wrap);

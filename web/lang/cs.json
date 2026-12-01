@@ -80863,6 +80863,66 @@
   "z_3912": {
    "source": "two servers are being tested already: try again in a minute",
    "text": "už se testují dva servery: zkuste to za minutu"
+  },
+  "z_3913": {
+   "source": "DANE: a TLSA record matches the certificate served, DNSSEC-validated.",
+   "text": "DANE: záznam TLSA odpovídá poskytovanému certifikátu, ověřeno DNSSEC."
+  },
+  "z_3914": {
+   "source": "DANE: a TLSA record matches the certificate served - but the answer was not DNSSEC-validated by the resolver.",
+   "text": "DANE: záznam TLSA odpovídá poskytovanému certifikátu – ale resolver odpověď neověřil přes DNSSEC."
+  },
+  "z_3915": {
+   "source": "DANE: the TLSA records match nothing the server sends - clients that check DANE refuse it.",
+   "text": "DANE: záznamy TLSA neodpovídají ničemu, co server posílá – klienti, kteří DANE ověřují, ho odmítnou."
+  },
+  "z_3916": {
+   "source": "DANE (TLSA)",
+   "text": "DANE (TLSA)"
+  },
+  "z_3917": {
+   "source": "The certificate or key pinned in DNS (RFC 6698), matched against the chain served.",
+   "text": "Certifikát nebo klíč připnutý v DNS (RFC 6698), porovnaný s poskytovaným řetězcem."
+  },
+  "z_3918": {
+   "source": "DNSSEC-validated",
+   "text": "Ověřeno DNSSEC"
+  },
+  "z_3919": {
+   "source": "Matches",
+   "text": "Odpovídá"
+  },
+  "z_3920": {
+   "source": "an IP address has no TLSA",
+   "text": "IP adresa nemá TLSA"
+  },
+  "z_3921": {
+   "source": "PKIX-TA (a CA of the chain, trusted as well)",
+   "text": "PKIX-TA (CA z řetězce, zároveň důvěryhodná)"
+  },
+  "z_3922": {
+   "source": "PKIX-EE (the server's certificate, trusted as well)",
+   "text": "PKIX-EE (certifikát serveru, zároveň důvěryhodný)"
+  },
+  "z_3923": {
+   "source": "DANE-TA (a CA of the chain, as the anchor)",
+   "text": "DANE-TA (CA z řetězce jako kotva)"
+  },
+  "z_3924": {
+   "source": "DANE-EE (the server's certificate itself)",
+   "text": "DANE-EE (samotný certifikát serveru)"
+  },
+  "z_3925": {
+   "source": "the whole certificate",
+   "text": "celý certifikát"
+  },
+  "z_3926": {
+   "source": "its public key (SPKI)",
+   "text": "jeho veřejný klíč (SPKI)"
+  },
+  "z_3927": {
+   "source": "exactly",
+   "text": "přesně"
   }
  },
  "patterns": {
@@ -112941,6 +113001,10 @@
   "pz_1483": {
    "source": "the server speaks none of SSL 2 to TLS 1.3 here: {0}",
    "text": "server tu nemluví nic od SSL 2 po TLS 1.3: {0}"
+  },
+  "pz_1484": {
+   "source": "No TLSA record at {0}.",
+   "text": "Na {0} není žádný záznam TLSA."
   }
  },
  "rich": {
