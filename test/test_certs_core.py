@@ -460,6 +460,88 @@ class CertsCore(unittest.TestCase):
         self.assertEqual(st, 401, err)
         self.assertEqual(len(self.ok('GET', '/api/certs').get('rows') or []), before)
 
+    def test_04d_show_a_certificate_from_the_network(self):
+        """1.0.156: what a server serves (the whole chain of its handshake) or a file at an
+        address - a certificate administrator's, nothing kept."""
+        import http.server
+        import ssl
+        import socket
+        import subprocess
+        import threading
+        d = tempfile.mkdtemp(prefix='acme-online-')
+        key, crt = os.path.join(d, 'k.pem'), os.path.join(d, 'c.pem')
+        subprocess.run(['openssl', 'req', '-x509', '-newkey', 'ec', '-pkeyopt',
+                        'ec_paramgen_curve:P-256', '-nodes', '-keyout', key, '-out', crt,
+                        '-days', '30', '-subj', '/CN=online.example.test', '-addext',
+                        'subjectAltName=DNS:online.example.test'], check=True,
+                       capture_output=True, timeout=60)
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ctx.load_cert_chain(crt, key)
+        ls = socket.socket()
+        ls.bind(('127.0.0.1', 0))
+        ls.listen(5)
+        port = ls.getsockname()[1]
+
+        def serve():
+            for _ in range(4):
+                try:
+                    c, _a = ls.accept()
+                    try:
+                        t = ctx.wrap_socket(c, server_side=True)
+                        t.close()
+                    except (ssl.SSLError, OSError):
+                        c.close()
+                except OSError:
+                    return
+        threading.Thread(target=serve, daemon=True).start()
+        with open(crt, 'rb') as fh:
+            pem = fh.read()
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_GET(self):
+                self.send_response(200 if self.path == '/ca.crt' else 404)
+                self.send_header('Content-Type', 'application/x-x509-ca-cert')
+                self.end_headers()
+                if self.path == '/ca.crt':
+                    self.wfile.write(pem)
+        hs = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H)
+        threading.Thread(target=hs.serve_forever, daemon=True).start()
+        try:
+            got = self.ok('POST', '/api/certs/inspect_online',
+                          {'what': 'served', 'target': '127.0.0.1:%d' % port,
+                           'sni': 'online.example.test'})
+            self.assertEqual(got['online']['host'], '127.0.0.1')
+            self.assertEqual(got['online']['sent'], 1)
+            self.assertFalse(got['online']['trusted'], 'self-signed: not trusted here')
+            self.assertIn(['DNS', 'online.example.test'], got['things'][0]['names'])
+            got = self.ok('POST', '/api/certs/inspect_online',
+                          {'what': 'file', 'target': 'http://127.0.0.1:%d/ca.crt'
+                           % hs.server_address[1]})
+            self.assertEqual(got['online']['what'], 'file')
+            self.assertEqual(got['things'][0]['cn'], 'online.example.test')
+            st, err = self.call('POST', '/api/certs/inspect_online',
+                                {'what': 'file', 'target': 'http://127.0.0.1:%d/nope'
+                                 % hs.server_address[1]}, self.admin)
+            self.assertEqual(st, 400, err)
+            self.assertIn('404', str(err))
+            st, err = self.call('POST', '/api/certs/inspect_online',
+                                {'what': 'served', 'target': '127.0.0.1:1'}, self.admin)
+            self.assertEqual(st, 400, err)
+            st, err = self.call('POST', '/api/certs/inspect_online',
+                                {'what': 'served', 'target': 'not a host!'}, self.admin)
+            self.assertEqual(st, 400, err)
+            # a reader may look at what is given, not make acme connect anywhere
+            st, err = self.call('POST', '/api/certs/inspect_online',
+                                {'what': 'served', 'target': '127.0.0.1:%d' % port}, self.ro)
+            self.assertEqual(st, 403, err)
+        finally:
+            hs.shutdown()
+            ls.close()
+            shutil.rmtree(d, ignore_errors=True)
+
     def test_04c_add_and_issue_now(self):
         # saved, the look starts issuing it at once; "issue now" then gets that job
         cid = self.ok('POST', '/api/certs/save', {'name': 'add-issue', 'names': ['ai.example.test'],

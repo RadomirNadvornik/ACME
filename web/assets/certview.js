@@ -951,6 +951,78 @@
         right.appendChild(f.ta);
         cols.appendChild(right);
         page.appendChild(cols);
+        /* or from the network (1.0.156): what a server serves, or a file at an address - a
+           certificate administrator's (it makes acme connect where it is told) */
+        var role = (typeof ME === 'object' && ME && ME.role) || '';
+        if (role === 'fulladmin' || role === 'certadmin' || role === 'tokenadmin') {
+          var on = el('div', 'cv-online');
+          var oh = el('div', 'cv-online-h');
+          oh.appendChild(icon('globe', 16));
+          oh.appendChild(el('b', '', 'or fetch it from the network'));
+          on.appendChild(oh);
+          f.what = held.what || 'served';
+          var segw = el('div', 'cv-online-seg');
+          [['served', 'What a server serves', 'TLS handshake - the whole chain it sends'], ['file', 'A file at an address', 'http(s) - a certificate, a chain, a CRL']].forEach(function (x) {
+            var bt = el('button', 'cv-oseg' + (f.what === x[0] ? ' on' : ''));
+            bt.type = 'button';
+            bt.dataset.v = x[0];
+            bt.appendChild(el('b', '', x[1]));
+            bt.appendChild(el('span', '', x[2]));
+            bt.onclick = function () {
+              f.what = x[0];
+              held.what = x[0];
+              segw.querySelectorAll('.cv-oseg').forEach(function (y) { y.classList.toggle('on', y === bt); });
+              f.target.placeholder = f.what === 'served' ? 'www.example.com or www.example.com:8443' : 'https://pki.example.com/ca.crt';
+              f.sniRow.hidden = f.what !== 'served';
+            };
+            segw.appendChild(bt);
+          });
+          on.appendChild(segw);
+          var orow = el('div', 'cv-online-row');
+          f.target = el('input', 'mono cv-online-t');
+          f.target.type = 'text';
+          f.target.id = 'cv-online-target';
+          f.target.spellcheck = false;
+          f.target.autocomplete = 'off';
+          f.target.placeholder = f.what === 'served' ? 'www.example.com or www.example.com:8443' : 'https://pki.example.com/ca.crt';
+          f.target.value = held.target || '';
+          orow.appendChild(f.target);
+          f.sniRow = el('div', 'cv-online-sni');
+          f.sni = el('input', 'mono');
+          f.sni.type = 'text';
+          f.sni.spellcheck = false;
+          f.sni.placeholder = tr('the name asked for (SNI) - empty: the address');
+          f.sni.value = held.sni || '';
+          f.sniRow.appendChild(f.sni);
+          f.sniRow.hidden = f.what !== 'served';
+          orow.appendChild(f.sniRow);
+          var fetchB = cmdButton('Fetch it', 'download', '');
+          fetchB.id = 'cv-online-go';
+          var fetchIt = function () {
+            var t = f.target.value.trim();
+            if (!t) { toast(f.what === 'served' ? 'the address of the server first' : 'the address of the file first', 'bad'); return; }
+            held.target = t;
+            held.sni = f.sni.value.trim();
+            busy(fetchB, true);
+            if (f.said) { f.said.className = 'cv-said'; f.said.textContent = tr('Asking…'); }
+            var ticket = modalTicket();
+            var capi = window.ACME_CERTS && window.ACME_CERTS.api;
+            var body = {what: f.what, target: t, sni: held.sni || undefined};
+            (capi ? capi('certs/inspect_online', body, 60) : api('certs/inspect_online', body, 60)).then(function (ans) {
+              if (!modalStill(ticket)) return;
+              show(ans);
+            }).catch(function (e) {
+              if (!modalStill(ticket)) return;
+              busy(fetchB, false);
+              if (f.said) { f.said.className = 'cv-said bad'; f.said.textContent = wordsOf(e); } else toast(wordsOf(e), 'bad');
+            });
+          };
+          fetchB.onclick = fetchIt;
+          [f.target, f.sni].forEach(function (i) { i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fetchIt(); } }); });
+          orow.appendChild(fetchB);
+          on.appendChild(orow);
+          page.appendChild(on);
+        }
         f.said = el('div', 'cv-said');
         page.appendChild(f.said);
         body.appendChild(page);
@@ -971,6 +1043,38 @@
       modal(title, function (body) {
         var before = null;
         if (ans.password && ans.password.needed) before = pwRow(ans, true);
+        if (ans.online) {
+          var ol = ans.online;
+          var box = el('div', 'cv-onl ' + (ol.what === 'served' ? (ol.trusted === false ? 'bad' : ol.trusted ? 'ok' : 'dim') : 'info'));
+          box.appendChild(icon(ol.what === 'served' ? 'globe' : 'download', 18));
+          var w = el('div', 'cv-onl-w');
+          if (ol.what === 'served') {
+            var hd = el('b', '');
+            hd.appendChild(document.createTextNode(tr('Served by') + ' '));
+            hd.appendChild(data('span', 'mono', ol.host + ':' + ol.port + (ol.sni && ol.sni !== ol.host ? ' (SNI ' + ol.sni + ')' : '')));
+            w.appendChild(hd);
+            var ln = el('div', 'small');
+            ln.appendChild(data('span', '', [ol.tls, ol.cipher].filter(Boolean).join(' · ') + ' · '));
+            ln.appendChild(el('span', '', tr('{0} certificates sent').replace('{0}', ol.sent) + (ol.whole_chain ? '' : ' - ' + tr('only the leaf is known here'))));
+            w.appendChild(ln);
+            var tw = el('div', 'small');
+            if (ol.trusted === true) tw.appendChild(el('span', 'ok', 'Trusted here for the name asked.'));
+            else if (ol.trusted === false) { tw.appendChild(el('span', 'bad', 'Not trusted here: ')); tw.appendChild(data('span', '', ol.why)); }
+            else tw.appendChild(el('span', 'muted', 'Whether it is trusted was not asked (no name).'));
+            w.appendChild(tw);
+          } else {
+            var hf = el('b', '');
+            hf.appendChild(document.createTextNode(tr('Fetched from') + ' '));
+            hf.appendChild(data('span', 'mono', ol.url));
+            w.appendChild(hf);
+            w.appendChild(data('div', 'small muted', [ol.type, Math.max(1, Math.round(ol.size / 1024)) + ' kB'].filter(Boolean).join(' · ')));
+          }
+          box.appendChild(w);
+          var wrap = el('div', '');
+          wrap.appendChild(box);
+          if (before) wrap.appendChild(before);
+          before = wrap;
+        }
         CV.render(body, ans, {before: before});
       }, [{words: 'Show another', icon: 'refresh', left: true, go: function () { held = {b64: '', name: '', text: ''}; f = {}; form(null); }},
           {words: 'Close', close: true, cls: 'primary'}], 'certview');

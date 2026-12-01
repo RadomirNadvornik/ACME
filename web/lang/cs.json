@@ -80423,6 +80423,86 @@
   "z_3802": {
    "source": "the summary of both languages is first or both",
    "text": "shrnutí u obou jazyků je first, nebo both"
+  },
+  "z_3803": {
+   "source": "or fetch it from the network",
+   "text": "nebo ho načíst ze sítě"
+  },
+  "z_3804": {
+   "source": "What a server serves",
+   "text": "Co server poskytuje"
+  },
+  "z_3805": {
+   "source": "TLS handshake - the whole chain it sends",
+   "text": "TLS handshake – celý řetězec, který pošle"
+  },
+  "z_3806": {
+   "source": "A file at an address",
+   "text": "Soubor na adrese"
+  },
+  "z_3807": {
+   "source": "http(s) - a certificate, a chain, a CRL",
+   "text": "http(s) – certifikát, řetězec, CRL"
+  },
+  "z_3808": {
+   "source": "the name asked for (SNI) - empty: the address",
+   "text": "jméno pro SNI – prázdné: adresa"
+  },
+  "z_3809": {
+   "source": "Fetch it",
+   "text": "Načíst"
+  },
+  "z_3810": {
+   "source": "the address of the server first",
+   "text": "nejdřív adresa serveru"
+  },
+  "z_3811": {
+   "source": "the address of the file first",
+   "text": "nejdřív adresa souboru"
+  },
+  "z_3812": {
+   "source": "Served by",
+   "text": "Poskytuje"
+  },
+  "z_3813": {
+   "source": "only the leaf is known here",
+   "text": "tady je znám jen koncový certifikát"
+  },
+  "z_3814": {
+   "source": "Trusted here for the name asked.",
+   "text": "Tady důvěryhodný pro dotazované jméno."
+  },
+  "z_3815": {
+   "source": "Not trusted here: ",
+   "text": "Tady nedůvěryhodný: "
+  },
+  "z_3816": {
+   "source": "Not trusted here:",
+   "text": "Tady nedůvěryhodný:"
+  },
+  "z_3817": {
+   "source": "Whether it is trusted was not asked (no name).",
+   "text": "Důvěryhodnost se neověřovala (chybí jméno)."
+  },
+  "z_3818": {
+   "source": "Fetched from",
+   "text": "Načteno z"
+  },
+  "z_3819": {
+   "source": "the address of the server - www.example.com or www.example.com:8443",
+   "text": "adresa serveru – www.example.com nebo www.example.com:8443"
+  },
+  "z_3820": {
+   "source": "the address of the file starts http:// or https://",
+   "text": "adresa souboru začíná http:// nebo https://"
+  },
+  "z_3821": {
+   "source": "the address gave nothing",
+   "text": "adresa nic nevrátila"
+  },
+  "z_3822": {
+   "source": "what is served or file",
+   "text": "what je served, nebo file"
   }
  },
  "patterns": {
@@ -112445,6 +112525,26 @@
   "pz_1469": {
    "source": "the {0} cannot be empty",
    "text": "{0} nemůže být prázdné"
+  },
+  "pz_1470": {
+   "source": "{0} certificates sent",
+   "text": "posláno certifikátů: {0}"
+  },
+  "pz_1471": {
+   "source": "\"{0}\" is not an address of a server (name or IP, and :port)",
+   "text": "„{0}“ není adresa serveru (jméno nebo IP a :port)"
+  },
+  "pz_1472": {
+   "source": "\"{0}\" is not a name or an address",
+   "text": "„{0}“ není jméno ani adresa"
+  },
+  "pz_1473": {
+   "source": "{0} could not be fetched: {1}",
+   "text": "{0} nešlo načíst: {1}"
+  },
+  "pz_1474": {
+   "source": "the server answered {0}",
+   "text": "server odpověděl {0}"
   }
  },
  "rich": {

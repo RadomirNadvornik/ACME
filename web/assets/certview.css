@@ -236,3 +236,30 @@
 }
 .modal .body .cv-card > h4.cv-card-h,.modal .body h4.cs-side-h{margin:0}
 .modal .body .cv-head h3{margin:0}
+
+/* or from the network (1.0.156): what a server serves, or a file at an address */
+.cv-online{display:flex;flex-direction:column;gap:10px;margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--info) 6%,var(--panel2)),var(--panel2))}
+.cv-online-h{display:flex;align-items:center;gap:8px;color:var(--tx)}
+.cv-online-h .cv-ic{color:var(--info);display:inline-flex}
+.cv-online-seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+.cv-oseg{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--panel);min-width:0}
+.cv-oseg b{font-size:13px}
+.cv-oseg span{font-size:11.5px;color:var(--tx-dim)}
+.cv-oseg:hover{border-color:color-mix(in srgb,var(--info) 40%,var(--line))}
+.cv-oseg:focus-visible{outline:2px solid var(--info);outline-offset:1px}
+.cv-oseg.on{border-color:var(--info);background:var(--info-bg);box-shadow:inset 0 0 0 1px var(--info)}
+.cv-online-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cv-online-t{flex:2 1 280px;min-width:0}
+.cv-online-sni{flex:1 1 200px;min-width:0;display:flex}
+.cv-online-sni input{width:100%;min-width:0}
+.cv-online-sni[hidden]{display:none}
+.cv-onl{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;margin-bottom:12px;border:1px solid var(--line);
+  border-left:4px solid var(--cv-o,var(--info));background:color-mix(in srgb,var(--cv-o,var(--info)) 7%,var(--panel2))}
+.cv-onl.ok{--cv-o:var(--ok)}
+.cv-onl.bad{--cv-o:var(--crit)}
+.cv-onl.dim{--cv-o:var(--tx-mut)}
+.cv-onl > .cv-ic{display:inline-flex;color:var(--cv-o,var(--info));flex:none;margin-top:2px}
+.cv-onl-w{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
+.cv-onl .ok{color:var(--ok)}
+.cv-onl .bad{color:var(--crit)}

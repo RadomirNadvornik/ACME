@@ -112,6 +112,12 @@ const { chromium } = require('playwright');
     await page.waitForTimeout(700);
     out.wizGeo.push(await geo());
     await shut(page);
+    // Show a certificate: from the network too (1.0.156)
+    await page.evaluate(() => document.getElementById('ct-view').click());
+    await page.waitForSelector('#cv-online-target', {timeout: 10000});
+    out.cvOnline = await page.locator('.cv-oseg').count();
+    if (process.env.ACME_SHOTS) await page.screenshot({path: process.env.ACME_SHOTS + '/certview-online.png'});
+    await shut(page);
 
     // Authorities: the line of what is published
     await tab(page, 'cas');

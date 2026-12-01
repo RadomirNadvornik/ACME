@@ -170,6 +170,7 @@ class HuntQ2Certs(unittest.TestCase):
         self.assertEqual(seen['answerAsked'], 0, seen)
         self.assertEqual(seen['answerTitle'], 'q2-csr', seen)
         self.assertEqual(seen['stepsOver'], [], seen)
+        self.assertEqual(seen['cvOnline'], 2, seen)
         geo = seen['wizGeo']
         self.assertTrue(all(g[3] for g in geo), geo)
         self.assertEqual([g[4] for g in geo], [0, 1, 2], ('the wizard went step by step', geo))
