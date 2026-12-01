@@ -4,6 +4,8 @@ Newest first. Each version's section is what the pages show before an
 upgrade (and, going back, what is given up), so it says what changed for
 the people who run acme - one `## X.Y.Z - date` heading per version.
 
+## 1.0.162 - not released
+
 ## 1.0.161 - 2026-12-01
 
 - The TLS test goes deeper (a new page "Chain, revocation and probes"): **revocation** - the certificate asked about at its OCSP responder, its CRL fetched and its serial looked for, the OCSP answer stapled to the handshake read; a revoked certificate is said in red and caps the grade to T. **The chain sent** - each certificate in its place, the order checked, the root sent for nothing, an intermediate missing, keys, SHA-1, dates. **Diffie-Hellman** - the prime named when it is a published one (RFC 7919 ffdhe, RFC 3526 / 2409 MODP; the 1024-bit Oakley group of Logjam said), whether it is a safe prime, and whether the server's DHE, ECDHE or TLS 1.3 key comes back the same on two connections. **Signature algorithms** of TLS 1.2, **intolerance** (a version from the future, GREASE, a hello over 512 bytes), **Heartbleed** and **CCS injection** tested for real (safely - nothing the server gives away is kept), session resumption by ID and ticket, SCTs in the handshake.
