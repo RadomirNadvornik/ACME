@@ -80923,6 +80923,94 @@
   "z_3927": {
    "source": "exactly",
    "text": "přesně"
+  },
+  "z_3928": {
+   "source": "DNSSEC: every answer is signed and checks out from the root.",
+   "text": "DNSSEC: každá odpověď je podepsaná a ověřená až od kořene."
+  },
+  "z_3929": {
+   "source": "DNSSEC: the name is not signed.",
+   "text": "DNSSEC: jméno není podepsané."
+  },
+  "z_3930": {
+   "source": "DNSSEC",
+   "text": "DNSSEC"
+  },
+  "z_3931": {
+   "source": "Every signature checked here, from the root's key down - not taken from a resolver's word.",
+   "text": "Každý podpis ověřený tady, od klíče kořene dolů – ne podle slova resolveru."
+  },
+  "z_3932": {
+   "source": "secure",
+   "text": "zabezpečeno"
+  },
+  "z_3933": {
+   "source": "no record",
+   "text": "bez záznamu"
+  },
+  "z_3934": {
+   "source": "The chain of trust",
+   "text": "Řetězec důvěry"
+  },
+  "z_3935": {
+   "source": "The answers checked",
+   "text": "Ověřené odpovědi"
+  },
+  "z_3936": {
+   "source": "Nothing was asked.",
+   "text": "Nic se nezjišťovalo."
+  },
+  "z_3937": {
+   "source": "the resolver says it validated (AD)",
+   "text": "resolver hlásí, že ověřil (AD)"
+  },
+  "z_3938": {
+   "source": "the resolver does not say it validated (no AD)",
+   "text": "resolver nehlásí ověření (bez AD)"
+  },
+  "z_3939": {
+   "source": "the resolvers of Settings → DNS give no signatures - the public ones were asked",
+   "text": "resolvery z Nastavení → DNS nedávají podpisy – dotázány byly veřejné"
+  },
+  "z_3940": {
+   "source": "DANE: a TLSA record matches the certificate served - but the TLSA record is not DNSSEC-validated, so DANE clients ignore it.",
+   "text": "DANE: záznam TLSA odpovídá poskytovanému certifikátu – ale záznam TLSA není ověřený přes DNSSEC, takže ho klienti DANE ignorují."
+  },
+  "z_3941": {
+   "source": "every answer is signed, and every signature checks out from the root",
+   "text": "každá odpověď je podepsaná a každý podpis ověřený až od kořene"
+  },
+  "z_3942": {
+   "source": "its parent is not signed",
+   "text": "její nadřazená zóna není podepsaná"
+  },
+  "z_3943": {
+   "source": "no record to check",
+   "text": "žádný záznam k ověření"
+  },
+  "z_3944": {
+   "source": "no signature (RRSIG) with it",
+   "text": "bez podpisu (RRSIG)"
+  },
+  "z_3945": {
+   "source": "no signature verifies",
+   "text": "žádný podpis nesouhlasí"
+  },
+  "z_3946": {
+   "source": "there is no such name",
+   "text": "takové jméno neexistuje"
+  },
+  "z_3947": {
+   "source": "its zone is not signed",
+   "text": "jeho zóna není podepsaná"
+  },
+  "z_3948": {
+   "source": "an IP address has no DNSSEC",
+   "text": "IP adresa nemá DNSSEC"
+  },
+  "z_3949": {
+   "source": "the root's trust anchors of IANA",
+   "text": "kotvy důvěry kořene od IANA"
   }
  },
  "patterns": {
@@ -113005,6 +113093,74 @@
   "pz_1484": {
    "source": "No TLSA record at {0}.",
    "text": "Na {0} není žádný záznam TLSA."
+  },
+  "pz_1485": {
+   "source": "DNSSEC fails: {0}",
+   "text": "DNSSEC selhává: {0}"
+  },
+  "pz_1486": {
+   "source": "the keys signed until {0}",
+   "text": "klíče podepsané do {0}"
+  },
+  "pz_1487": {
+   "source": "Asked through {0}",
+   "text": "Dotazováno přes {0}"
+  },
+  "pz_1488": {
+   "source": "signed by {0} with key {1} ({2}), valid until {3}",
+   "text": "podepsal {0} klíčem {1} ({2}), platí do {3}"
+  },
+  "pz_1489": {
+   "source": "{0} is not signed - its parent has no DS for it",
+   "text": "{0} není podepsaná – její nadřazená zóna pro ni nemá DS"
+  },
+  "pz_1490": {
+   "source": "the parent {0} is {1}",
+   "text": "nadřazená {0} je {1}"
+  },
+  "pz_1491": {
+   "source": "its DS in {0}: {1}",
+   "text": "její DS v {0}: {1}"
+  },
+  "pz_1492": {
+   "source": "no DNSKEY of {0} matches its DS",
+   "text": "žádný DNSKEY zóny {0} neodpovídá jejímu DS"
+  },
+  "pz_1493": {
+   "source": "its DNSKEY set: {0}",
+   "text": "její sada DNSKEY: {0}"
+  },
+  "pz_1494": {
+   "source": "the signature is valid {0} - {1}",
+   "text": "podpis platí {0} – {1}"
+  },
+  "pz_1495": {
+   "source": "no key {0} ({1}) of {2}",
+   "text": "žádný klíč {0} ({1}) zóny {2}"
+  },
+  "pz_1496": {
+   "source": "the algorithm {0} is not checked here",
+   "text": "algoritmus {0} se tu neověřuje"
+  },
+  "pz_1497": {
+   "source": "the signature by key {0} does not verify",
+   "text": "podpis klíčem {0} nesouhlasí"
+  },
+  "pz_1498": {
+   "source": "its zone {0} is signed, yet the record comes without a signature",
+   "text": "jeho zóna {0} je podepsaná, ale záznam přišel bez podpisu"
+  },
+  "pz_1499": {
+   "source": "its zone {0}: {1}",
+   "text": "jeho zóna {0}: {1}"
+  },
+  "pz_1500": {
+   "source": "the CNAME {0}: {1}",
+   "text": "CNAME {0}: {1}"
+  },
+  "pz_1501": {
+   "source": "no zone found above {0}",
+   "text": "nad {0} nebyla nalezena zóna"
   }
  },
  "rich": {

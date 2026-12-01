@@ -662,6 +662,7 @@ def scan(host, port, sni='', store=None, budget=SCAN_S):
         'http/1.1' in (feat.get('alpn') or []) or 'h2' in (feat.get('alpn') or []) else None
     out['caa'] = _caa(sni or host, store)
     out['tlsa'] = _tlsa(sni or host, port, (out['chain'] or {}).pop('_ders', []), store)
+    out['dnssec'] = _dnssec(sni or host, out, store)
     out['vulns'] = _vulns(out, offered)
     out['rating'] = _rating(out, offered)
     out['connections'] = count['n']
@@ -899,6 +900,33 @@ def _tlsa(name, port, ders, store):
     if out['records']:
         out['matches'] = any(r['match'] for r in out['records'])
     return out
+
+
+def _dnssec(name, o, store):
+    """DNSSEC validated here from the root (dnssec.py): the name's A/AAAA, its TLSA and CAA -
+    and the TLSA's "DNSSEC-validated" from this, not from a resolver's AD bit."""
+    n = str(name or '').strip('.').lower()
+    if not n or re.match(r'^[0-9.]+\Z|:', n):
+        return {'state': 'unknown', 'says': 'an IP address has no DNSSEC', 'records': [],
+                'chain': []}
+    extra = []
+    tl = o.get('tlsa') or {}
+    if tl.get('name'):
+        extra.append((tl['name'], 52))
+    caa = o.get('caa') or {}
+    if caa.get('name'):
+        extra.append((caa['name'], 257))
+    try:
+        from acmelib.certs import dnssec
+        got = dnssec.check(n, extra, store)
+    except Exception as e:                              # noqa: BLE001
+        return {'state': 'unknown', 'says': str(e)[:300], 'records': [], 'chain': []}
+    for r in got.get('records') or []:
+        if r.get('type') == 'TLSA' and tl.get('records'):
+            tl['dnssec'] = r['state'] == 'secure'
+            tl['dnssec_state'] = r['state']
+            tl['dnssec_says'] = r.get('says') or ''
+    return got
 
 
 def _vulns(o, offered):

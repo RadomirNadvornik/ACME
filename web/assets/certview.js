@@ -884,6 +884,74 @@
     c.appendChild(h);
     return c;
   }
+  var DS_TONE = {secure: 'good', insecure: 'warn', bogus: 'bad', none: 'dim', unknown: 'dim'};
+  var DS_WORDS = {secure: 'secure', insecure: 'not signed', bogus: 'fails', none: 'no record', unknown: 'not known'};
+  function dnssecCard(d) {
+    var c = tcard('shield', 'DNSSEC', 'Every signature checked here, from the root\'s key down - not taken from a resolver\'s word.');
+    c.classList.add('cv-dnssec');
+    var top = el('div', 'cv-ds-top ' + (DS_TONE[d.state] || 'dim'));
+    var big = el('div', 'cv-ds-big');
+    big.appendChild(icon(d.state === 'secure' ? 'lock' : d.state === 'bogus' ? 'flag' : 'info', 22));
+    big.appendChild(el('b', '', DS_WORDS[d.state] || d.state || 'not known'));
+    top.appendChild(big);
+    top.appendChild(data('span', 'small', tr(d.says || '')));
+    c.appendChild(top);
+    var cols = el('div', 'cv-ds-cols');
+    var ch = el('div', 'cv-ds-chain');
+    ch.appendChild(el('h5', '', 'The chain of trust'));
+    (d.chain || []).forEach(function (z, i) {
+      var zr = el('div', 'cv-ds-zone ' + (DS_TONE[z.state] || 'dim'));
+      var head = el('div', 'cv-ds-zh');
+      head.appendChild(el('span', 'cv-ds-node'));
+      head.appendChild(data('b', 'mono', z.zone === '.' ? '. (root)' : z.zone));
+      head.appendChild(pill2(DS_WORDS[z.state] || z.state, DS_TONE[z.state] || 'dim'));
+      zr.appendChild(head);
+      var body = el('div', 'cv-ds-zb');
+      if ((z.ds || []).length) {
+        var dl = el('div', 'cv-ds-line');
+        dl.appendChild(el('span', 'muted small', 'DS'));
+        z.ds.forEach(function (x) { dl.appendChild(pill2(x.tag + ' · ' + x.alg + ' · ' + x.digest_type, x.key_there ? 'info' : 'dim', true)); });
+        body.appendChild(dl);
+      }
+      if ((z.keys || []).length) {
+        var kl = el('div', 'cv-ds-line');
+        kl.appendChild(el('span', 'muted small', 'DNSKEY'));
+        z.keys.forEach(function (x) { kl.appendChild(pill2(x.role + ' ' + x.tag + ' · ' + x.alg + (x.bits ? ' · ' + x.bits : ''), x.role === 'KSK' ? 'violet' : 'dim', true)); });
+        body.appendChild(kl);
+      }
+      if (z.sig && z.sig.expires) body.appendChild(data('div', 'muted small', tr('the keys signed until {0}').replace('{0}', z.sig.expires)));
+      if (z.state !== 'secure' && z.says) body.appendChild(data('div', 'small cv-ds-why', tr(z.says)));
+      zr.appendChild(body);
+      ch.appendChild(zr);
+    });
+    if (!(d.chain || []).length) ch.appendChild(el('p', 'muted small', 'Nothing was asked.'));
+    cols.appendChild(ch);
+    var rc = el('div', 'cv-ds-recs');
+    rc.appendChild(el('h5', '', 'The answers checked'));
+    (d.records || []).forEach(function (x) {
+      var row = el('div', 'cv-ds-rec ' + (DS_TONE[x.state] || 'dim'));
+      row.appendChild(icon(x.state === 'secure' ? 'check' : x.state === 'bogus' ? 'close' : 'info', 14));
+      var w = el('div', '');
+      var t = el('div', 'cv-ds-rt');
+      t.appendChild(pill2(x.type, 'dim', true));
+      t.appendChild(data('code', '', x.name));
+      t.appendChild(pill2(DS_WORDS[x.state] || x.state, DS_TONE[x.state] || 'dim'));
+      w.appendChild(t);
+      if ((x.values || []).length) w.appendChild(data('div', 'mono small cv-ds-val', x.values.slice(0, 4).join('  ·  ')));
+      if (x.says) w.appendChild(data('div', 'muted small', tr(x.says)));
+      row.appendChild(w);
+      rc.appendChild(row);
+    });
+    var rs = d.resolver || {};
+    var rl = el('div', 'cv-ds-res muted small');
+    rl.appendChild(document.createTextNode(tr('Asked through {0}').replace('{0}', (rs.servers || []).join(', ') || '-')));
+    if (rs.ad !== null && rs.ad !== undefined) rl.appendChild(document.createTextNode(' · ' + tr(rs.ad ? 'the resolver says it validated (AD)' : 'the resolver does not say it validated (no AD)')));
+    if (rs.note) rl.appendChild(document.createTextNode(' · ' + tr(rs.note)));
+    rc.appendChild(rl);
+    cols.appendChild(rc);
+    c.appendChild(cols);
+    return c;
+  }
   CV.serverTest = function (pane, ol) {
     clear(pane);
     var wait = el('div', 'cv-tscan-wait');
@@ -968,9 +1036,13 @@
     else if (r.http && !r.http.error) note('warn', 'No HTTP Strict Transport Security (HSTS).');
     var tl = r.tlsa || {};
     if (tl.records && tl.records.length) {
-      if (tl.matches) note(tl.dnssec ? 'good' : 'warn', tl.dnssec ? 'DANE: a TLSA record matches the certificate served, DNSSEC-validated.' : 'DANE: a TLSA record matches the certificate served - but the answer was not DNSSEC-validated by the resolver.');
+      if (tl.matches) note(tl.dnssec ? 'good' : 'warn', tl.dnssec ? 'DANE: a TLSA record matches the certificate served, DNSSEC-validated.' : 'DANE: a TLSA record matches the certificate served - but the TLSA record is not DNSSEC-validated, so DANE clients ignore it.');
       else note('bad', 'DANE: the TLSA records match nothing the server sends - clients that check DANE refuse it.');
     }
+    var dsc = r.dnssec || {};
+    if (dsc.state === 'secure') note('good', 'DNSSEC: every answer is signed and checks out from the root.');
+    else if (dsc.state === 'insecure') note('warn', 'DNSSEC: the name is not signed.');
+    else if (dsc.state === 'bogus') note('bad', tr('DNSSEC fails: {0}').replace('{0}', tr(dsc.says || '')), true);
     if ((r.caa || {}).records && r.caa.records.length) note('good', 'A DNS CAA policy is found for this name.');
     else if (r.caa && !r.caa.error) note('warn', 'No DNS CAA policy for this name.');
     wrap.appendChild(notes);
@@ -1157,7 +1229,7 @@
     if (tl.error) tc.appendChild(data('p', 'muted small', tl.error));
     else if (!tl.records || !tl.records.length) tc.appendChild(data('p', 'muted small', tr('No TLSA record at {0}.').replace('{0}', tl.name || '')));
     else {
-      tc.appendChild(kv([['Asked', tl.name], ['DNSSEC-validated', yesNo(tl.dnssec)], ['Matches', yesNo(tl.matches)]]));
+      tc.appendChild(kv([['Asked', tl.name], ['DNSSEC-validated', tl.dnssec_state ? pill2(DS_WORDS[tl.dnssec_state] || tl.dnssec_state, DS_TONE[tl.dnssec_state] || 'dim') : yesNo(tl.dnssec)], ['Matches', yesNo(tl.matches)]]));
       var tll = el('div', 'cv-tlsa');
       tl.records.forEach(function (x) {
         var row = el('div', 'cv-tlsa-r ' + (x.match ? 'ok' : 'bad'));
@@ -1172,6 +1244,7 @@
     }
     g4.appendChild(tc);
     panes.http.appendChild(g4);
+    panes.http.appendChild(dnssecCard(dsc));
     Object.keys(panes).forEach(function (k) { wrap.appendChild(panes[k]); });
     pane.appendChild(wrap);
   }
