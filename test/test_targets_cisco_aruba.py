@@ -26,6 +26,11 @@ import unittest
 import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# a state directory of its own: Aruba Central's tokens are sealed, and the sealing key is made
+# there (the default /var/lib/acme need not exist where the tests run)
+if not os.environ.get('ACME_STATE'):
+    import tempfile
+    os.environ['ACME_STATE'] = tempfile.mkdtemp(prefix='acme-cisco-aruba-')
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 

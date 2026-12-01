@@ -79987,6 +79987,114 @@
   "z_3693": {
    "source": "acme can raise tickets here. Nothing is wrong.",
    "text": "acme sem umí zakládat tikety. Nic se neděje."
+  },
+  "z_3694": {
+   "source": "a Jira issue needs the project and the issue type",
+   "text": "úkol v Jiře potřebuje projekt a typ úkolu"
+  },
+  "z_3695": {
+   "source": "a comment is internal or public",
+   "text": "komentář je interní, nebo veřejný"
+  },
+  "z_3696": {
+   "source": "a list is expected",
+   "text": "čeká se seznam"
+  },
+  "z_3697": {
+   "source": "a project key is capital letters and digits (e.g. HD)",
+   "text": "klíč projektu jsou velká písmena a číslice (např. HD)"
+  },
+  "z_3698": {
+   "source": "a service desk request needs the service desk and its request type (Load from Jira)",
+   "text": "požadavek service desku potřebuje service desk a jeho typ požadavku (Načíst z Jiry)"
+  },
+  "z_3699": {
+   "source": "a ticket is a service desk request or a Jira issue",
+   "text": "tiket je požadavek service desku, nebo úkol v Jiře"
+  },
+  "z_3700": {
+   "source": "signing in is basic (a user and an API token or password) or bearer (a personal access token)",
+   "text": "přihlášení je basic (uživatel a API token nebo heslo), nebo bearer (osobní přístupový token)"
+  },
+  "z_3701": {
+   "source": "signing in with a token as basic needs the user (on Jira Cloud the e-mail of the account)",
+   "text": "přihlášení tokenem jako basic potřebuje uživatele (v Jira Cloud e-mail účtu)"
+  },
+  "z_3702": {
+   "source": "the CA is a PEM certificate (-----BEGIN CERTIFICATE-----)",
+   "text": "CA je certifikát PEM (-----BEGIN CERTIFICATE-----)"
+  },
+  "z_3703": {
+   "source": "the Jira is cloud or dc (Data Center / Server)",
+   "text": "Jira je cloud, nebo dc (Data Center / Server)"
+  },
+  "z_3704": {
+   "source": "the address of Jira is needed first",
+   "text": "nejdřív je potřeba adresa Jiry"
+  },
+  "z_3705": {
+   "source": "the address of Jira starts https:// - e.g. https://firm.atlassian.net or https://jira.firm.cz/jira",
+   "text": "adresa Jiry začíná https:// – např. https://firm.atlassian.net nebo https://jira.firm.cz/jira"
+  },
+  "z_3706": {
+   "source": "the categories are an object",
+   "text": "kategorie jsou objekt"
+  },
+  "z_3707": {
+   "source": "the inventory needs at least one section",
+   "text": "přehled potřebuje alespoň jednu sekci"
+  },
+  "z_3708": {
+   "source": "the language is cs, en or empty (the alerts' own)",
+   "text": "jazyk je cs, en nebo prázdný (jazyk upozornění)"
+  },
+  "z_3709": {
+   "source": "the level is bad or warn",
+   "text": "úroveň je bad, nebo warn"
+  },
+  "z_3710": {
+   "source": "the muted problems are an object {key: until}",
+   "text": "ztlumené problémy jsou objekt {klíč: do}"
+  },
+  "z_3711": {
+   "source": "the other fields are a JSON object, e.g. {\"customfield_10010\": {\"id\": \"10200\"}}",
+   "text": "další pole jsou objekt JSON, např. {\"customfield_10010\": {\"id\": \"10200\"}}"
+  },
+  "z_3712": {
+   "source": "the other fields are too long",
+   "text": "další pole jsou příliš dlouhá"
+  },
+  "z_3713": {
+   "source": "the quiet hours are an object",
+   "text": "klidové hodiny jsou objekt"
+  },
+  "z_3714": {
+   "source": "the routing is a list of rules",
+   "text": "směrování je seznam pravidel"
+  },
+  "z_3715": {
+   "source": "the settings are an object",
+   "text": "nastavení je objekt"
+  },
+  "z_3716": {
+   "source": "the token (or the password) is needed first",
+   "text": "nejdřív je potřeba token (nebo heslo)"
+  },
+  "z_3717": {
+   "source": "the token has characters it cannot have",
+   "text": "token obsahuje znaky, které mít nesmí"
+  },
+  "z_3718": {
+   "source": "until is a time (0: for good)",
+   "text": "do je čas (0: natrvalo)"
+  },
+  "z_3719": {
+   "source": "when it is over: comment_transition, comment or nothing",
+   "text": "když pomine: comment_transition, comment, nebo nothing"
+  },
+  "z_3720": {
+   "source": "which problem?",
+   "text": "který problém?"
   }
  },
  "patterns": {
@@ -111945,6 +112053,62 @@
   "pz_1453": {
    "source": "{0} problems at once",
    "text": "{0} problémů najednou"
+  },
+  "pz_1454": {
+   "source": "Azure Key Vault takes no {0} key - only EC (P-256, P-384) or RSA; give the certificate one of those keys",
+   "text": "Azure Key Vault nepřijme klíč {0} – jen EC (P-256, P-384) nebo RSA; dejte certifikátu jeden z nich"
+  },
+  "pz_1455": {
+   "source": "a Jira label has no spaces: \"{0}\"",
+   "text": "štítek v Jiře nemá mezery: „{0}“"
+  },
+  "pz_1456": {
+   "source": "a test ticket {0} was raised in Jira by {1}",
+   "text": "{1} založil v Jiře testovací tiket {0}"
+  },
+  "pz_1457": {
+   "source": "a ticket {0} was raised in Jira: {1}",
+   "text": "v Jiře byl založen tiket {0}: {1}"
+  },
+  "pz_1458": {
+   "source": "nothing to look up as {0}",
+   "text": "{0} nelze vyhledat"
+  },
+  "pz_1459": {
+   "source": "rule {0}: a project key is capital letters and digits",
+   "text": "pravidlo {0}: klíč projektu jsou velká písmena a číslice"
+  },
+  "pz_1460": {
+   "source": "rule {0}: the level is bad, warn or any",
+   "text": "pravidlo {0}: úroveň je bad, warn nebo jakákoli"
+  },
+  "pz_1461": {
+   "source": "the helpdesk (Jira) could not be reached or refused: {0}",
+   "text": "helpdesk (Jira) nebyl dostupný nebo odmítl: {0}"
+  },
+  "pz_1462": {
+   "source": "the other fields are JSON - {0}",
+   "text": "další pole jsou JSON – {0}"
+  },
+  "pz_1463": {
+   "source": "the sections are a list of {0}",
+   "text": "sekce jsou seznam z {0}"
+  },
+  "pz_1464": {
+   "source": "a section of the inventory is one of {0} (not {1})",
+   "text": "sekce přehledu je jedna z {0} (ne {1})"
+  },
+  "pz_1465": {
+   "source": "there is no category {0}",
+   "text": "není žádná kategorie {0}"
+  },
+  "pz_1466": {
+   "source": "rule {0} is an object",
+   "text": "pravidlo {0} je objekt"
+  },
+  "pz_1467": {
+   "source": "rule {0}: {1} is a number",
+   "text": "pravidlo {0}: {1} je číslo"
   }
  },
  "rich": {
