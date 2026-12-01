@@ -4,7 +4,7 @@ Newest first. Each version's section is what the pages show before an
 upgrade (and, going back, what is given up), so it says what changed for
 the people who run acme - one `## X.Y.Z - date` heading per version.
 
-## 1.0.156 - not released
+## 1.0.156 - 2026-12-01
 
 - Show a certificate: fetched from the network too - what a server serves (host and port, the name asked for; its whole TLS chain, the TLS version and cipher, and whether this machine trusts it) or a file at an http(s) address (a certificate, a chain, a CRL). For a certificate administrator and above.
 
