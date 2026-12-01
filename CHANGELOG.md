@@ -4,7 +4,7 @@ Newest first. Each version's section is what the pages show before an
 upgrade (and, going back, what is given up), so it says what changed for
 the people who run acme - one `## X.Y.Z - date` heading per version.
 
-## 1.0.162 - not released
+## 1.0.162 - 2026-12-01
 
 - DNSSEC: a signed MX (and SOA, SRV - any record with a name inside) is checked right - the name came compressed and in capitals as servers send it and was signed in its canonical form, so every signed zone with an MX was said to fail ("the signature by key ... does not verify") while the resolver said it validated.
 - The domain page: SPF, DMARC, MTA-STS, TLS-RPT and BIMI of the mail domain - the zone when the name itself (www., barracuda.) has no MX or SPF of its own; it said "no SPF record" for a name that never sends mail. No "no transfer lock" for a country's domain (.cz, .sk...), whose registry has no such state.
