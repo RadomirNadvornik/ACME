@@ -6,6 +6,8 @@ the people who run acme - one `## X.Y.Z - date` heading per version.
 
 ## 1.0.157 - not released
 
+- Show a certificate → fetched from what a server serves → **The server - a TLS test**: a second page with an SSL test of the server in acme's own looks - a grade (A+ to F, T, M) with four scores and what capped it; every protocol from SSL 2 to TLS 1.3; every cipher suite in the server's order, with its key exchange, group or DH size, forward secrecy and weaknesses; the key exchange groups (post-quantum too); renegotiation, extended master secret, downgrade protection, tickets, OCSP stapling, ALPN, compression, heartbeat; 19 clients' handshakes simulated; the known weaknesses (DROWN, POODLE, BEAST, CRIME, FREAK, Logjam, SWEET32, RC4…); HTTP with HSTS and the security headers; DNS CAA. Its own ClientHellos, so SSL 2 and 3 and every suite are asked whatever this machine's OpenSSL allows; nothing is finished or kept.
+
 ## 1.0.156 - 2026-12-01
 
 - Show a certificate: fetched from the network too - what a server serves (host and port, the name asked for; its whole TLS chain, the TLS version and cipher, and whether this machine trusts it) or a file at an http(s) address (a certificate, a chain, a CRL). For a certificate administrator and above.

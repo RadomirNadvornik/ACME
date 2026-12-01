@@ -537,6 +537,38 @@ class CertsCore(unittest.TestCase):
             st, err = self.call('POST', '/api/certs/inspect_online',
                                 {'what': 'served', 'target': '127.0.0.1:%d' % port}, self.ro)
             self.assertEqual(st, 403, err)
+            # 1.0.157: the server tested - against openssl's own server, TLS 1.2 and 1.3
+            fs = socket.socket()
+            fs.bind(('127.0.0.1', 0))
+            sport = fs.getsockname()[1]
+            fs.close()
+            srv = subprocess.Popen(['openssl', 's_server', '-accept', '127.0.0.1:%d' % sport,
+                                    '-cert', crt, '-key', key, '-www'], stdout=subprocess.DEVNULL,
+                                   stderr=subprocess.DEVNULL)
+            try:
+                for _ in range(50):
+                    try:
+                        socket.create_connection(('127.0.0.1', sport), timeout=1).close()
+                        break
+                    except OSError:
+                        time.sleep(0.1)
+                got = self.ok('POST', '/api/certs/tlsscan', {'target': '127.0.0.1:%d' % sport,
+                                                             'sni': 'online.example.test'})
+                offered = {p_['name']: p_['offered'] for p_ in got['protocols']}
+                self.assertTrue(offered['TLS 1.3'] and offered['TLS 1.2'], got['protocols'])
+                self.assertFalse(offered['SSL 3'])
+                self.assertIn('TLS 1.3', got['suites'])
+                self.assertIn('x25519', got['groups']['tls13'])
+                self.assertEqual(got['rating']['grade'], 'T', 'self-signed: not trusted')
+                self.assertEqual(got['cert']['cn'], 'online.example.test')
+                self.assertTrue(any(x['ok'] for x in got['sims']))
+                self.assertNotIn('pem', got['chain'])
+                st, err = self.call('POST', '/api/certs/tlsscan',
+                                    {'target': '127.0.0.1:%d' % sport}, self.ro)
+                self.assertEqual(st, 403, err)
+            finally:
+                srv.kill()
+                srv.wait(10)
         finally:
             hs.shutdown()
             ls.close()

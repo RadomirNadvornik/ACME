@@ -117,6 +117,27 @@ const { chromium } = require('playwright');
     await page.waitForSelector('#cv-online-target', {timeout: 10000});
     out.cvOnline = await page.locator('.cv-oseg').count();
     if (process.env.ACME_SHOTS) await page.screenshot({path: process.env.ACME_SHOTS + '/certview-online.png'});
+    if (process.env.ACME_TLS_TARGET) {
+      await page.fill('#cv-online-target', process.env.ACME_TLS_TARGET);
+      await page.click('#cv-online-go');
+      await page.waitForSelector('.cv-tabs', {timeout: 30000});
+      await page.click('.cv-tab[data-tab="server"]');
+      await page.waitForSelector('.cv-thero, .cv-tscan-wait.bad', {timeout: 150000});
+      await page.waitForTimeout(1200);
+      out.tlsGrade = await page.evaluate(() => { const b = document.querySelector('.cv-grade b'); return b ? b.textContent : null; });
+      out.tlsTabs = await page.locator('.cv-subtab').count();
+      out.tlsOver = {};
+      for (const k of ['sum', 'conf', 'sim', 'http']) {
+        await page.click('.cv-subtab[data-k="' + k + '"]');
+        await page.waitForTimeout(300);
+        out.tlsOver[k] = await page.evaluate(() => {
+          const box = document.getElementById('modal-body').getBoundingClientRect(), bad = [];
+          document.querySelectorAll('.cv-trep *').forEach((n) => { const r = n.getBoundingClientRect(); if (r.width && r.right > box.right + 1 && bad.length < 5) bad.push((n.className || n.tagName) + ' ' + Math.round(r.right)); });
+          return bad;
+        });
+        if (process.env.ACME_SHOTS) await page.screenshot({path: process.env.ACME_SHOTS + '/tlstest-' + k + '.png'});
+      }
+    }
     await shut(page);
 
     // Authorities: the line of what is published

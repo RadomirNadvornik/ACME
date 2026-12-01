@@ -180,3 +180,47 @@ def certview_pem(der):
     return '-----BEGIN CERTIFICATE-----\n%s\n-----END CERTIFICATE-----\n' % '\n'.join(
         base64.b64encode(der).decode('ascii')[i:i + 64]
         for i in range(0, len(base64.b64encode(der)), 64))
+
+
+# ---- the server tested (1.0.157): an SSL test of what serves the certificate -------------------
+SCAN_BUSY = threading.BoundedSemaphore(2)
+
+
+@A.api('POST', '/api/certs/tlsscan', 'certadmin')
+def _tlsscan(h, s):
+    """Every version, suite, group and extension the server speaks, the clients simulated, the
+    known weaknesses, HTTP's security headers, CAA - and a grade (acmelib/certs/tlsscan.py)."""
+    from acmelib.certs import tlsscan
+    b = h.body()
+    host, port = _host_port(A._text(b, 'target', 2000).strip(), b.get('port'))
+    sni = A._text(b, 'sni', 253).strip() or (host if not re.match(r'^[0-9.]+\Z|:', host)
+                                            else '')
+    if not SCAN_BUSY.acquire(timeout=5):
+        raise E.ApiError(503, 'two servers are being tested already: try again in a minute')
+    try:
+        got = tlsscan.scan(host, port, sni, h.store)
+    finally:
+        SCAN_BUSY.release()
+    pem = (got.get('chain') or {}).get('pem') or ''
+    leaf = None
+    if pem:
+        try:
+            d = certview.describe(pem.encode('ascii'), 'served.pem', '', '')
+            leaf = next((t for t in d.get('things') or [] if t.get('kind') == 'cert'), None)
+        except Exception:                               # noqa: BLE001
+            leaf = None
+    if leaf:
+        exts = str(leaf.get('extensions') or '')
+        got['cert'] = {'cn': leaf.get('cn') or '', 'names': leaf.get('names') or [],
+                       'issuer': leaf.get('issuer_cn') or '', 'key': leaf.get('key') or {},
+                       'sig_alg': leaf.get('sig_alg') or '', 'not_before': leaf.get('not_before'),
+                       'not_after': leaf.get('not_after'), 'serial': leaf.get('serial') or '',
+                       'sha256': leaf.get('sha256') or '', 'ocsp': leaf.get('ocsp') or [],
+                       'crl': leaf.get('crl') or [], 'must_staple': leaf.get('must_staple'),
+                       'self_signed': leaf.get('self_signed'),
+                       'ct': '1.3.6.1.4.1.11129.2.4.2' in exts or 'SCT' in exts}
+    got.get('chain', {}).pop('pem', None)
+    E.log('a TLS test of %s:%d by %s: %s in %d ms' % (host, port, A.who(s),
+                                                      (got.get('rating') or {}).get('grade'),
+                                                      got.get('took_ms') or 0))
+    return got

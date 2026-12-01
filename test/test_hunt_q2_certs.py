@@ -24,6 +24,7 @@ import datetime
 import json
 import os
 import shutil
+import tempfile
 import subprocess
 import sys
 import time
@@ -149,9 +150,30 @@ class HuntQ2Certs(unittest.TestCase):
                     break
                 except OSError:
                     time.sleep(0.3)
-            got = subprocess.run([node, os.path.join(HERE, 'hunt_q2_certs_page.js'),
-                                  'http://127.0.0.1:%d' % port, 'tester', self.pw, wild, answer],
-                                 capture_output=True, text=True, timeout=300, cwd=ROOT)
+            # a TLS server to test (1.0.157): openssl's own, TLS 1.2 and 1.3
+            import socket as _so
+            tdir = tempfile.mkdtemp(prefix='acme-q2-tls-')
+            subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout',
+                            os.path.join(tdir, 'k.pem'), '-out', os.path.join(tdir, 'c.pem'),
+                            '-days', '30', '-subj', '/CN=tls.example.test'], check=True,
+                           capture_output=True, timeout=60)
+            fs = _so.socket()
+            fs.bind(('127.0.0.1', 0))
+            tport = fs.getsockname()[1]
+            fs.close()
+            tsrv = subprocess.Popen(['openssl', 's_server', '-accept', '127.0.0.1:%d' % tport,
+                                     '-cert', os.path.join(tdir, 'c.pem'), '-key',
+                                     os.path.join(tdir, 'k.pem'), '-www'],
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                got = subprocess.run([node, os.path.join(HERE, 'hunt_q2_certs_page.js'),
+                                      'http://127.0.0.1:%d' % port, 'tester', self.pw, wild, answer],
+                                     capture_output=True, text=True, timeout=600, cwd=ROOT,
+                                     env=dict(os.environ, ACME_TLS_TARGET='127.0.0.1:%d' % tport))
+            finally:
+                tsrv.kill()
+                tsrv.wait(10)
+                shutil.rmtree(tdir, ignore_errors=True)
             self.assertEqual(got.returncode, 0, got.stderr[-2000:])
             seen = json.loads(got.stdout.strip().splitlines()[-1])
         finally:
@@ -171,6 +193,10 @@ class HuntQ2Certs(unittest.TestCase):
         self.assertEqual(seen['answerTitle'], 'q2-csr', seen)
         self.assertEqual(seen['stepsOver'], [], seen)
         self.assertEqual(seen['cvOnline'], 2, seen)
+        self.assertEqual(seen.get('tlsGrade'), 'T', seen)
+        self.assertEqual(seen.get('tlsTabs'), 4, seen)
+        for k, over in (seen.get('tlsOver') or {}).items():
+            self.assertEqual(over, [], (k, over))
         geo = seen['wizGeo']
         self.assertTrue(all(g[3] for g in geo), geo)
         self.assertEqual([g[4] for g in geo], [0, 1, 2], ('the wizard went step by step', geo))

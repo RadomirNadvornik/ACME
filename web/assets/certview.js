@@ -853,6 +853,306 @@
     if (first) pick(first);
   };
 
+  /* ---- the server, tested (1.0.157): an SSL test in the page's own looks ---------------- */
+  var GRADE_TONE = {'A+': 'g-ap', A: 'g-a', 'A-': 'g-am', B: 'g-b', C: 'g-c', D: 'g-d', E: 'g-e', F: 'g-f', T: 'g-t', M: 'g-t', '-': 'g-n'};
+  function pill2(words, tone, isData) { var p = el('span', 'cv-tp ' + (tone || 'dim'), isData ? undefined : words); if (isData) { p.textContent = words; noI18n(p); } return p; }
+  function yesNo(v, goodWhen) {
+    if (v === null || v === undefined) return pill2('not known', 'dim');
+    var good = goodWhen === undefined ? v : (v === goodWhen);
+    return pill2(v ? 'yes' : 'no', good ? 'good' : 'bad');
+  }
+  function kv(rows) {
+    var t = el('div', 'cv-kv');
+    rows.forEach(function (r) {
+      if (!r) return;
+      var k = el('div', 'cv-kv-k', r[0]);
+      var v = el('div', 'cv-kv-v');
+      if (r[1] && r[1].nodeType) v.appendChild(r[1]); else { v.textContent = r[1] === undefined || r[1] === null || r[1] === '' ? '–' : String(r[1]); noI18n(v); }
+      t.appendChild(k);
+      t.appendChild(v);
+    });
+    return t;
+  }
+  function tcard(ic, title, says) {
+    var c = el('section', 'cv-tcard');
+    var h = el('div', 'cv-tcard-h');
+    h.appendChild(icon(ic, 17));
+    var w = el('div', '');
+    w.appendChild(el('h4', '', title));
+    if (says) w.appendChild(el('p', 'muted small', says));
+    h.appendChild(w);
+    c.appendChild(h);
+    return c;
+  }
+  CV.serverTest = function (pane, ol) {
+    clear(pane);
+    var wait = el('div', 'cv-tscan-wait');
+    var spin = el('div', 'cv-tspin');
+    wait.appendChild(spin);
+    wait.appendChild(el('b', '', 'Testing the server…'));
+    wait.appendChild(el('span', 'muted small', 'Every protocol, cipher and key exchange it speaks, how twenty clients would connect, what it says over HTTP - a few hundred short connections, up to a minute and a half.'));
+    pane.appendChild(wait);
+    var capi = window.ACME_CERTS && window.ACME_CERTS.api;
+    var body = {target: ol.host + ':' + ol.port, sni: ol.sni || undefined};
+    (capi ? capi('certs/tlsscan', body, 115) : api('certs/tlsscan', body, 115)).then(function (r) {
+      clear(pane);
+      report(pane, r);
+    }).catch(function (e) {
+      clear(pane);
+      var b = el('div', 'cv-tscan-wait bad');
+      b.appendChild(icon('flag', 26));
+      b.appendChild(el('b', '', 'The server could not be tested'));
+      b.appendChild(data('span', '', wordsOf(e)));
+      var again = cmdButton('Try again', 'refresh', '');
+      again.onclick = function () { CV.serverTest(pane, ol); };
+      b.appendChild(again);
+      pane.appendChild(b);
+    });
+  };
+  function report(pane, r) {
+    var wrap = el('div', 'cv-trep');
+    if (r.error) {
+      var e = el('div', 'cv-tscan-wait bad');
+      e.appendChild(icon('flag', 26));
+      e.appendChild(data('b', '', r.error));
+      wrap.appendChild(e);
+      pane.appendChild(wrap);
+      return;
+    }
+    var rt = r.rating || {};
+    /* the hero: the grade and its four bars */
+    var hero = el('div', 'cv-thero ' + (GRADE_TONE[rt.grade] || 'g-n'));
+    var badge = el('div', 'cv-grade');
+    badge.appendChild(data('b', '', rt.grade || '-'));
+    hero.appendChild(badge);
+    var hw = el('div', 'cv-thero-w');
+    var ht = el('div', 'cv-thero-t');
+    ht.appendChild(data('b', 'mono', r.host + ':' + r.port));
+    if (r.sni && r.sni !== r.host) ht.appendChild(pill2('SNI ' + r.sni, 'dim', true));
+    hw.appendChild(ht);
+    hw.appendChild(data('div', 'muted small', tr('{0} connections in {1} s').replace('{0}', r.connections || 0).replace('{1}', ((r.took_ms || 0) / 1000).toFixed(1)) + (r.partial ? ' · ' + tr('not everything was asked in time') : '')));
+    var bars = el('div', 'cv-bars');
+    [['certificate', 'Certificate'], ['protocols', 'Protocol support'], ['key_exchange', 'Key exchange'], ['ciphers', 'Cipher strength']].forEach(function (x) {
+      var v = (rt.scores || {})[x[0]] || 0;
+      var row = el('div', 'cv-bar');
+      row.appendChild(el('span', 'cv-bar-l', x[1]));
+      var tr_ = el('div', 'cv-bar-t');
+      var fill = el('span', v >= 80 ? 'good' : v >= 50 ? 'warn' : 'bad');
+      fill.style.width = '0%';
+      setTimeout(function () { fill.style.width = v + '%'; }, 60);
+      tr_.appendChild(fill);
+      row.appendChild(tr_);
+      row.appendChild(data('span', 'cv-bar-v', String(v)));
+      bars.appendChild(row);
+    });
+    hw.appendChild(bars);
+    hero.appendChild(hw);
+    wrap.appendChild(hero);
+    /* what decides it, as banners */
+    var notes = el('div', 'cv-tnotes');
+    var note = function (tone, words, isData) {
+      var n = el('div', 'cv-tnote ' + tone);
+      n.appendChild(icon(tone === 'good' ? 'check' : tone === 'bad' ? 'flag' : 'info', 15));
+      n.appendChild(isData ? data('span', '', words) : el('span', '', words));
+      notes.appendChild(n);
+    };
+    (rt.caps || []).forEach(function (c) { note(c.grade === 'T' || c.grade === 'F' ? 'bad' : 'warn', tr('Grade capped to {0}: {1}').replace('{0}', c.grade).replace('{1}', tr(c.why)), true); });
+    var protos = r.protocols || [];
+    var on = function (n) { return protos.some(function (p) { return p.name === n && p.offered; }); };
+    if (on('TLS 1.3')) note('good', 'This server supports TLS 1.3.'); else note('warn', 'This server does not support TLS 1.3.');
+    if ((r.groups || {}).pqc && r.groups.pqc.length) note('good', tr('Post-quantum key exchange: {0}').replace('{0}', r.groups.pqc.join(', ')), true);
+    else if (on('TLS 1.3')) note('warn', 'This server does not support post-quantum (PQC) key exchange.');
+    var hs = (r.http || {}).hsts;
+    if (hs && hs.max_age >= 15552000) note('good', 'HTTP Strict Transport Security (HSTS) with a long duration.');
+    else if (hs) note('warn', 'HSTS is set, but for less than 180 days.');
+    else if (r.http && !r.http.error) note('warn', 'No HTTP Strict Transport Security (HSTS).');
+    if ((r.caa || {}).records && r.caa.records.length) note('good', 'A DNS CAA policy is found for this name.');
+    else if (r.caa && !r.caa.error) note('warn', 'No DNS CAA policy for this name.');
+    wrap.appendChild(notes);
+    /* the sub-pages */
+    var subs = el('div', 'cv-subtabs');
+    var panes = {};
+    var go = function (k) {
+      subs.querySelectorAll('.cv-subtab').forEach(function (x) { x.classList.toggle('on', x.dataset.k === k); });
+      Object.keys(panes).forEach(function (x) { panes[x].hidden = x !== k; });
+    };
+    [['sum', 'Summary', 'pulse'], ['conf', 'Protocols and ciphers', 'lock'], ['sim', 'Clients', 'people'], ['http', 'HTTP and DNS', 'globe']].forEach(function (x, i) {
+      var b = el('button', 'cv-subtab' + (i ? '' : ' on'));
+      b.type = 'button';
+      b.dataset.k = x[0];
+      b.appendChild(icon(x[2], 14));
+      b.appendChild(el('span', '', x[1]));
+      b.onclick = function () { go(x[0]); };
+      subs.appendChild(b);
+      panes[x[0]] = el('div', 'cv-subpane');
+      panes[x[0]].hidden = i > 0;
+    });
+    wrap.appendChild(subs);
+    /* Summary: the certificate, the weaknesses */
+    var g1 = el('div', 'cv-tgrid');
+    var c = r.cert || {};
+    var cc = tcard('lock', 'The certificate served');
+    var ch = r.chain || {};
+    cc.appendChild(kv([
+      ['Name', c.cn], ['Names', (c.names || []).map(function (n) { return n[1] || n; }).join(', ')],
+      ['Issued by', c.issuer],
+      ['Key', c.key ? (c.key.algo + ' ' + (c.key.bits || '') + (c.key.curve ? ' ' + c.key.curve : '')) : ''],
+      ['Signed with', c.sig_alg],
+      ['Valid until', c.not_after ? when(c.not_after) : ''],
+      ['Trusted here', ch.trusted === true ? pill2('yes', 'good') : ch.trusted === false ? (function () { var w = el('span', ''); w.appendChild(pill2('no', 'bad')); w.appendChild(data('span', 'muted small', ' ' + (ch.why || ''))); return w; })() : pill2('not known', 'dim')],
+      ['Certificates sent', String(ch.sent || 0)],
+      ['Certificate Transparency', yesNo(c.ct)],
+      ['OCSP Must Staple', yesNo(!!c.must_staple, true)],
+      ['Revocation', [(c.ocsp && c.ocsp.length) ? 'OCSP' : '', (c.crl && c.crl.length) ? 'CRL' : ''].filter(Boolean).join(', ')]
+    ]));
+    g1.appendChild(cc);
+    var vc = tcard('shield', 'Known weaknesses', 'What the answers show - each said as sure as it is.');
+    var vl = el('div', 'cv-vulns');
+    (r.vulns || []).forEach(function (v) {
+      var row = el('div', 'cv-vuln ' + v.tone);
+      row.appendChild(el('span', 'cv-dot'));
+      row.appendChild(el('b', '', v.name));
+      row.appendChild(el('span', 'small', v.says));
+      vl.appendChild(row);
+    });
+    vc.appendChild(vl);
+    g1.appendChild(vc);
+    panes.sum.appendChild(g1);
+    /* Protocols and ciphers */
+    var g2 = el('div', 'cv-tgrid');
+    var pc = tcard('lock', 'Protocols');
+    var pl = el('div', 'cv-protos');
+    protos.forEach(function (p) {
+      var row = el('div', 'cv-proto');
+      row.appendChild(data('b', '', p.name));
+      var bad = /SSL/.test(p.name) || p.name === 'TLS 1.0' || p.name === 'TLS 1.1';
+      row.appendChild(pill2(p.offered ? 'yes' : 'no', p.offered ? (bad ? 'bad' : 'good') : (bad ? 'good' : (p.name === 'TLS 1.3' ? 'warn' : 'dim'))));
+      pl.appendChild(row);
+    });
+    pc.appendChild(pl);
+    var gc = tcard('key', 'Key exchange groups');
+    var gg = r.groups || {};
+    var gchips = function (label, list, pqc) {
+      var w = el('div', 'cv-gw');
+      w.appendChild(el('span', 'muted small', label));
+      var row = el('div', 'cv-chips');
+      if (!list || !list.length) row.appendChild(el('span', 'muted small', 'none'));
+      (list || []).forEach(function (g) { row.appendChild(pill2(g, (pqc || []).indexOf(g) >= 0 ? 'violet' : 'info', true)); });
+      w.appendChild(row);
+      return w;
+    };
+    gc.appendChild(gchips('TLS 1.3', gg.tls13, gg.pqc));
+    gc.appendChild(gchips('TLS 1.2 (ECDHE)', gg.tls12));
+    var fc = tcard('gear', 'Protocol details');
+    var f = r.features || {};
+    fc.appendChild(kv([
+      ['Secure renegotiation', yesNo(f.secure_renegotiation)],
+      ['Extended master secret', yesNo(f.extended_master_secret)],
+      ['Downgrade protection (TLS_FALLBACK_SCSV)', yesNo(f.fallback_scsv)],
+      ['Session tickets', yesNo(f.session_tickets, f.session_tickets)],
+      ['OCSP stapling', yesNo(f.ocsp_stapling)],
+      ['ALPN', (f.alpn && f.alpn.length) ? f.alpn.join(', ') : tr('no')],
+      ['TLS compression', yesNo(f.compression, false)],
+      ['Heartbeat extension', yesNo(f.heartbeat, false)],
+      ['Encrypt-then-MAC', yesNo(f.encrypt_then_mac, f.encrypt_then_mac)],
+      ['A name it does not know (SNI)', f.unknown_sni]
+    ]));
+    var left = el('div', 'cv-tcol');
+    left.appendChild(pc);
+    left.appendChild(gc);
+    left.appendChild(fc);
+    g2.appendChild(left);
+    var sc = tcard('list', 'Cipher suites', 'In the server\'s order where it has one; the strength and what it trades with.');
+    Object.keys(r.suites || {}).forEach(function (pn) {
+      var grp = r.suites[pn];
+      var head = el('div', 'cv-sh');
+      head.appendChild(data('b', '', pn));
+      head.appendChild(el('span', 'muted small', grp.server_order === true ? 'the server\'s order' : grp.server_order === false ? 'the server has no order of its own' : ''));
+      sc.appendChild(head);
+      var tb = el('div', 'cv-suites');
+      (grp.suites || []).forEach(function (x) {
+        var row = el('div', 'cv-suite ' + x.tone);
+        var nm = data('code', '', x.name);
+        nm.title = x.code;
+        row.appendChild(nm);
+        var meta = el('span', 'cv-suite-m');
+        var bits = [];
+        if (x.group) bits.push(x.group + (x.eq_rsa ? ' (≈ ' + x.eq_rsa + ' RSA)' : ''));
+        if (x.dh_bits) bits.push('DH ' + x.dh_bits);
+        meta.appendChild(data('span', 'muted small', bits.join(' · ')));
+        if (x.fs) meta.appendChild(pill2('FS', 'good', true));
+        (x.weak || []).forEach(function (w) { if (w !== 'no forward secrecy') meta.appendChild(pill2(w, x.tone === 'bad' ? 'bad' : 'warn')); });
+        row.appendChild(meta);
+        row.appendChild(data('b', 'cv-suite-b', String(x.bits)));
+        tb.appendChild(row);
+      });
+      sc.appendChild(tb);
+    });
+    g2.appendChild(sc);
+    panes.conf.appendChild(g2);
+    /* Clients */
+    var smc = tcard('people', 'Handshake simulation', 'How each client would connect - what it offers, what the server picks. Trust is not judged here.');
+    var stb = el('div', 'cv-sims');
+    (r.sims || []).forEach(function (x) {
+      var row = el('div', 'cv-sim ' + (x.ok ? 'ok' : 'bad'));
+      row.appendChild(data('b', '', x.client));
+      if (x.ok) {
+        row.appendChild(pill2(x.proto, x.proto === 'TLS 1.3' ? 'good' : x.proto === 'TLS 1.2' ? 'info' : 'warn', true));
+        row.appendChild(data('code', '', x.suite));
+        var m = el('span', 'cv-sim-m');
+        if (x.group) m.appendChild(data('span', 'muted small', x.group));
+        if (x.fs) m.appendChild(pill2('FS', 'good', true));
+        row.appendChild(m);
+      } else {
+        var e = el('span', 'cv-sim-e');
+        e.appendChild(pill2('fails', 'bad'));
+        e.appendChild(data('span', 'small', ' ' + x.why));
+        row.appendChild(e);
+      }
+      stb.appendChild(row);
+    });
+    smc.appendChild(stb);
+    panes.sim.appendChild(smc);
+    /* HTTP and DNS */
+    var g4 = el('div', 'cv-tgrid');
+    var hc = tcard('globe', 'HTTP', 'GET / over TLS: the answer and its security headers.');
+    var h = r.http;
+    if (!h) hc.appendChild(el('p', 'muted small', 'Not asked - the port is not one of HTTPS, and the server offers no HTTP in ALPN.'));
+    else if (h.error && !h.status) hc.appendChild(data('p', 'bad small', h.error));
+    else {
+      hc.appendChild(kv([
+        ['Status', String(h.status) + ' ' + (h.reason || '')], ['Server', h.server],
+        ['Redirects to', h.location], ['HTTP/2', yesNo(h.h2)],
+        ['HSTS', h.hsts ? (function () { var w = el('span', ''); w.appendChild(pill2(tr('{0} days').replace('{0}', Math.round(h.hsts.max_age / 86400)), h.hsts.max_age >= 15552000 ? 'good' : 'warn', true)); if (h.hsts.subdomains) w.appendChild(pill2('includeSubDomains', 'info', true)); if (h.hsts.preload) w.appendChild(pill2('preload', 'info', true)); return w; })() : pill2('no', 'bad')]
+      ]));
+      var sh = el('div', 'cv-heads');
+      ['content-security-policy', 'x-frame-options', 'x-content-type-options', 'referrer-policy', 'permissions-policy', 'cross-origin-opener-policy'].forEach(function (k) {
+        var v = (h.headers || {})[k];
+        var row = el('div', 'cv-head ' + (v ? 'on' : 'off'));
+        row.appendChild(icon(v ? 'check' : 'close', 13));
+        row.appendChild(data('code', '', k));
+        if (v) row.appendChild(data('span', 'muted small', v.length > 120 ? v.slice(0, 120) + '…' : v));
+        sh.appendChild(row);
+      });
+      hc.appendChild(sh);
+    }
+    g4.appendChild(hc);
+    var dc = tcard('globe', 'DNS CAA', 'Which CAs may issue for the name (RFC 8659).');
+    var caa = r.caa || {};
+    if (caa.error) dc.appendChild(data('p', 'muted small', caa.error));
+    else if (!caa.records || !caa.records.length) dc.appendChild(el('p', 'muted small', 'No CAA record - any CA may issue for it.'));
+    else {
+      dc.appendChild(data('p', 'small', tr('At {0}:').replace('{0}', caa.name)));
+      var cl = el('div', 'cv-caa');
+      caa.records.forEach(function (x) { cl.appendChild(data('code', '', x)); });
+      dc.appendChild(cl);
+    }
+    g4.appendChild(dc);
+    panes.http.appendChild(g4);
+    Object.keys(panes).forEach(function (k) { wrap.appendChild(panes[k]); });
+    pane.appendChild(wrap);
+  }
+
   CV.inspect = function (body) { return call(body); };
   CV.csrCard = function (t) { return csrCard(t, null, null); };
 
@@ -1075,7 +1375,33 @@
           if (before) wrap.appendChild(before);
           before = wrap;
         }
-        CV.render(body, ans, {before: before});
+        if (ans.online && ans.online.what === 'served') {
+          var tabs = el('div', 'cv-tabs');
+          var pCert = el('div', 'cv-tabpane');
+          var pSrv = el('div', 'cv-tabpane');
+          pSrv.hidden = true;
+          var mk = function (key, words, ic, pane) {
+            var t = el('button', 'cv-tab' + (key === 'cert' ? ' on' : ''));
+            t.type = 'button';
+            t.dataset.tab = key;
+            t.appendChild(icon(ic, 15));
+            t.appendChild(el('span', '', words));
+            t.onclick = function () {
+              tabs.querySelectorAll('.cv-tab').forEach(function (x) { x.classList.toggle('on', x === t); });
+              pCert.hidden = key !== 'cert';
+              pSrv.hidden = key !== 'server';
+              if (key === 'server' && !pSrv._done) { pSrv._done = true; CV.serverTest(pSrv, ans.online); }
+            };
+            return t;
+          };
+          tabs.appendChild(mk('cert', 'The certificate', 'lock', pCert));
+          var st = mk('server', 'The server - a TLS test', 'shield', pSrv);
+          tabs.appendChild(st);
+          body.appendChild(tabs);
+          body.appendChild(pCert);
+          body.appendChild(pSrv);
+          CV.render(pCert, ans, {before: before});
+        } else CV.render(body, ans, {before: before});
       }, [{words: 'Show another', icon: 'refresh', left: true, go: function () { held = {b64: '', name: '', text: ''}; f = {}; form(null); }},
           {words: 'Close', close: true, cls: 'primary'}], 'certview');
       var tt = $('modal-title');

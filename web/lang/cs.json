@@ -80503,6 +80503,366 @@
   "z_3822": {
    "source": "what is served or file",
    "text": "what je served, nebo file"
+  },
+  "z_3823": {
+   "source": "The server - a TLS test",
+   "text": "Server – test TLS"
+  },
+  "z_3824": {
+   "source": "Testing the server…",
+   "text": "Testuji server…"
+  },
+  "z_3825": {
+   "source": "Every protocol, cipher and key exchange it speaks, how twenty clients would connect, what it says over HTTP - a few hundred short connections, up to a minute and a half.",
+   "text": "Každý protokol, šifra a výměna klíčů, kterou umí, jak by se připojilo dvacet klientů, co říká přes HTTP – pár set krátkých spojení, nejvýše minuta a půl."
+  },
+  "z_3826": {
+   "source": "The server could not be tested",
+   "text": "Server nešlo otestovat"
+  },
+  "z_3827": {
+   "source": "not everything was asked in time",
+   "text": "ne vše se stihlo zjistit"
+  },
+  "z_3828": {
+   "source": "Protocol support",
+   "text": "Podpora protokolů"
+  },
+  "z_3829": {
+   "source": "Key exchange",
+   "text": "Výměna klíčů"
+  },
+  "z_3830": {
+   "source": "Cipher strength",
+   "text": "Síla šifer"
+  },
+  "z_3831": {
+   "source": "This server supports TLS 1.3.",
+   "text": "Tento server podporuje TLS 1.3."
+  },
+  "z_3832": {
+   "source": "This server does not support TLS 1.3.",
+   "text": "Tento server nepodporuje TLS 1.3."
+  },
+  "z_3833": {
+   "source": "This server does not support post-quantum (PQC) key exchange.",
+   "text": "Tento server nepodporuje postkvantovou (PQC) výměnu klíčů."
+  },
+  "z_3834": {
+   "source": "HTTP Strict Transport Security (HSTS) with a long duration.",
+   "text": "HTTP Strict Transport Security (HSTS) s dlouhou platností."
+  },
+  "z_3835": {
+   "source": "HSTS is set, but for less than 180 days.",
+   "text": "HSTS je nastavené, ale na méně než 180 dní."
+  },
+  "z_3836": {
+   "source": "No HTTP Strict Transport Security (HSTS).",
+   "text": "Bez HTTP Strict Transport Security (HSTS)."
+  },
+  "z_3837": {
+   "source": "A DNS CAA policy is found for this name.",
+   "text": "Pro toto jméno je v DNS politika CAA."
+  },
+  "z_3838": {
+   "source": "No DNS CAA policy for this name.",
+   "text": "Pro toto jméno není v DNS politika CAA."
+  },
+  "z_3839": {
+   "source": "HTTP and DNS",
+   "text": "HTTP a DNS"
+  },
+  "z_3840": {
+   "source": "The certificate served",
+   "text": "Poskytovaný certifikát"
+  },
+  "z_3841": {
+   "source": "Certificates sent",
+   "text": "Posláno certifikátů"
+  },
+  "z_3842": {
+   "source": "Certificate Transparency",
+   "text": "Certificate Transparency"
+  },
+  "z_3843": {
+   "source": "OCSP Must Staple",
+   "text": "OCSP Must Staple"
+  },
+  "z_3844": {
+   "source": "Known weaknesses",
+   "text": "Známé slabiny"
+  },
+  "z_3845": {
+   "source": "What the answers show - each said as sure as it is.",
+   "text": "Co ukazují odpovědi – každá tak jistě, jak to jde."
+  },
+  "z_3846": {
+   "source": "Key exchange groups",
+   "text": "Skupiny pro výměnu klíčů"
+  },
+  "z_3847": {
+   "source": "TLS 1.2 (ECDHE)",
+   "text": "TLS 1.2 (ECDHE)"
+  },
+  "z_3848": {
+   "source": "Protocol details",
+   "text": "Podrobnosti protokolu"
+  },
+  "z_3849": {
+   "source": "Secure renegotiation",
+   "text": "Bezpečná renegociace"
+  },
+  "z_3850": {
+   "source": "Extended master secret",
+   "text": "Extended master secret"
+  },
+  "z_3851": {
+   "source": "Downgrade protection (TLS_FALLBACK_SCSV)",
+   "text": "Ochrana proti downgradu (TLS_FALLBACK_SCSV)"
+  },
+  "z_3852": {
+   "source": "Session tickets",
+   "text": "Session tickety"
+  },
+  "z_3853": {
+   "source": "OCSP stapling",
+   "text": "OCSP stapling"
+  },
+  "z_3854": {
+   "source": "TLS compression",
+   "text": "Komprese TLS"
+  },
+  "z_3855": {
+   "source": "Heartbeat extension",
+   "text": "Rozšíření heartbeat"
+  },
+  "z_3856": {
+   "source": "Encrypt-then-MAC",
+   "text": "Encrypt-then-MAC"
+  },
+  "z_3857": {
+   "source": "A name it does not know (SNI)",
+   "text": "Jméno, které nezná (SNI)"
+  },
+  "z_3858": {
+   "source": "Cipher suites",
+   "text": "Šifrovací sady"
+  },
+  "z_3859": {
+   "source": "In the server's order where it has one; the strength and what it trades with.",
+   "text": "V pořadí serveru, pokud ho má; síla a s čím se vyjednává."
+  },
+  "z_3860": {
+   "source": "the server's order",
+   "text": "pořadí serveru"
+  },
+  "z_3861": {
+   "source": "the server has no order of its own",
+   "text": "server nemá vlastní pořadí"
+  },
+  "z_3862": {
+   "source": "Handshake simulation",
+   "text": "Simulace handshake"
+  },
+  "z_3863": {
+   "source": "How each client would connect - what it offers, what the server picks. Trust is not judged here.",
+   "text": "Jak by se připojil který klient – co nabízí a co server vybere. Důvěryhodnost se tu neposuzuje."
+  },
+  "z_3864": {
+   "source": "fails",
+   "text": "selže"
+  },
+  "z_3865": {
+   "source": "GET / over TLS: the answer and its security headers.",
+   "text": "GET / přes TLS: odpověď a její bezpečnostní hlavičky."
+  },
+  "z_3866": {
+   "source": "Not asked - the port is not one of HTTPS, and the server offers no HTTP in ALPN.",
+   "text": "Nezjišťováno – port není HTTPS a server v ALPN nenabízí HTTP."
+  },
+  "z_3867": {
+   "source": "Redirects to",
+   "text": "Přesměrovává na"
+  },
+  "z_3868": {
+   "source": "HTTP/2",
+   "text": "HTTP/2"
+  },
+  "z_3869": {
+   "source": "DNS CAA",
+   "text": "DNS CAA"
+  },
+  "z_3870": {
+   "source": "Which CAs may issue for the name (RFC 8659).",
+   "text": "Které CA smí pro jméno vydávat (RFC 8659)."
+  },
+  "z_3871": {
+   "source": "No CAA record - any CA may issue for it.",
+   "text": "Žádný záznam CAA – vydávat smí kterákoli CA."
+  },
+  "z_3872": {
+   "source": "SSL 2 is spoken - broken; switch it off",
+   "text": "Server mluví SSL 2 – je prolomené; vypněte ho"
+  },
+  "z_3873": {
+   "source": "SSL 2 is not spoken",
+   "text": "SSL 2 není"
+  },
+  "z_3874": {
+   "source": "SSL 3 is spoken - broken; switch it off",
+   "text": "Server mluví SSL 3 – je prolomené; vypněte ho"
+  },
+  "z_3875": {
+   "source": "SSL 3 is not spoken",
+   "text": "SSL 3 není"
+  },
+  "z_3876": {
+   "source": "TLS 1.0 with CBC ciphers - mitigated by today's clients",
+   "text": "TLS 1.0 se šiframi CBC – dnešní klienti to zmírňují"
+  },
+  "z_3877": {
+   "source": "no CBC cipher in TLS 1.0",
+   "text": "v TLS 1.0 není šifra CBC"
+  },
+  "z_3878": {
+   "source": "TLS compression is on",
+   "text": "komprese TLS je zapnutá"
+  },
+  "z_3879": {
+   "source": "no TLS compression",
+   "text": "bez komprese TLS"
+  },
+  "z_3880": {
+   "source": "the heartbeat extension is on - Heartbleed itself is not tested here",
+   "text": "rozšíření heartbeat je zapnuté – samotný Heartbleed se tu netestuje"
+  },
+  "z_3881": {
+   "source": "the heartbeat extension is off",
+   "text": "rozšíření heartbeat je vypnuté"
+  },
+  "z_3882": {
+   "source": "export ciphers offered",
+   "text": "nabízí exportní šifry"
+  },
+  "z_3883": {
+   "source": "no export cipher",
+   "text": "bez exportních šifer"
+  },
+  "z_3884": {
+   "source": "no DH under 2048 bits",
+   "text": "žádné DH pod 2048 bitů"
+  },
+  "z_3885": {
+   "source": "3DES or IDEA offered",
+   "text": "nabízí 3DES nebo IDEA"
+  },
+  "z_3886": {
+   "source": "no 64-bit block cipher",
+   "text": "bez šifer s 64bitovým blokem"
+  },
+  "z_3887": {
+   "source": "RC4 offered",
+   "text": "nabízí RC4"
+  },
+  "z_3888": {
+   "source": "no RC4",
+   "text": "bez RC4"
+  },
+  "z_3889": {
+   "source": "ciphers without encryption or without authentication",
+   "text": "šifry bez šifrování nebo bez ověření"
+  },
+  "z_3890": {
+   "source": "not supported (RFC 5746)",
+   "text": "nepodporováno (RFC 5746)"
+  },
+  "z_3891": {
+   "source": "supported",
+   "text": "podporováno"
+  },
+  "z_3892": {
+   "source": "a fallback to an older version is accepted",
+   "text": "přijme ústup na starší verzi"
+  },
+  "z_3893": {
+   "source": "refused as it should be",
+   "text": "odmítnuto, jak má být"
+  },
+  "z_3894": {
+   "source": "no forward secrecy at all",
+   "text": "vůbec bez forward secrecy"
+  },
+  "z_3895": {
+   "source": "with every modern client",
+   "text": "s každým moderním klientem"
+  },
+  "z_3896": {
+   "source": "ROBOT, insecure client renegotiation, 0-RTT",
+   "text": "ROBOT, nebezpečná renegociace klientem, 0-RTT"
+  },
+  "z_3897": {
+   "source": "not tested here - they need more than hellos",
+   "text": "tady se netestuje – potřebuje víc než hello"
+  },
+  "z_3898": {
+   "source": "Forward secrecy",
+   "text": "Forward secrecy"
+  },
+  "z_3899": {
+   "source": "SSL 2 is spoken",
+   "text": "server mluví SSL 2"
+  },
+  "z_3900": {
+   "source": "SSL 3 is spoken",
+   "text": "server mluví SSL 3"
+  },
+  "z_3901": {
+   "source": "export, NULL or anonymous ciphers",
+   "text": "exportní, NULL nebo anonymní šifry"
+  },
+  "z_3902": {
+   "source": "Diffie-Hellman under 1024 bits",
+   "text": "Diffie-Hellman pod 1024 bitů"
+  },
+  "z_3903": {
+   "source": "TLS compression (CRIME)",
+   "text": "komprese TLS (CRIME)"
+  },
+  "z_3904": {
+   "source": "no TLS 1.2",
+   "text": "bez TLS 1.2"
+  },
+  "z_3905": {
+   "source": "TLS 1.0 or 1.1 is spoken",
+   "text": "server mluví TLS 1.0 nebo 1.1"
+  },
+  "z_3906": {
+   "source": "RC4 is offered",
+   "text": "nabízí RC4"
+  },
+  "z_3907": {
+   "source": "3DES with TLS 1.1 or newer (SWEET32)",
+   "text": "3DES s TLS 1.1 nebo novějším (SWEET32)"
+  },
+  "z_3908": {
+   "source": "Diffie-Hellman under 2048 bits",
+   "text": "Diffie-Hellman pod 2048 bitů"
+  },
+  "z_3909": {
+   "source": "no forward secrecy",
+   "text": "bez forward secrecy"
+  },
+  "z_3910": {
+   "source": "no secure renegotiation",
+   "text": "bez bezpečné renegociace"
+  },
+  "z_3911": {
+   "source": "no downgrade protection (TLS_FALLBACK_SCSV)",
+   "text": "bez ochrany proti downgradu (TLS_FALLBACK_SCSV)"
+  },
+  "z_3912": {
+   "source": "two servers are being tested already: try again in a minute",
+   "text": "už se testují dva servery: zkuste to za minutu"
   }
  },
  "patterns": {
@@ -112545,6 +112905,42 @@
   "pz_1474": {
    "source": "the server answered {0}",
    "text": "server odpověděl {0}"
+  },
+  "pz_1475": {
+   "source": "{0} connections in {1} s",
+   "text": "{0} spojení za {1} s"
+  },
+  "pz_1476": {
+   "source": "Grade capped to {0}: {1}",
+   "text": "Známka snížena na {0}: {1}"
+  },
+  "pz_1477": {
+   "source": "Post-quantum key exchange: {0}",
+   "text": "Postkvantová výměna klíčů: {0}"
+  },
+  "pz_1478": {
+   "source": "At {0}:",
+   "text": "Na {0}:"
+  },
+  "pz_1479": {
+   "source": "Diffie-Hellman of {0} bits",
+   "text": "Diffie-Hellman o {0} bitech"
+  },
+  "pz_1480": {
+   "source": "yes - and {0} suites without it are offered too",
+   "text": "ano – ale nabízí i {0} sad bez ní"
+  },
+  "pz_1481": {
+   "source": "the certificate is not trusted: {0}",
+   "text": "certifikát není důvěryhodný: {0}"
+  },
+  "pz_1482": {
+   "source": "the certificate is not for the name asked: {0}",
+   "text": "certifikát není pro dotazované jméno: {0}"
+  },
+  "pz_1483": {
+   "source": "the server speaks none of SSL 2 to TLS 1.3 here: {0}",
+   "text": "server tu nemluví nic od SSL 2 po TLS 1.3: {0}"
   }
  },
  "rich": {
