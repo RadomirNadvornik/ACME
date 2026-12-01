@@ -81715,6 +81715,66 @@
   "z_4125": {
    "source": "three domains are being looked at already: try again in a minute",
    "text": "už se prohlížejí tři domény: zkuste to za minutu"
+  },
+  "z_4126": {
+   "source": "Routed in",
+   "text": "Směrováno v"
+  },
+  "z_4127": {
+   "source": "AS holder",
+   "text": "Držitel AS"
+  },
+  "z_4128": {
+   "source": "RPKI",
+   "text": "RPKI"
+  },
+  "z_4129": {
+   "source": "Seen by RIS peers",
+   "text": "Vidí ho peerů RIS"
+  },
+  "z_4130": {
+   "source": "First seen",
+   "text": "Poprvé viděno"
+  },
+  "z_4131": {
+   "source": "IRR route object",
+   "text": "Route objekt v IRR"
+  },
+  "z_4132": {
+   "source": "INVALID",
+   "text": "NEPLATNÝ"
+  },
+  "z_4133": {
+   "source": "no ROA",
+   "text": "bez ROA"
+  },
+  "z_4134": {
+   "source": "Block lists (DNSBL)",
+   "text": "Blacklisty (DNSBL)"
+  },
+  "z_4135": {
+   "source": "not listed",
+   "text": "není na seznamu"
+  },
+  "z_4136": {
+   "source": "LISTED",
+   "text": "NA SEZNAMU"
+  },
+  "z_4137": {
+   "source": "refuses public resolvers",
+   "text": "neodpovídá veřejným resolverům"
+  },
+  "z_4138": {
+   "source": "the list does not answer public resolvers",
+   "text": "seznam neodpovídá veřejným resolverům"
+  },
+  "z_4139": {
+   "source": "sent twice",
+   "text": "posláno dvakrát"
+  },
+  "z_4140": {
+   "source": "a certificate is sent twice",
+   "text": "certifikát se posílá dvakrát"
   }
  },
  "patterns": {
@@ -113997,6 +114057,30 @@
   "pz_1534": {
    "source": "the policy file gave HTTP {0}",
    "text": "soubor s politikou odpověděl HTTP {0}"
+  },
+  "pz_1535": {
+   "source": "The mail of {0} - the name itself sends none of its own.",
+   "text": "Pošta domény {0} – samotné jméno vlastní poštu neposílá."
+  },
+  "pz_1536": {
+   "source": "RPKI: the route of {0} is INVALID ({1})",
+   "text": "RPKI: cesta k {0} je NEPLATNÁ ({1})"
+  },
+  "pz_1537": {
+   "source": "RPKI: the route of {0} is valid",
+   "text": "RPKI: cesta k {0} je platná"
+  },
+  "pz_1538": {
+   "source": "RPKI: no ROA covers the route of {0}",
+   "text": "RPKI: cestu k {0} nepokrývá žádné ROA"
+  },
+  "pz_1539": {
+   "source": "{0} is on a block list: {1}",
+   "text": "{0} je na blacklistu: {1}"
+  },
+  "pz_1540": {
+   "source": "RIPEstat {0} gave HTTP {1}",
+   "text": "RIPEstat {0} odpověděl HTTP {1}"
   }
  },
  "rich": {

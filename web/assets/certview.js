@@ -1494,7 +1494,7 @@
     var g1 = el('div', 'cv-tgrid');
     var rcard = tcard('db', tr('The records of {0}').replace('{0}', o.name), 'Asked through the public resolvers of Settings → DNS.');
     var any = false;
-    [['A', 'A'], ['AAAA', 'AAAA'], ['CNAME', 'CNAME'], ['HTTPS', 'HTTPS'], ['SVCB', 'SVCB'], ['CAA', 'CAA'], ['MX', 'MX'], ['TXT', 'TXT']].forEach(function (x) {
+    [['A', 'A'], ['AAAA', 'AAAA'], ['CNAME', 'CNAME'], ['HTTPS', 'HTTPS'], ['SVCB', 'SVCB'], ['CAA', 'CAA'], ['MX', 'MX'], ['TXT', 'TXT'], ['TLSA', 'TLSA']].forEach(function (x) {
       var rows = dns[x[0]] || [];
       if (rows.length) { any = true; rcard.appendChild(recList(rows, x[1])); }
     });
@@ -1540,6 +1540,7 @@
     else if (o.dnssec) panes.ns.appendChild(data('p', 'muted small', o.dnssec.error));
     /* mail */
     var m = o.mail || {};
+    if (m.domain && m.domain !== o.name) panes.mail.appendChild(data('p', 'muted small cv-maildom', tr('The mail of {0} - the name itself sends none of its own.').replace('{0}', m.domain)));
     var g3 = el('div', 'cv-tgrid');
     var mc = tcard('mail', 'Mail servers (MX)', 'Where mail for the domain goes - and whether DANE pins their certificates.');
     if (!(o.mx || []).length) mc.appendChild(el('p', 'muted small', 'No MX - mail goes to the address of the name itself, if anywhere.'));
@@ -1649,6 +1650,47 @@
         ['Range', r2.cidr || r2.range], ['Holder', r2.holder], ['Abuse', r2.abuse],
         r2.error ? ['RDAP', r2.error] : null
       ]));
+      var rt = x.routing;
+      if (rt) {
+        c.appendChild(el('h5', '', 'Routing'));
+        var rp = rt.rpki || {};
+        var RPKI_TONE = {valid: 'good', unknown: 'warn', 'not-found': 'warn'};
+        var rpw = el('span', '');
+        if (rt.rpki) rpw.appendChild(pill2(rp.status === 'valid' ? 'valid' : /^invalid/.test(rp.status || '') ? 'INVALID' : rp.status === 'unknown' || rp.status === 'not-found' ? 'no ROA' : (rp.status || 'not known'), RPKI_TONE[rp.status] || (/^invalid/.test(rp.status || '') ? 'bad' : 'dim')));
+        else rpw.appendChild(pill2('not known', 'dim'));
+        (rp.roas || []).forEach(function (o) { rpw.appendChild(pill2('ROA AS' + o.origin + ' ' + o.prefix + (o.max_length ? '-' + o.max_length : ''), o.validity === 'valid' ? 'info' : 'warn', true)); });
+        c.appendChild(kv([
+          ['Routed in', rt.prefix ? rt.prefix + (rt.origin ? ' · AS' + rt.origin : '') : ''],
+          ['AS holder', rt.as_holder],
+          ['RPKI', rpw],
+          ['Seen by RIS peers', rt.visibility ? rt.visibility.seen + ' / ' + rt.visibility.total : ''],
+          ['First seen', rt.first_seen],
+          ['IRR route object', rt.irr && rt.irr.length ? yesNo(rt.irr_match) : pill2('none', 'warn')]
+        ]));
+        if ((rt.irr || []).length) {
+          var il = el('div', 'cv-irr');
+          rt.irr.forEach(function (o) {
+            var row = el('div', '');
+            row.appendChild(data('code', '', o.route));
+            row.appendChild(pill2(o.origin || '?', o.origin && rt.origin && o.origin.toUpperCase().replace('AS', '') === rt.origin ? 'good' : 'warn', true));
+            row.appendChild(pill2(o.source || '?', 'dim', true));
+            if (o.descr) row.appendChild(data('span', 'muted small', o.descr));
+            il.appendChild(row);
+          });
+          c.appendChild(il);
+        }
+        (rt.errors || []).forEach(function (e) { c.appendChild(data('p', 'muted small', e)); });
+      }
+      if ((x.dnsbl || []).length) {
+        c.appendChild(el('h5', '', 'Block lists (DNSBL)'));
+        var bl = el('div', 'cv-chips');
+        x.dnsbl.forEach(function (b) {
+          var p = pill2(b.list + ' · ' + tr(b.state === 'clean' ? 'not listed' : b.state === 'listed' ? 'LISTED' : b.state === 'refused' ? 'refuses public resolvers' : 'no answer'), b.state === 'clean' ? 'good' : b.state === 'listed' ? 'bad' : 'dim', true);
+          if (b.says) p.title = b.says;
+          bl.appendChild(p);
+        });
+        c.appendChild(bl);
+      }
       g5.appendChild(c);
     });
     panes.ips.appendChild(g5);

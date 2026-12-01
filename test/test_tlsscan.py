@@ -333,6 +333,17 @@ keyUsage = critical, keyCertSign, cRLSign
         self.assertIn('the certificate is revoked', [c['why'] for c in r['rating']['caps']])
         self.assertIsNone(r['revocation']['stapled'])
 
+    def test_chain_root_twice(self):
+        # a server that sends its root twice (1.0.162): said once, not "out of order"
+        ders = [ssl.PEM_cert_to_DER_cert(rd(self.j(n + '.pem')))
+                for n in ('good', 'ca', 'root', 'root')]
+        ch = P.chain_probe(ders, True, '')
+        self.assertEqual([c['notes'] for c in ch['certs']][2:],
+                         [['the root itself - sent for nothing'], ['sent twice']])
+        self.assertIn('a certificate is sent twice', ch['issues'])
+        self.assertNotIn('the certificates are not in order (each must be followed by its '
+                         'issuer)', ch['issues'])
+
     def test_known_primes_and_judge(self):
         k = P.known_primes()
         self.assertEqual(len(k), 13)

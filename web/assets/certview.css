@@ -484,3 +484,9 @@
   .cv-rec{grid-template-columns:minmax(0,1fr)}
   .cv-rec-ttl{display:none}
 }
+/* 1.0.162: long words (a cipher suite, an address) wrap inside their card */
+.cv-vuln > b,.cv-vuln > span{min-width:0;overflow-wrap:anywhere}
+.cv-tcard .cv-kv-v{min-width:0;overflow-wrap:anywhere}
+.cv-tcard .cv-tp{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.cv-irr{display:flex;flex-direction:column;gap:4px}
+.cv-irr > div{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:12px}

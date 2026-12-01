@@ -103,6 +103,11 @@ class World(object):
         self.add('_443._tcp.www.example.test.', 52, bytes([3, 1, 1]) + b'\x11' * 32,
                  'example.test.')
         self.add('www.plain.test.', 1, bytes([192, 0, 2, 20]), 'plain.test.')
+        # an MX and an SOA served as servers write them: the name inside compressed (a pointer
+        # into the question) and in capitals - signed in canonical form (1.0.162)
+        self.add('mail.example.test.', 15, struct.pack('>H', 10) + wn('mx.example.test.'),
+                 'example.test.')
+        self.served = {('mail.example.test.', 15): [struct.pack('>H', 10) + b'\x02MX\xc0\x11']}
         self.tamper = set()
         self.expired = set()
         S.ROOT_DS[:] = [(self.keys['.'].tag, 13, 2, hashlib.sha256(
@@ -129,7 +134,7 @@ class World(object):
             z = self.apex(name)
             return message(name, qtype, authority=[rr(z, 6, self.sets[(z, 6)][0])])
         rds = self.sets[k]
-        out = [rr(name, qtype, d) for d in rds]
+        out = [rr(name, qtype, d) for d in self.served.get(k, rds)]
         zone = self.signer[k]
         if zone in self.keys:
             sign_rds = rds
@@ -174,6 +179,10 @@ class Chain(unittest.TestCase):
         self.assertEqual(v.zones['example.test.']['state'], 'secure')
         self.assertEqual(v.zones['.']['state'], 'secure')
         self.assertIn('signed by example.test.', recs[0]['says'])
+
+    def test_names_inside_compressed(self):
+        _v, recs = self.run_check('www.example.test', [('mail.example.test', 15)])
+        self.assertEqual(recs[2]['state'], 'secure', recs[2])
 
     def test_tampered_and_expired(self):
         self.w.tamper.add(('www.example.test.', 1))

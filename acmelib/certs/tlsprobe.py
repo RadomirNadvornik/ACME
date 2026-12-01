@@ -343,7 +343,9 @@ def chain_probe(ders, trusted, why):
         nb = _ts(f['not_before'])
         nxt = infos[i + 1] if i + 1 < len(infos) else None
         link = None
-        if nxt is not None:
+        if nxt is not None and nxt['sha256'] == f['sha256']:
+            link = None
+        elif nxt is not None:
             link = f['issuer_der'] == nxt['subject_der'] and (
                 not f['aki'] or not nxt['ski'] or f['aki'] == nxt['ski'])
         tone = 'good'
@@ -358,7 +360,12 @@ def chain_probe(ders, trusted, why):
             tone, notes = 'warn' if tone == 'good' else tone, notes + ['signed with SHA-1']
         if f['key_type'].startswith('rsa') and f['key_bits'] and f['key_bits'] < 2048:
             tone, notes = 'bad', notes + ['RSA under 2048 bits']
-        if i and f['self_signed']:
+        if any(g is not None and g['sha256'] == f['sha256'] for g in infos[:i]):
+            notes.append('sent twice')
+            tone = 'warn' if tone == 'good' else tone
+            if 'a certificate is sent twice' not in issues:
+                issues.append('a certificate is sent twice')
+        elif i and f['self_signed']:
             notes.append('the root itself - sent for nothing')
             issues.append('the root is sent along (not needed)')
         if link is False:

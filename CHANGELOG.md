@@ -6,6 +6,11 @@ the people who run acme - one `## X.Y.Z - date` heading per version.
 
 ## 1.0.162 - not released
 
+- DNSSEC: a signed MX (and SOA, SRV - any record with a name inside) is checked right - the name came compressed and in capitals as servers send it and was signed in its canonical form, so every signed zone with an MX was said to fail ("the signature by key ... does not verify") while the resolver said it validated.
+- The domain page: SPF, DMARC, MTA-STS, TLS-RPT and BIMI of the mail domain - the zone when the name itself (www., barracuda.) has no MX or SPF of its own; it said "no SPF record" for a name that never sends mail. No "no transfer lock" for a country's domain (.cz, .sk...), whose registry has no such state.
+- The domain page, each address: its routing - the prefix and origin AS, the RPKI validity of the route with its ROAs, the IRR route objects and whether one names the AS, how many of RIPE RIS's peers see it, since when (RIPEstat, every RIR's data); six block lists (DNSBL), a list that refuses public resolvers said so. TLSA of the name's port 443 among its records.
+- The TLS test: a certificate the server sends twice is said once ("sent twice"), not as a chain out of order; long texts (a cipher suite, an address) wrap inside their cards.
+
 ## 1.0.161 - 2026-12-01
 
 - The TLS test goes deeper (a new page "Chain, revocation and probes"): **revocation** - the certificate asked about at its OCSP responder, its CRL fetched and its serial looked for, the OCSP answer stapled to the handshake read; a revoked certificate is said in red and caps the grade to T. **The chain sent** - each certificate in its place, the order checked, the root sent for nothing, an intermediate missing, keys, SHA-1, dates. **Diffie-Hellman** - the prime named when it is a published one (RFC 7919 ffdhe, RFC 3526 / 2409 MODP; the 1024-bit Oakley group of Logjam said), whether it is a safe prime, and whether the server's DHE, ECDHE or TLS 1.3 key comes back the same on two connections. **Signature algorithms** of TLS 1.2, **intolerance** (a version from the future, GREASE, a hello over 512 bytes), **Heartbleed** and **CCS injection** tested for real (safely - nothing the server gives away is kept), session resumption by ID and ticket, SCTs in the handshake.

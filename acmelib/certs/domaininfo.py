@@ -342,7 +342,7 @@ def dmarc_judge(recs):
 
 
 def mail_check(ask, name, zone, mx_hosts):
-    out = {}
+    out = {'domain': name}
     out['spf'] = spf_judge(ask.texts(name, 16))
     dm = ask.texts('_dmarc.' + name, 16)
     if not dm and zone != name:
@@ -586,6 +586,118 @@ def whois(domain):
 
 
 # ---------------------------------------------------------------------------
+# Routing: RPKI, IRR, BGP (RIPEstat - every RIR's data) and block lists
+# ---------------------------------------------------------------------------
+def ripestat(what, **params):
+    import urllib.parse
+    params['sourceapp'] = 'acme-domaininfo'
+    code, body = fetch('https://stat.ripe.net/data/%s/data.json?%s' % (
+        what, urllib.parse.urlencode(params)), timeout=10)
+    if code != 200:
+        raise ValueError('RIPEstat %s gave HTTP %s' % (what, code))
+    return (json.loads(body.decode('utf-8')) or {}).get('data') or {}
+
+
+def routing_of(ip, asn=None):
+    """The prefix an address is routed in, its origin AS, the RPKI validity of that route (its
+    ROAs), the IRR route objects, how many of RIPE RIS's peers see it, the AS's holder."""
+    out = {'prefix': '', 'origin': '', 'rpki': None, 'irr': [], 'visibility': None,
+           'as_holder': '', 'first_seen': '', 'errors': []}
+    try:
+        po = ripestat('prefix-overview', resource=ip)
+        out['prefix'] = po.get('resource') or ''
+        asns = [str(a.get('asn')) for a in po.get('asns') or [] if a.get('asn')]
+        out['origin'] = asns[0] if asns else ''
+        out['as_holder'] = next((a.get('holder') or '' for a in po.get('asns') or []), '')
+        out['announced'] = bool(po.get('announced'))
+    except Exception as e:                              # noqa: BLE001
+        out['errors'].append(str(e)[:160])
+    if not out['prefix'] and asn and asn.get('prefix'):
+        out['prefix'] = asn['prefix']
+    if not out['origin'] and asn and asn.get('asn'):
+        out['origin'] = asn['asn']
+    if out['prefix'] and out['origin']:
+        try:
+            rv = ripestat('rpki-validation', resource='AS' + out['origin'],
+                          prefix=out['prefix'])
+            out['rpki'] = {'status': str(rv.get('status') or '').lower(),
+                           'roas': [{'origin': str(r.get('origin', '')),
+                                     'prefix': r.get('prefix', ''),
+                                     'max_length': r.get('max_length'),
+                                     'validity': r.get('validity', ''),
+                                     'source': r.get('source', '')}
+                                    for r in rv.get('validating_roas') or []][:10]}
+        except Exception as e:                          # noqa: BLE001
+            out['errors'].append(str(e)[:160])
+    if out['prefix']:
+        try:
+            rs = ripestat('routing-status', resource=out['prefix'])
+            vis = rs.get('visibility') or {}
+            v = vis.get('v6' if ':' in ip else 'v4') or {}
+            if v.get('total_ris_peers'):
+                out['visibility'] = {'seen': v.get('ris_peers_seeing', 0),
+                                     'total': v.get('total_ris_peers', 0)}
+            out['first_seen'] = ((rs.get('first_seen') or {}).get('time') or '')[:10]
+            out['origins'] = [str(o.get('origin')) for o in rs.get('origins') or []]
+        except Exception as e:                          # noqa: BLE001
+            out['errors'].append(str(e)[:160])
+        try:
+            wh = ripestat('whois', resource=out['prefix'])
+            for rec in wh.get('irr_records') or []:
+                d = {}
+                for kv in rec:
+                    k = str(kv.get('key', '')).lower()
+                    if k in ('route', 'route6', 'origin', 'source', 'descr', 'mnt-by') and \
+                            k not in d:
+                        d[k] = str(kv.get('value', ''))
+                if d.get('route') or d.get('route6'):
+                    out['irr'].append({'route': d.get('route') or d.get('route6'),
+                                       'origin': d.get('origin', ''),
+                                       'source': d.get('source', ''),
+                                       'descr': d.get('descr', ''),
+                                       'mnt': d.get('mnt-by', '')})
+            out['irr'] = out['irr'][:10]
+            if out['origin']:
+                out['irr_match'] = any(x['origin'].upper().replace('AS', '') == out['origin']
+                                       for x in out['irr']) if out['irr'] else False
+        except Exception as e:                          # noqa: BLE001
+            out['errors'].append(str(e)[:160])
+    return out
+
+
+DNSBLS = ('zen.spamhaus.org', 'bl.spamcop.net', 'b.barracudacentral.org', 'psbl.surriel.com',
+          'dnsbl-1.uceprotect.net', 'ix.dnsbl.manitu.net')
+
+
+def dnsbl(ask, ip):
+    """The address asked of the block lists (IPv4): listed, not listed - or the list refuses
+    the resolver asking (Spamhaus answers 127.255.255.x to public resolvers)."""
+    try:
+        a = ipaddress.ip_address(ip)
+    except ValueError:
+        return []
+    if a.version != 4 or not a.is_global:
+        return []
+    rev = '.'.join(reversed(ip.split('.')))
+
+    def one(zone):
+        g = ask('%s.%s' % (rev, zone), 1)
+        got = [t for (_n, rt, _ttl, t, _r) in g['rrs'] if rt == 1]
+        if g.get('error'):
+            return {'list': zone, 'state': 'error', 'says': g['error']}
+        if not got:
+            return {'list': zone, 'state': 'clean'}
+        if any(x.startswith('127.255.255.') for x in got):
+            return {'list': zone, 'state': 'refused',
+                    'says': 'the list does not answer public resolvers'}
+        if any(x.startswith('127.') for x in got):
+            return {'list': zone, 'state': 'listed', 'says': ', '.join(got)}
+        return {'list': zone, 'state': 'clean'}
+    with CF.ThreadPoolExecutor(max_workers=6) as pool:
+        return list(pool.map(one, DNSBLS))
+
+
+# ---------------------------------------------------------------------------
 # All of it
 # ---------------------------------------------------------------------------
 def inspect(name, store=None, ask=None, dnssec=True, budget=45):
@@ -613,11 +725,15 @@ def inspect(name, store=None, ask=None, dnssec=True, budget=45):
     for label, q, t in (('A', n, 1), ('AAAA', n, 28), ('CNAME', n, 5), ('HTTPS', n, 65),
                         ('SVCB', n, 64), ('TXT', n, 16), ('CAA', n, 257), ('NS', zone, 2),
                         ('SOA', zone, 6), ('MX', n, 15), ('MX_ZONE', zone, 15),
-                        ('TXT_ZONE', zone, 16), ('CAA_ZONE', zone, 257)):
+                        ('TXT_ZONE', zone, 16), ('CAA_ZONE', zone, 257),
+                        ('TLSA', '_443._tcp.' + n, 52)):
         rows = ask.rows(q, t)
         for r in rows:
             if t in (64, 65) and r.get('raw'):
                 r['text'] = svcb_text(r['raw'])
+            elif t == 52 and r.get('raw') and len(r['raw']) > 3:
+                r['text'] = '%d %d %d %s' % (r['raw'][0], r['raw'][1], r['raw'][2],
+                                             r['raw'][3:].hex())
             r.pop('raw', None)
         dns[label] = rows
     if n == zone:
@@ -638,7 +754,13 @@ def inspect(name, store=None, ask=None, dnssec=True, budget=45):
     out['mx'] = [{'host': h, 'pref': int(r['text'].split()[0]),
                   'ips': _addrs(ask, h) if h not in ('', '.') else [], 'null': h in ('', '.')}
                  for h, r in zip(mx_hosts, dns.get('MX') or dns.get('MX_ZONE') or [])]
-    jobs['mail'] = pool.submit(mail_check, ask, n, zone, [h for h in mx_hosts if h])
+    # the mail domain (1.0.162): the name itself when it has mail of its own (an MX or SPF),
+    # else its zone - barracuda.example.cz and www.example.cz send none, example.cz does
+    own_mail = bool(dns.get('MX')) or any(r['text'].lower().startswith('v=spf1')
+                                          for r in dns.get('TXT') or [])
+    out['mail_domain'] = n if own_mail or n == zone else zone
+    jobs['mail'] = pool.submit(mail_check, ask, out['mail_domain'], zone,
+                               [h for h in mx_hosts if h])
     ips = [r['text'] for r in (dns.get('A') or []) + (dns.get('AAAA') or [])][:6]
 
     def ipinfo(ip):
@@ -655,6 +777,13 @@ def inspect(name, store=None, ask=None, dnssec=True, budget=45):
             row['rdap'] = {'error': str(e)[:200]}
         # forward-confirmed reverse DNS
         row['fcrdns'] = any(ip in _addrs(ask, p) for p in row['ptr']) if row['ptr'] else None
+        # its routing (1.0.162): RPKI, IRR, BGP visibility, the AS - and the block lists
+        try:
+            if ipaddress.ip_address(ip).is_global:
+                row['routing'] = routing_of(ip, row['asn'])
+        except Exception as e:                          # noqa: BLE001
+            row['routing'] = {'error': str(e)[:200]}
+        row['dnsbl'] = dnsbl(ask, ip)
         return row
     ipjobs = [pool.submit(ipinfo, ip) for ip in ips]
     left = lambda: max(1.0, budget - (time.time() - t0))    # noqa: E731
@@ -700,7 +829,10 @@ def summary(o):
         add('bad', 'the domain is on hold - it does not resolve')
     if any('pending delete' in x or 'redemption' in x for x in st):
         add('bad', 'the domain is being deleted')
-    if st and not any('transfer prohibited' in x for x in st):
+    # (a country's registry - .cz, .sk, .de - mostly has no such state: its transfer asks for
+    # a code the holder alone has; only the generic domains are told)
+    tld = str(o.get('domain') or '').rsplit('.', 1)[-1]
+    if st and len(tld) > 2 and not any('transfer prohibited' in x for x in st):
         add('warn', 'no transfer lock (clientTransferProhibited)')
     ns = o.get('ns') or {}
     for x in ns.get('notes') or []:
@@ -717,6 +849,18 @@ def summary(o):
     m = o.get('mail') or {}
     if o.get('dns_error'):
         return s
+    for ip in o.get('ips') or []:
+        rt = ip.get('routing') or {}
+        st_ = (rt.get('rpki') or {}).get('status') or ''
+        if st_.startswith('invalid'):
+            add('bad', 'RPKI: the route of %s is INVALID (%s)' % (ip['ip'], st_))
+        elif st_ == 'valid':
+            add('good', 'RPKI: the route of %s is valid' % ip['ip'])
+        elif st_ in ('unknown', 'not-found'):
+            add('warn', 'RPKI: no ROA covers the route of %s' % ip['ip'])
+        listed = [x['list'] for x in ip.get('dnsbl') or [] if x.get('state') == 'listed']
+        if listed:
+            add('warn', '%s is on a block list: %s' % (ip['ip'], ', '.join(listed)))
     if o.get('mx') or (m.get('spf') or {}).get('record'):
         for k in ('spf', 'dmarc'):
             x = m.get(k) or {}

@@ -22,6 +22,7 @@ HTTPS_RAW = struct.pack('!H', 1) + b'\x00' + struct.pack('!HH', 1, 6) + b'\x02h2
     struct.pack('!HH', 4, 4) + bytes([93, 184, 215, 10])
 RECS = {
     ('www.example.test', 1): ['93.184.215.10'],
+    ('_443._tcp.www.example.test', 52): [('x', bytes([3, 1, 1]) + b'\xab' * 32)],
     ('www.example.test', 28): ['2001:db8::10'],
     ('www.example.test', 65): [('\\# x', HTTPS_RAW)],
     ('www.example.test', 6): [],
@@ -42,6 +43,8 @@ RECS = {
     ('selector1._domainkey.example.test', 16): ['v=DKIM1; k=rsa; p=' + 'A' * 40],
     ('example.test', 257): ['0 issue "letsencrypt.org"'],
     ('10.215.184.93.in-addr.arpa', 12): ['www.example.test'],
+    ('10.215.184.93.zen.spamhaus.org', 1): ['127.255.255.254'],
+    ('10.215.184.93.bl.spamcop.net', 1): ['127.0.0.2'],
     ('10.215.184.93.origin.asn.cymru.com', 16): ['64500 | 192.0.2.0/24 | CZ | ripencc | 2001-01-01'],
     ('as64500.asn.cymru.com', 16): ['64500 | CZ | ripencc | 2001-01-01 | EXAMPLE-AS, CZ'],
 }
@@ -114,6 +117,27 @@ def fake_fetch(url, accept='application/json', most=0, timeout=0):
         return 200, json.dumps(RDAP_DOMAIN).encode()
     if url == 'https://rdap.rir.test/ip/93.184.215.10':
         return 200, json.dumps(RDAP_IP).encode()
+    if url.startswith('https://stat.ripe.net/data/'):
+        import urllib.parse
+        what = url.split('/data/')[1].split('/')[0]
+        q = dict(urllib.parse.parse_qsl(url.split('?', 1)[1]))
+        data = {
+            'prefix-overview': {'resource': '93.184.0.0/16', 'announced': True,
+                                'asns': [{'asn': 64500, 'holder': 'EXAMPLE-AS - Example a.s.'}]},
+            'rpki-validation': {'status': 'valid', 'validating_roas': [
+                {'origin': '64500', 'prefix': '93.184.0.0/16', 'max_length': 24,
+                 'validity': 'valid', 'source': 'RIPE NCC RPKI Root'}]},
+            'routing-status': {'visibility': {'v4': {'ris_peers_seeing': 330,
+                                                     'total_ris_peers': 334}},
+                               'first_seen': {'time': '2008-06-02T00:00:00'},
+                               'origins': [{'origin': 64500}]},
+            'whois': {'irr_records': [[{'key': 'route', 'value': '93.184.0.0/16'},
+                                       {'key': 'origin', 'value': 'AS64500'},
+                                       {'key': 'source', 'value': 'RIPE'}]]},
+        }.get(what)
+        if data is None or q.get('sourceapp') != 'acme-domaininfo':
+            return 404, b''
+        return 200, json.dumps({'data': data}).encode()
     if url == 'https://mta-sts.www.example.test/.well-known/mta-sts.txt':
         return 200, b'version: STSv1\nmode: enforce\nmx: mx.example.test\nmax_age: 86400\n'
     return 404, b''
@@ -197,11 +221,44 @@ class Domain(unittest.TestCase):
         self.assertEqual(ip['rdap']['cidr'], '192.0.2.0/24')
         self.assertEqual(ip['rdap']['holder'], 'Example Hosting')
         self.assertEqual(ip['rdap']['abuse'], 'abuse@hosting.test')
+        # its routing (1.0.162): RPKI, IRR, RIS - and the block lists
+        rt = ip['routing']
+        self.assertEqual((rt['prefix'], rt['origin']), ('93.184.0.0/16', '64500'))
+        self.assertEqual(rt['rpki']['status'], 'valid')
+        self.assertEqual(rt['rpki']['roas'][0]['max_length'], 24)
+        self.assertEqual(rt['visibility'], {'seen': 330, 'total': 334})
+        self.assertEqual(rt['irr'][0]['origin'], 'AS64500')
+        self.assertTrue(rt['irr_match'])
+        bl = {x['list']: x['state'] for x in ip['dnsbl']}
+        self.assertEqual(bl['zen.spamhaus.org'], 'refused')
+        self.assertEqual(bl['bl.spamcop.net'], 'listed')
+        self.assertEqual(bl['psbl.surriel.com'], 'clean')
+        # TLSA in the records
+        self.assertEqual(o['dns']['TLSA'][0]['text'], '3 1 1 ' + 'ab' * 32)
+        self.assertEqual(o['mail_domain'], 'www.example.test')     # its own SPF
         # the summary
         words = [x['text'] for x in o['summary']]
         self.assertTrue(any(w.startswith('the domain expires in') for w in words), words)
         self.assertTrue(any('different serials' in w for w in words))
         self.assertTrue(any(w.startswith('SPF:') for w in words))
+        self.assertIn('RPKI: the route of 93.184.215.10 is valid', words)
+        self.assertIn('93.184.215.10 is on a block list: bl.spamcop.net', words)
+        # .test is no country: the transfer lock is looked for (and found)
+        self.assertFalse(any('transfer lock' in w for w in words))
+
+    def test_mail_of_the_zone(self):
+        # a name with no mail of its own: the zone's SPF and DMARC are judged
+        o = M.inspect('shop.example.test', ask=FakeAsk(), dnssec=False)
+        self.assertEqual(o['mail_domain'], 'example.test')
+        self.assertEqual(o['mail']['spf']['tone'], 'good')
+        self.assertEqual(o['mail']['spf']['all'], '-all')
+        self.assertEqual(o['mail']['domain'], 'example.test')
+
+    def test_country_domain_no_lock(self):
+        o = {'domain': 'example.cz', 'rdap': {'status': ['active']}}
+        self.assertFalse(any('transfer lock' in x['text'] for x in M.summary(o)))
+        o = {'domain': 'example.com', 'rdap': {'status': ['active']}}
+        self.assertTrue(any('transfer lock' in x['text'] for x in M.summary(o)))
 
     def test_dns_down(self):
         o = M.inspect('www.example.test', ask=FakeAsk(broken=True), dnssec=False)

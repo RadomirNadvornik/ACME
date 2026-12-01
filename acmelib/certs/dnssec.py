@@ -302,17 +302,38 @@ class Asker(object):
             norm(name), TYPE_WORDS.get(qtype, qtype), last or 'none asked'))
 
 
-_NAMES_IN_RDATA = {2, 5, 12, 39}
+# The names inside a record's data (RFC 4034 6.2, RFC 6840 5.1): their layout by type - 'n' a
+# name, a number the bytes before it, 'r' the rest as it is. These names may come compressed and
+# in any case; the signature covers them whole and in lower case (1.0.162: MX and SOA were taken
+# as they came - a compressed MX "did not verify" in every signed zone).
+_RDATA_NAMES = {2: ['n'], 5: ['n'], 12: ['n'], 39: ['n'], 3: ['n'], 4: ['n'], 7: ['n'],
+                8: ['n'], 9: ['n'], 6: ['n', 'n', 'r'], 14: ['n', 'n'], 15: [2, 'n'],
+                17: ['n', 'n'], 18: [2, 'n'], 21: [2, 'n'], 26: [2, 'n', 'n'], 33: [6, 'n'],
+                36: [2, 'n']}
+_NAMES_IN_RDATA = set(_RDATA_NAMES)
 
 
 def _rdata(m, rr):
-    """The record's data in canonical form: a name inside it (CNAME, NS, PTR, DNAME) whole and
-    in lower case, as the signature covers it."""
-    if rr.rtype in _NAMES_IN_RDATA:
-        _n, at = D.read_name(m.wire, rr.offset)
-        name, _end = D.read_name(m.wire, at + 10)
-        return wire_name(name)
-    return bytes(rr.raw)
+    """The record's data in canonical form: each name inside it whole and in lower case, as the
+    signature covers it."""
+    lay = _RDATA_NAMES.get(rr.rtype)
+    if not lay:
+        return bytes(rr.raw)
+    _n, at = D.read_name(m.wire, rr.offset)
+    rdlen = struct.unpack('>H', m.wire[at + 8:at + 10])[0]
+    p, end = at + 10, at + 10 + rdlen
+    out = b''
+    for part in lay:
+        if part == 'n':
+            name, p = D.read_name(m.wire, p)
+            out += wire_name(name)
+        elif part == 'r':
+            out += m.wire[p:end]
+            p = end
+        else:
+            out += m.wire[p:p + part]
+            p += part
+    return out
 
 
 def rrset(m, name, rtype, sections=('answer',)):
