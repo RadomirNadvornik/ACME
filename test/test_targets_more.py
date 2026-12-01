@@ -1366,6 +1366,28 @@ class AzureKeyVaultPfxTest(unittest.TestCase):
         self.assertIn(b'BEGIN CERTIFICATE', out)
 
 
+class AzureKeyVaultKeyTypeTest(unittest.TestCase):
+    """1.0.150: the policy says the key type - without it the vault expects RSA and an EC
+    certificate fails with 409 "Expected key type is 'EC' but was 'RSA'"."""
+    setUp = AzureKeyVaultTest.setUp
+
+    def kp(self, kt, fmt='pem'):
+        a = FakeBundle()
+        a.key_type = kt
+        self.ctx.calls.clear()
+        self.t.deploy(a, {'cert_name': 'www-cert', 'secret_format': fmt, 'force': True})
+        return json.loads(self.ctx.find('POST', r'/import')[0]['body'])['policy']['key_props']
+
+    def test_key_props(self):
+        self.assertEqual(self.kp('ec-256'), {'exportable': True, 'kty': 'EC', 'crv': 'P-256'})
+        self.assertEqual(self.kp('ec-384', 'pfx'), {'exportable': True, 'kty': 'EC', 'crv': 'P-384'})
+        self.assertEqual(self.kp('rsa-2048'), {'exportable': True, 'kty': 'RSA', 'key_size': 2048})
+        self.assertEqual(self.kp('rsa-4096', 'pfx'), {'exportable': True, 'kty': 'RSA',
+                                                       'key_size': 4096})
+        with self.assertRaises(PluginError) as e:
+            self.kp('ed25519')
+        self.assertFalse(e.exception.retry)
+
 class SophosDocsTest(unittest.TestCase):
     """<Get><Certificate/> answers with a tar; a WAF rule's HTTPSCertificate."""
     setUp = SophosTest.setUp

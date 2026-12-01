@@ -8,7 +8,8 @@ itself (most within hours; App Service syncs every 24 h, or at once with
 
     POST https://<vault>.vault.azure.net/certificates/<name>/import?api-version=7.4
          {"value": key + full chain (PEM), "policy": {"secret_props":
-          {"contentType": "application/x-pem-file"}, "key_props": {"exportable": true}}}
+          {"contentType": "application/x-pem-file"}, "key_props": {"exportable": true,
+          "kty": "EC", "crv": "P-256"}}}     (kty/crv or key_size from the key, 1.0.150)
     GET  .../certificates/<name>?api-version=7.4 -> x5t (base64url SHA-1)
 
 The token: OAuth2 client credentials of an app registration, scope
@@ -47,6 +48,25 @@ def kv_name(bundle, options):
                               retry=False)
         return raw
     return ('acme-' + re.sub(r'[^0-9a-z-]+', '-', label_of(bundle, options, 100))).strip('-')
+
+
+def key_props(bundle):
+    """The policy's key_props for the bundle's key (1.0.150): without "kty" the vault takes
+    an RSA policy and refuses an EC key - 409 "Expected key type is 'EC' but was 'RSA'"."""
+    kt = text(getattr(bundle, 'key_type', '') or '').lower().replace('_', '-')
+    props = {'exportable': True}
+    if kt.startswith('ec'):
+        crv = 'P-256K' if 'k1' in kt else 'P-%s' % (re.sub(r'[^0-9]', '', kt) or '256')
+        props.update({'kty': 'EC', 'crv': crv})
+    elif kt.startswith('rsa'):
+        bits = re.sub(r'[^0-9]', '', kt)
+        props['kty'] = 'RSA'
+        if bits:
+            props['key_size'] = int(bits)
+    elif kt.startswith('ed'):
+        raise PluginError('Azure Key Vault takes no %s key - only EC (P-256, P-384) or RSA; '
+                          'give the certificate one of those keys' % kt, retry=False)
+    return props
 
 
 class AzureKeyVaultTarget(CloudTarget):
@@ -143,6 +163,7 @@ class AzureKeyVaultTarget(CloudTarget):
                     self.current_type(name) in ('', self.content_type(options)):
                 self.remember(bundle, options)
                 return self.same(bundle, 'the current version of %s' % name)
+        kp = key_props(bundle)
         if self.opt(options, 'secret_format', 'pem') == 'pfx':
             pw = random_password(24)
             # 3DES, which every Windows-based reader opens (which encryptions the vault
@@ -150,12 +171,12 @@ class AzureKeyVaultTarget(CloudTarget):
             value = base64.b64encode(bundle.as_format('p12-legacy', password=pw,
                                                       alias=name)).decode()
             body = {'value': value, 'pwd': pw,
-                    'policy': {'key_props': {'exportable': True},
+                    'policy': {'key_props': kp,
                                'secret_props': {'contentType': 'application/x-pkcs12'}}}
         else:
             body = {'value': text(bundle.as_format('key-pem')) +
                     text(bundle.as_format('fullchain-pem')),
-                    'policy': {'key_props': {'exportable': True},
+                    'policy': {'key_props': kp,
                                'secret_props': {'contentType': 'application/x-pem-file'}}}
         body['tags'] = {'managed-by': 'acme'}
         st, hd, d = self.req('POST', self.url('/certificates/%s/import' % name), body,

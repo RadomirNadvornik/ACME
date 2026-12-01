@@ -1375,6 +1375,12 @@ Door, API Management - takes it. Unchanged: the vault's current version has
 the same SHA-1 thumbprint (`x5t`). Old versions stay in the vault (Key
 Vault's own history; disable or purge them there if you wish).
 
+**Key type** (1.0.150): the import's policy says the certificate's key -
+`kty: EC` with its curve (`P-256`, `P-384`, `P-521`, `P-256K`) or `kty: RSA`
+with its `key_size`. Without it the vault assumes RSA and an EC certificate
+(acme's default, `ec-256`) fails with 409 *Expected key type is 'EC' but was
+'RSA'*. Key Vault takes no Ed25519 key: such a certificate is refused at once.
+
 **Rights**: an app registration (client secret; OAuth2 client credentials,
 scope `https://vault.azure.net/.default`) with the role *Key Vault
 Certificates Officer* on the vault (RBAC), or access policy *Certificates:

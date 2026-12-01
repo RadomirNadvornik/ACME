@@ -6,6 +6,8 @@ the people who run acme - one `## X.Y.Z - date` heading per version.
 
 ## 1.0.150 - not released
 
+- Azure Key Vault: the import now says the key type (EC with its curve, or RSA with its size). Without it the vault expected RSA and an EC certificate (acme's default) failed with 409 "Expected key type is 'EC' but was 'RSA'". An Ed25519 key is refused at once with a clear message (Key Vault takes none).
+
 ## 1.0.149 - 2026-11-27
 
 - The policy builder grows on a wide monitor (from 1800 px up to 94 % of the screen) and the terminal with the commands beside it takes 42-46 % of it, so lines seldom wrap; on smaller screens nothing changes.
