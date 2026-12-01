@@ -319,11 +319,16 @@
     });
     pp.appendChild(tiles);
     if (p.note) pp.appendChild(data('p', 'rpt-paper-note', p.note));
+    if (p.heading) pp.appendChild(data('h4', 'rpt-paper-h', p.heading));
     pp.appendChild(table(p.columns, p.rows, p.tones));
-    if (p.total > (p.rows || []).length) pp.appendChild(el('p', 'rpt-paper-more', 'The first ' + num((p.rows || []).length) + ' rows of ' + num(p.total) + ' - the files have every one.'));
+    var more = function (shown, total) {
+      if (total > shown) pp.appendChild(el('p', 'rpt-paper-more', tr('The first {0} rows of {1} - the files have every one.').replace('{0}', num(shown)).replace('{1}', num(total))));
+    };
+    more((p.rows || []).length, p.total);
     (p.sections || []).forEach(function (s) {
       pp.appendChild(data('h4', 'rpt-paper-h', s.heading));
-      pp.appendChild(table(s.columns, s.rows));
+      pp.appendChild(table(s.columns, s.rows, s.tones));
+      more((s.rows || []).length, s.total || 0);
     });
     return pp;
   }
@@ -452,6 +457,10 @@
     var d = (window.ACME_TEAMS && ACME_TEAMS.load) ? ACME_TEAMS.load() : api('teams');
     return Promise.resolve(d).then(function (x) { return ((x || {}).teams || []).map(function (t) { return t.name; }); }).catch(function () { return []; });
   }
+  var INV_PARTS = [['certs', 'Certificates', 'certificate', 'Every certificate: its team, names, source, key, state and end.'],
+                   ['deploys', 'Deployments', 'upload', 'Where each certificate is deployed: the target, its state, the version on it, the last error.'],
+                   ['targets', 'Targets', 'router', 'The targets: kind, team, where, in use, deployments and those failed.'],
+                   ['tests', 'Tests', 'pulse', 'The tests of what the servers serve: the result, the last run, what it said.']];
   function editReport(r, kind) {
     var d = R.d || {};
     r = r || {kind: kind || 'inventory', teams: [], formats: ['pdf', 'csv'], schedule: {every: 'off', day: 1, hour: 7},
@@ -489,12 +498,31 @@
               x.setAttribute('aria-checked', x === b ? 'true' : 'false');
             });
             daysItem.hidden = f.kind !== 'expiry';
+            if (partsItem) partsItem.hidden = f.kind !== 'inventory';
           };
           kinds.appendChild(b);
         });
         bd.appendChild(formField('What the report says', kinds));
         daysItem.hidden = f.kind !== 'expiry';
         bd.appendChild(daysItem);
+        /* the parts of the certificate inventory (1.0.151): a new report every one - the
+           complete report; one defined before the certificates only, as it was made */
+        var have = (r.options || {}).sections;
+        if (!Array.isArray(have) || !have.length) have = r.id ? ['certs'] : INV_PARTS.map(function (x) { return x[0]; });
+        var parts = el('div', 'rpt-togs');
+        parts.id = 'rpt-f-parts';
+        var partOn = {};
+        INV_PARTS.forEach(function (x) {
+          var b = toggleChip(x[1], have.indexOf(x[0]) >= 0, x[2]);
+          b.dataset.part = x[0];
+          b.title = tr(x[3]);
+          partOn[x[0]] = b;
+          parts.appendChild(b);
+        });
+        var partsItem = formField('Sections', parts, 'Every one on: the complete report - the certificates, where each is deployed and how it went, the targets and the tests of what the servers serve. At least one.');
+        partsItem.hidden = f.kind !== 'inventory';
+        bd.appendChild(partsItem);
+        f.parts = function () { return INV_PARTS.map(function (x) { return x[0]; }).filter(function (k) { return partOn[k]._on; }); };
         /* the scope */
         var chosen = (r.teams || []).slice();
         var scope = segmented([['all', 'Every team', 'people'], ['some', 'Chosen teams', 'funnel']], chosen.length ? 'some' : 'all');
@@ -597,7 +625,8 @@
   function readForm(f) {
     var out = {name: f.name.value.trim(), kind: f.kind, teams: f.teams(), formats: f.formats(),
                schedule: f.schedule(), recipients: f.to.value, lang: f.lang.value, keep: Number(f.keep.value) || 12,
-               enabled: !!f.on._get(), options: f.kind === 'expiry' ? {days: Number(f.days.value) || 90} : {}};
+               enabled: !!f.on._get(), options: f.kind === 'expiry' ? {days: Number(f.days.value) || 90} :
+                 f.kind === 'inventory' ? {sections: f.parts()} : {}};
     if (f.id) out.id = f.id;
     return out;
   }

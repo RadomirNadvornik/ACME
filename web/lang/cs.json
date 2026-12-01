@@ -78839,6 +78839,74 @@
   "z_3406": {
    "source": "policy · the server → here",
    "text": "politika · server → zde"
+  },
+  "z_3407": {
+   "source": "being deployed",
+   "text": "nasazuje se"
+  },
+  "z_3408": {
+   "source": "deployments failed",
+   "text": "nasazení selhalo"
+  },
+  "z_3409": {
+   "source": "deployments behind",
+   "text": "nasazení se starší verzí"
+  },
+  "z_3410": {
+   "source": "targets with a failed deployment",
+   "text": "cíle s nepovedeným nasazením"
+  },
+  "z_3411": {
+   "source": "tests failing",
+   "text": "testy selhávají"
+  },
+  "z_3412": {
+   "source": "works, with a warning",
+   "text": "funguje, s varováním"
+  },
+  "z_3413": {
+   "source": "an older version served",
+   "text": "server dává starší verzi"
+  },
+  "z_3414": {
+   "source": "another certificate served",
+   "text": "server dává jiný certifikát"
+  },
+  "z_3415": {
+   "source": "a wrong answer",
+   "text": "špatná odpověď"
+  },
+  "z_3416": {
+   "source": "Version on it",
+   "text": "Verze na něm"
+  },
+  "z_3417": {
+   "source": "Failed",
+   "text": "Selhalo"
+  },
+  "z_3418": {
+   "source": "Every one on: the complete report - the certificates, where each is deployed and how it went, the targets and the tests of what the servers serve. At least one.",
+   "text": "Vše zapnuto: kompletní report – certifikáty, kam je který nasazen a jak to dopadlo, cíle a testy toho, co servery skutečně dávají. Alespoň jedna."
+  },
+  "z_3419": {
+   "source": "Every certificate: its team, names, source, key, state and end.",
+   "text": "Každý certifikát: jeho tým, jména, zdroj, klíč, stav a konec platnosti."
+  },
+  "z_3420": {
+   "source": "Where each certificate is deployed: the target, its state, the version on it, the last error.",
+   "text": "Kam je který certifikát nasazen: cíl, stav, verze na něm, poslední chyba."
+  },
+  "z_3421": {
+   "source": "The targets: kind, team, where, in use, deployments and those failed.",
+   "text": "Cíle: druh, tým, kde jsou, zda se používají, nasazení a ta nepovedená."
+  },
+  "z_3422": {
+   "source": "The tests of what the servers serve: the result, the last run, what it said.",
+   "text": "Testy toho, co servery dávají: výsledek, poslední běh, co řekl."
+  },
+  "z_3423": {
+   "source": "Every certificate in scope: its team, names, source, key, state and end - and, as set, where each is deployed, the targets and the tests.",
+   "text": "Každý certifikát v rozsahu: jeho tým, jména, zdroj, klíč, stav a konec – a podle nastavení i kam je nasazen, cíle a testy."
   }
  },
  "patterns": {
@@ -110717,6 +110785,14 @@
   "pz_1433": {
    "source": "entries: {0}",
    "text": "položek: {0}"
+  },
+  "pz_1434": {
+   "source": "version {0} of {1}",
+   "text": "verze {0} z {1}"
+  },
+  "pz_1435": {
+   "source": "Every certificate in scope and {0}.",
+   "text": "Všechny certifikáty v rozsahu a {0}."
   }
  },
  "rich": {

@@ -107,8 +107,20 @@ const { chromium } = require('playwright');
     await p.waitForSelector('#rpt-f-name');
     await p.fill('#rpt-f-name', 'Certificate inventory');
     await p.click('#modal .rpt-kind[data-kind="inventory"]');
+    // 1.0.151: the sections of the inventory - every one on for a new report
+    out.invParts = await p.evaluate(() => {
+      const b = document.getElementById('rpt-f-parts');
+      const item = b && b.closest('.field, .form-field, label, div');
+      return {shown: !!(b && b.offsetParent), on: Array.from(document.querySelectorAll('#rpt-f-parts .rpt-tog.on')).map(x => x.dataset.part)};
+    });
+    await shot(p, 'reports-inventory-edit-1400-en', false);
     await p.click('#modal-foot button:has-text("Save")');
     await p.waitForSelector('.rpt-card[data-report="Certificate inventory"]', {timeout: 15000});
+    await p.click('.rpt-card[data-report="Certificate inventory"] .rpt-preview');
+    await p.waitForSelector('#modal .rpt-paper', {timeout: 15000});
+    out.invHeads = await p.locator('#modal .rpt-paper-h').allTextContents();
+    await shot(p, 'reports-inventory-preview-1400-en', false);
+    await closeModal(p);
     await p.click('.rpt-card[data-report="Web - ending soon"] .rpt-preview');
     await p.waitForSelector('#modal .rpt-paper', {timeout: 15000});
     out.previewRows = await p.locator('#modal .rpt-ptable tbody tr').count();

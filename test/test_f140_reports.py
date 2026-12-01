@@ -298,6 +298,81 @@ class Units(unittest.TestCase):
         self.assertEqual(tiles['certificates'], len(whole['rows']))
         self.assertGreaterEqual(tiles['failed or expired'], 2)
 
+    def test_inventory_sections(self):
+        """1.0.151: the complete inventory - deployments, targets, tests - each on or off."""
+        for t in ('cert_targets', 'cert_tests', 'cert_checks'):
+            STORE.db.run('DELETE FROM %s' % t)
+        STORE.db.run('DELETE FROM cert_deploys')
+        now = time.time()
+        STORE.db.insert('cert_targets', {'name': 'lb-web', 'kind': 'ssh', 'enabled': 1,
+                                         'owner': 'Web', 'config': json.dumps(
+                                             {'host': 'lb1.example.test', 'port': 22,
+                                              'password': 'Secret-Pw-1'})})
+        STORE.db.insert('cert_targets', {'name': 'quiet-box', 'kind': 'ssh', 'enabled': 0,
+                                         'owner': 'Quiet', 'config': '{}'})
+        STORE.db.run('UPDATE certs SET version = 3 WHERE id = ?', (self.ids['shop'],))
+        STORE.db.insert('cert_deploys', {'cert_id': self.ids['shop'], 'target': 'lb-web',
+                                         'enabled': 1, 'state': 'ok', 'deployed_version': 2,
+                                         'last_ok': now - 60})
+        STORE.db.insert('cert_deploys', {'cert_id': self.ids['api'], 'target': 'lb-web',
+                                         'enabled': 1, 'state': 'failed',
+                                         'last_error': 'connection refused', 'last_try': now})
+        STORE.db.insert('cert_tests', {'name': 'https-shop', 'kind': 'tls', 'enabled': 1,
+                                       'config': json.dumps({'host': 'shop.example.test',
+                                                             'port': 443})})
+        STORE.db.insert('cert_checks', {'cert_id': self.ids['shop'], 'test': 'https-shop',
+                                        'enabled': 1, 'last_at': now, 'last_state': 'old',
+                                        'last_said': 'an older version is served'})
+        r = self.rep('inventory', ['Web'])
+        self.assertEqual(RP.public(r)['options']['sections'],
+                         ['certs', 'deploys', 'targets', 'tests'], 'a new one: every part')
+        d = RP.build(STORE, r, lang='en')
+        self.assertEqual(d['heading'], 'Certificates')
+        self.assertEqual([x['heading'] for x in d['sections']],
+                         ['Deployments', 'Targets', 'Tests'])
+        dep, tg, ts = d['sections']
+        self.assertEqual(sorted((x['cert'], x['state']) for x in dep['rows']),
+                         [('api', 'failed'), ('shop', 'version 2 of 3')])
+        self.assertIn('connection refused', [x['error'] for x in dep['rows']])
+        self.assertEqual([x['name'] for x in tg['rows']], ['lb-web'], 'quiet-box: not in scope')
+        self.assertEqual(tg['rows'][0]['where'], 'lb1.example.test:22')
+        self.assertEqual(tg['rows'][0]['failed'], '1')
+        self.assertEqual(ts['rows'][0]['state'], 'an older version served')
+        self.assertEqual(ts['rows'][0]['where'], 'shop.example.test:443')
+        tiles = {a: b for a, b, _c in d['tiles']}
+        self.assertEqual((tiles['deployments failed'], tiles['deployments behind'],
+                          tiles['tests failing']), (1, 1, 1))
+        csv_ = RP.render_csv(d)[3:].decode('utf-8')
+        for w in ('Deployments', 'lb1.example.test:22', 'an older version served',
+                  'connection refused'):
+            self.assertIn(w, csv_)
+        files = b''.join(RP.render_pdf(d) for _ in (1,))
+        self.assertTrue(files.startswith(b'%PDF'))
+        for blob in (csv_, json.dumps(RP.preview(d)), repr(d)):
+            self.assertNotIn('Secret-Pw-1', blob)
+        pv = RP.preview(d)
+        self.assertEqual(pv['sections'][0]['tones'][0][3] in ('bad', 'warn'), True)
+        # every one off but the tests: the tests the main table
+        r2 = self.rep('inventory', ['Web'], options={'sections': ['tests']})
+        d2 = RP.build(STORE, r2, lang='cs')
+        self.assertEqual(d2['sections'], [])
+        self.assertEqual(len(d2['rows']), 1)
+        self.assertEqual(d2['heading'], RP.L('cs', 'Tests'))
+        # a report defined before 1.0.151 (no sections kept): the certificates only, as then
+        STORE.db.run('UPDATE cert_reports SET options = ? WHERE id = ?',
+                     (json.dumps({'expired': True}), r['id']))
+        old = RP.need(STORE, r['id'])
+        d3 = RP.build(STORE, old, lang='en')
+        self.assertEqual(d3['sections'], [])
+        self.assertNotIn('heading', d3)
+        # changed without the sections said: what it had stays
+        RP.save(STORE, {'id': r['id'], 'name': RP.public(old)['name'], 'keep': 5}, 'test')
+        self.assertEqual(RP.public(RP.need(STORE, r['id']))['options']['sections'], ['certs'])
+        for bad in ({'sections': []}, {'sections': ['certs', 'nope']}, {'sections': 7}):
+            with self.assertRaises(ValueError):
+                RP.save(STORE, {'id': r['id'], 'name': RP.public(old)['name'],
+                                'options': bad}, 'test')
+
     def test_expiry(self):
         got = RP.build(STORE, self.rep('expiry', ['Europe'], options={'days': 30}), lang='en')
         self.assertEqual([r['name'] for r in got['rows']], ['old', 'shop', 'mx'])
@@ -834,6 +909,8 @@ class Pages(Api):
         self.assertTrue(seen['emptyKinds'] >= 5, seen)
         self.assertTrue(seen['saved'], seen)
         self.assertGreater(seen['previewRows'], 0, seen)
+        self.assertEqual(seen['invParts'], {'shown': True, 'on': ['certs', 'deploys', 'targets', 'tests']}, seen)
+        self.assertEqual(seen['invHeads'][:4], ['Certificates', 'Deployments', 'Targets', 'Tests'], seen)
         self.assertTrue(seen['pdf'], seen)
         self.assertTrue(seen['digestTab'], seen)
         self.assertTrue(seen['digestFrame'], seen)

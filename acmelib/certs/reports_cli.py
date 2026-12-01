@@ -9,6 +9,7 @@ API route here, as 'command line' (a full administrator) - the same checks, even
     acme --report-add NAME --report-kind KIND [--report-teams T1,T2] [--report-formats csv,pdf]
          [--report-every off|weekly|monthly --report-day N --report-hour H]
          [--report-recipients A,B] [--report-lang cs|en] [--report-keep N] [--report-days N]
+         [--report-sections certs,deploys,targets,tests]       (inventory; a new one: every one)
     acme --report-edit NAME [the same] [--report-name NEW]
     acme --report-del NAME [--yes]
     acme --report-run NAME [--report-send] [--report-out DIR]    made now (and mailed, saved)
@@ -42,6 +43,7 @@ WITH = {
     'report_recipients': ('report_add', 'report_edit'),
     'report_lang': ('report_add', 'report_edit', 'report_show'),
     'report_keep': ('report_add', 'report_edit'), 'report_days': ('report_add', 'report_edit'),
+    'report_sections': ('report_add', 'report_edit'),
     'report_name': ('report_edit',), 'report_off': ('report_add', 'report_edit'),
     'report_send': ('report_run',), 'report_out': ('report_run', 'report_get',
                                                    'team_digest_preview'),
@@ -98,6 +100,9 @@ def add_args(p):
                    '--report-add/-edit: the runs kept [12]')
     g.add_argument('--report-days', dest='report_days', type=int, metavar='N', help='with '
                    '--report-kind expiry: how many days ahead [90]')
+    g.add_argument('--report-sections', dest='report_sections', metavar='S1,S2', help='with '
+                   '--report-kind inventory: its parts - certs, deploys, targets, tests (a new '
+                   'inventory: every one, the complete report)')
     g.add_argument('--report-name', dest='report_name', metavar='NEW', help='with --report-edit')
     g.add_argument('--report-off', dest='report_off', choices=YESNO, help='with '
                    '--report-add/-edit: yes - its schedule paused')
@@ -277,6 +282,9 @@ def _body(c, name, old=None):
         b['keep'] = a.report_keep
     if a.report_days is not None:
         b['options'] = {'days': a.report_days}
+    if a.report_sections is not None:
+        b['options'] = dict(b.get('options') or {}, sections=[
+            x.strip().lower() for x in a.report_sections.split(',') if x.strip()])
     if a.report_off is not None:
         b['enabled'] = a.report_off != 'yes'
     return b
@@ -602,6 +610,10 @@ def _con_report_form(con, r):
         {'key': 'days', 'label': 'days ahead (expiry)', 'kind': 'number',
          'value': str((r.get('options') or {}).get('days') or 90), 'range': (1, 3650),
          'when': lambda v: v.get('kind') == 'expiry'},
+        {'key': 'sections', 'label': 'sections (inventory; comma: certs, deploys, targets, '
+         'tests)', 'value': ','.join((r.get('options') or {}).get('sections') or (
+             ['certs'] if r else ['certs', 'deploys', 'targets', 'tests'])),
+         'when': lambda v: v.get('kind') == 'inventory'},
         {'key': 'off', 'label': 'schedule', 'kind': 'choice',
          'value': 'yes' if r and r.get('enabled') is False else 'no',
          'options': [('no', 'active'), ('yes', 'paused')]}])
@@ -615,6 +627,8 @@ def _con_report_form(con, r):
             '--report-keep', got['keep'] or '12', '--report-off', got['off']]
     if got['kind'] == 'expiry':
         args += ['--report-days', got['days'] or '90']
+    if got['kind'] == 'inventory' and (got.get('sections') or '').strip():
+        args += ['--report-sections', got['sections'].strip()]
     if r and got['name'].strip() != r['name']:
         args += ['--report-name', got['name'].strip()]
     con.act(*args)

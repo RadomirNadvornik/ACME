@@ -7,7 +7,7 @@ digest by mail: [teams.md](teams.md#the-digest-by-mail-t12-10140).)
 
 | Kind | What it holds |
 |---|---|
-| Certificate inventory (`inventory`) | every certificate in scope: team, names, source, key, tags, state, end, days left, whether it renews itself, its deployments (and how many failed) |
+| Certificate inventory (`inventory`) | every certificate in scope: team, names, source, key, tags, state, end, days left, whether it renews itself, its deployments (and how many failed) - and, by its **Sections** (1.0.151), where each is deployed, the targets and the tests: see below |
 | Expiry outlook (`expiry`) | what ends within N days (`options.days`, 90) - those already ended too, soonest first - with how each is renewed and its last error; a table by month |
 | Compliance with the CA/B rules (`compliance`) | each issued certificate checked as the request profiles' compliance check does ([request-profiles.md](request-profiles.md)): the CA/Browser Forum's longest validity for a public CA and its schedule, RSA/EC key sizes, SHA-1, the company's own rules - *complies*, *does not comply*, *complies until a rule changes* |
 | Agents and their health (`agents`) | the target agents: platform, mode, state (answers, quiet, refused, joining…), version, last heard from, when its own certificate ends, what needs a look |
@@ -23,6 +23,23 @@ digest by mail: [teams.md](teams.md#the-digest-by-mail-t12-10140).)
 | Language | Czech, English, or the mails' (`report_lang`, else `mail_lang`) - the words through the pages' translation, as the alerts' |
 | Runs kept | 1-100 (12): the newest runs with their files |
 | Schedule active | off pauses the schedule; Run now still works |
+
+**Sections of the inventory** (1.0.151, `options.sections`; the CLI `--report-sections
+certs,deploys,targets,tests`, the console's form): each on or off, at least one. A new inventory
+has every one - the **complete report**; one defined before 1.0.151 keeps the certificates only
+(as it was made then) until its sections are set.
+
+| Section | What it holds |
+|---|---|
+| Certificates (`certs`) | the table above |
+| Deployments (`deploys`) | each deployment of a certificate in scope: the target and its kind, its state (deployed, failed, being deployed, not deployed yet, switched off - or *version N of M* when the target holds an older version), the version on it, last deployed, last tried, the last error |
+| Targets (`targets`) | the targets the certificates in scope are deployed to, and those of the teams in scope: kind, team, where (its host, address, URL or vault - never a password or a key), in use, deployments and those failed, tags, last worked |
+| Tests (`tests`) | each test of a certificate in scope: the test, its kind, where it connects, the result (works, works with a warning, an older version served, another certificate served, a wrong answer, unreachable, not run yet), last run, last worked, what it said |
+
+Each section adds its tiles (deployments failed or behind, targets with a failed deployment,
+tests failing). The first section on is the report's main table; the others follow it in the
+PDF (each with its own head, its tones and at most 5 000 rows), in the preview and in the CSV
+(after an empty line: its heading, its columns, its rows - one file).
 
 The PDF is written by acme itself (no library, `acmelib/certs/pdfwriter.py`): the standard
 Helvetica fonts, Czech and Slovak letters by their glyph names, nothing embedded. A PDF holds the

@@ -39,13 +39,19 @@ KIND_WORDS = {'inventory': 'Certificate inventory', 'expiry': 'Expiry outlook',
               'compliance': 'Compliance with the CA/B rules', 'agents': 'Agents and their health',
               'access': 'Teams and access'}
 KIND_SAYS = {
-    'inventory': 'Every certificate in scope: its team, names, source, key, state and end.',
+    'inventory': 'Every certificate in scope: its team, names, source, key, state and end - '
+                 'and, as set, where each is deployed, the targets and the tests.',
     'expiry': 'What ends within the days chosen - soonest first, with how each is renewed.',
     'compliance': 'Each certificate checked against the CA/Browser Forum\'s rules and the '
                   'company\'s own, as the request profiles\' compliance check does.',
     'agents': 'The target agents of the teams: whether each answers, its version and what '
               'needs a look.',
     'access': 'The members of each team with their roles and ends, and the last access review.'}
+# The parts of the certificate inventory (1.0.151): each on or off in its settings; a new
+# report has every one (the complete report), one defined before 1.0.151 the certificates only
+INV_SECTIONS = ('certs', 'deploys', 'targets', 'tests')
+INV_SECTION_WORDS = {'certs': 'Certificates', 'deploys': 'Deployments', 'targets': 'Targets',
+                     'tests': 'Tests'}
 FORMATS = ('csv', 'pdf')
 EVERY = ('off', 'weekly', 'monthly')
 LANGS = ('', 'cs', 'en')
@@ -247,6 +253,21 @@ def clean(store, b, old=None):
         o['days'] = _int(opts.get('days'), 'the days ahead', 1, 3650, 90)
     if kind == 'inventory':
         o['expired'] = bool(opts.get('expired', True))
+        if 'sections' in opts:
+            got = opts.get('sections')
+            if isinstance(got, str):
+                got = [x for x in re.split(r'[\s,]+', got) if x]
+            if not isinstance(got, (list, tuple)):
+                raise ValueError('the sections are a list of %s' % ', '.join(INV_SECTIONS))
+            bad = [str(x) for x in got if str(x).lower() not in INV_SECTIONS]
+            if bad:
+                raise ValueError('a section of the inventory is one of %s (not %s)'
+                                 % (', '.join(INV_SECTIONS), ', '.join(bad)[:80]))
+            o['sections'] = [x for x in INV_SECTIONS if x in [str(y).lower() for y in got]]
+            if not o['sections']:
+                raise ValueError('the inventory needs at least one section')
+        else:
+            o['sections'] = inv_sections(cur if old else None)
     enabled = b.get('enabled', cur.get('enabled', True))
     note = str(b.get('note', cur.get('note', '')) or '')[:1000]
     return {'name': name, 'kind': kind, 'teams': json.dumps(got_teams),
@@ -402,7 +423,7 @@ def _team_name(tr, owner):
 def _certs(store, sc):
     got = store.db.rows('SELECT id, name, cn, names, owner, issuer, key_type, key_type_alt, '
                         'state, not_before, not_after, auto_renew, renew_days, tags, '
-                        'last_error, issuer_dn, serial, cert_pem, enabled, created FROM certs '
+                        'last_error, issuer_dn, serial, cert_pem, enabled, created, version FROM certs '
                         'ORDER BY not_after')
     return [r for r in got if _in(sc, r.get('owner'))][:MOST_ROWS]
 
@@ -452,15 +473,226 @@ def _deploy_counts(store):
     return out
 
 
+def inv_sections(p):
+    """The parts of an inventory: those set; none set - every one for a new report (p None),
+    the certificates only for one defined before 1.0.151 (as it was made then)."""
+    if p is None:
+        return list(INV_SECTIONS)
+    got = (p.get('options') or {}).get('sections')
+    if isinstance(got, list):
+        got = [x for x in INV_SECTIONS if x in got]
+        if got:
+            return got
+    return ['certs']
+
+
+# what of a target's or a test's settings says where it is - never a secret
+WHERE_KEYS = ('host', 'address', 'url', 'server', 'hostname', 'vault', 'endpoint', 'base_url',
+              'api_url', 'domain', 'region', 'project', 'path', 'dir')
+
+
+def _where(cfg):
+    c = S.jload(cfg, {}) if not isinstance(cfg, dict) else cfg
+    if not isinstance(c, dict):
+        return ''
+    for k in WHERE_KEYS:
+        v = c.get(k)
+        if isinstance(v, (str, int)) and str(v).strip():
+            v = str(v).strip()
+            if k in ('host', 'address', 'server', 'hostname') and c.get('port') and \
+                    ':' not in v:
+                v += ':%s' % c.get('port')
+            return v[:120]
+    return ''
+
+
+def _title_of(family, kind):
+    try:
+        from acmelib.certs import store as ST
+        cls = ST.registry().get(family, kind)
+        return str(getattr(cls, 'title', '') or kind or '-')
+    except Exception:                                   # noqa: BLE001
+        return str(kind or '-')
+
+
+DEPLOY_WORDS = {'ok': 'deployed', 'failed': 'failed', 'deploying': 'being deployed',
+                '': 'not deployed yet'}
+DEPLOY_TONE = {'ok': 'good', 'failed': 'bad', 'deploying': 'info', '': 'warn'}
+TEST_WORDS = {'ok': 'works', 'warn': 'works, with a warning', 'old': 'an older version served',
+              'other': 'another certificate served', 'answer': 'a wrong answer',
+              'unreachable': 'unreachable', '': 'not run yet'}
+TEST_TONE = {'ok': 'good', 'warn': 'warn', 'old': 'bad', 'other': 'bad', 'answer': 'bad',
+             'unreachable': 'bad', '': 'dim'}
+
+
+def _short(v, n=200):
+    return ' '.join(str(v or '').split())[:n]
+
+
+def _deploys_part(store, lang, certs, now):
+    by_id = {c['id']: c for c in certs}
+    tkind = {t['name']: t.get('kind') for t in store.db.rows('SELECT name, kind FROM cert_targets')}
+    rows_, tones = [], {}
+    n_ok = n_bad = n_behind = 0
+    got = store.db.rows('SELECT id, cert_id, target, enabled, state, deployed_version, last_try, '
+                        'last_ok, last_error, fails FROM cert_deploys ORDER BY cert_id, position, id')
+    for d in got:
+        c = by_id.get(d['cert_id'])
+        if not c:
+            continue
+        on = d.get('enabled') is None or bool(int(d.get('enabled') or 0))
+        st = str(d.get('state') or '')
+        cur = int(c.get('version') or 0)
+        have = int(d.get('deployed_version') or 0)
+        behind = on and st != 'failed' and cur and have and have < cur
+        if st == 'ok' and not behind:
+            n_ok += 1
+        if st == 'failed' and on:
+            n_bad += 1
+        if behind:
+            n_behind += 1
+        i = len(rows_)
+        words = L(lang, DEPLOY_WORDS.get(st, st)) if on else L(lang, 'switched off')
+        if behind:
+            words = Lf(lang, 'version {0} of {1}', have, cur)
+        rows_.append({'cert': c['name'], 'target': d['target'],
+                      'kind': _title_of('target', tkind.get(d['target'])),
+                      'state': words, 'version': str(have) if have else '-',
+                      'last_ok': stamp(d.get('last_ok'), lang),
+                      'last_try': stamp(d.get('last_try'), lang),
+                      'error': _short(d.get('last_error')) if st == 'failed' else ''})
+        tones[(i, 3)] = 'dim' if not on else 'warn' if behind else DEPLOY_TONE.get(st)
+    cols = [('cert', 'Certificate'), ('target', 'Target'), ('kind', 'Kind'), ('state', 'State'),
+            ('version', '#Version on it'), ('last_ok', 'Last deployed'),
+            ('last_try', 'Last tried'), ('error', 'Last error')]
+    tiles = [(L(lang, 'deployments'), len(rows_), 'info'),
+             (L(lang, 'deployments failed'), n_bad, 'bad' if n_bad else 'good'),
+             (L(lang, 'deployments behind'), n_behind, 'warn' if n_behind else 'good')]
+    return {'heading': L(lang, 'Deployments'), 'columns': cols, 'rows': rows_, 'tones': tones,
+            'tiles': tiles}
+
+
+def _targets_part(store, lang, certs, sc, tr):
+    ids = set(c['id'] for c in certs)
+    use = {}
+    for d in store.db.rows('SELECT cert_id, target, state, enabled FROM cert_deploys'):
+        if d['cert_id'] not in ids:
+            continue
+        u = use.setdefault(d['target'], [0, 0])
+        u[0] += 1
+        if str(d.get('state') or '') == 'failed' and (d.get('enabled') is None or
+                                                       int(d.get('enabled') or 0)):
+            u[1] += 1
+    rows_, tones = [], {}
+    n_bad = 0
+    for t in store.db.rows('SELECT name, kind, config, enabled, owner, tags, last_ok, last_error '
+                           'FROM cert_targets ORDER BY name'):
+        # in scope: used by a certificate in scope, or the target of a team in scope
+        if t['name'] not in use and not (sc is None or (t.get('owner') and
+                                                       _in(sc, t.get('owner')))):
+            continue
+        on = t.get('enabled') is None or bool(int(t.get('enabled') or 0))
+        n, bad = use.get(t['name'], (0, 0))
+        if bad:
+            n_bad += 1
+        i = len(rows_)
+        rows_.append({'name': t['name'], 'kind': _title_of('target', t.get('kind')),
+                      'team': _team_name(tr, t.get('owner')) or '-',
+                      'where': _where(t.get('config')) or '-',
+                      'on': _yes(lang, on), 'deploys': str(n),
+                      'failed': str(bad) if bad else '',
+                      'tags': ', '.join(S.jload(t.get('tags'), []) or []),
+                      'last_ok': stamp(t.get('last_ok'), lang)})
+        if bad:
+            tones[(i, 6)] = 'bad'
+        if not on:
+            tones[(i, 4)] = 'dim'
+    cols = [('name', 'Target'), ('kind', 'Kind'), ('team', 'Team'), ('where', 'Where'),
+            ('on', 'In use'), ('deploys', '#Deployments'), ('failed', '#Failed'),
+            ('tags', 'Tags'), ('last_ok', 'Last worked')]
+    tiles = [(L(lang, 'targets'), len(rows_), 'info'),
+             (L(lang, 'targets with a failed deployment'), n_bad, 'bad' if n_bad else 'good')]
+    return {'heading': L(lang, 'Targets'), 'columns': cols, 'rows': rows_, 'tones': tones,
+            'tiles': tiles}
+
+
+def _tests_part(store, lang, certs):
+    by_id = {c['id']: c for c in certs}
+    tests = {t['name']: t for t in store.db.rows('SELECT name, kind, config FROM cert_tests')}
+    rows_, tones = [], {}
+    n_ok = n_bad = 0
+    for k in store.db.rows('SELECT cert_id, test, enabled, last_at, last_ok, last_state, '
+                           'last_said, fails FROM cert_checks ORDER BY cert_id, position, id'):
+        c = by_id.get(k['cert_id'])
+        if not c:
+            continue
+        on = k.get('enabled') is None or bool(int(k.get('enabled') or 0))
+        st = str(k.get('last_state') or '')
+        t = tests.get(k['test']) or {}
+        if on and st in ('ok', 'warn'):
+            n_ok += 1
+        elif on and st:
+            n_bad += 1
+        i = len(rows_)
+        rows_.append({'cert': c['name'], 'test': k['test'],
+                      'kind': _title_of('check', t.get('kind')) if t else '-',
+                      'where': _where(t.get('config')) or (
+                          (S.jload(c.get('names'), []) or ['-'])[0] if t else '-'),
+                      'state': L(lang, TEST_WORDS.get(st, st)) if on else
+                      L(lang, 'switched off'),
+                      'last_at': stamp(k.get('last_at'), lang),
+                      'last_ok': stamp(k.get('last_ok'), lang),
+                      'said': _short(k.get('last_said')) if st not in ('', 'ok') else ''})
+        tones[(i, 4)] = 'dim' if not on else TEST_TONE.get(st)
+    cols = [('cert', 'Certificate'), ('test', 'Test'), ('kind', 'Kind'), ('where', 'Where'),
+            ('state', 'Result'), ('last_at', 'Last run'), ('last_ok', 'Last worked'),
+            ('said', 'What it said')]
+    tiles = [(L(lang, 'tests'), len(rows_), 'info'),
+             (L(lang, 'tests failing'), n_bad, 'bad' if n_bad else 'good')]
+    return {'heading': L(lang, 'Tests'), 'columns': cols, 'rows': rows_, 'tones': tones,
+            'tiles': tiles}
+
+
 def _inventory(store, p, lang, sc, tr, now):
+    got = _inventory_certs(store, p, lang, sc, tr, now)
+    parts = inv_sections(p)
+    certs = got.pop('_certs')
+    if parts == ['certs']:
+        return got                                      # as before 1.0.151
+    blocks = []
+    if 'certs' in parts:
+        blocks.append({'heading': L(lang, 'Certificates'), 'columns': got['columns'],
+                       'rows': got['rows'], 'tones': got['tones'], 'tiles': got['tiles']})
+    if 'deploys' in parts:
+        blocks.append(_deploys_part(store, lang, certs, now))
+    if 'targets' in parts:
+        blocks.append(_targets_part(store, lang, certs, sc, tr))
+    if 'tests' in parts:
+        blocks.append(_tests_part(store, lang, certs))
+    first = blocks[0]
+    tiles = []
+    for b in blocks:
+        tiles += b.pop('tiles')
+    for b in blocks:
+        b['csv'] = True
+    return {'tiles': tiles, 'columns': first['columns'], 'rows': first['rows'],
+            'tones': first['tones'], 'heading': first['heading'], 'sections': blocks[1:],
+            'note': Lf(lang, 'Every certificate in scope and {0}.', ', '.join(
+                L(lang, INV_SECTION_WORDS[x]).lower() for x in parts if x != 'certs'))
+            if 'certs' in parts else ''}
+
+
+def _inventory_certs(store, p, lang, sc, tr, now):
     opts = p['options']
     deps = _deploy_counts(store)
     out_rows, tones = [], {}
     n_ok = n_soon = n_bad = 0
+    kept = []
     for r in _certs(store, sc):
         st = _state(r, now)
         if st == 'expired' and opts.get('expired') is False:
             continue
+        kept.append(r)
         left = _left(r, now)
         if st == 'ok':
             n_ok += 1
@@ -493,7 +725,8 @@ def _inventory(store, p, lang, sc, tr, now):
              (L(lang, 'valid'), n_ok, 'good'),
              (L(lang, 'ending within 30 days'), n_soon, 'warn' if n_soon else 'good'),
              (L(lang, 'failed or expired'), n_bad, 'bad' if n_bad else 'good')]
-    return {'tiles': tiles, 'columns': cols, 'rows': out_rows, 'tones': tones, 'sections': []}
+    return {'tiles': tiles, 'columns': cols, 'rows': out_rows, 'tones': tones, 'sections': [],
+            '_certs': kept}
 
 
 def _expiry(store, p, lang, sc, tr, now):
@@ -810,6 +1043,16 @@ def render_csv(data):
     w.writerow([h.lstrip('#') for _k, h in data['columns']])
     for r in data['rows']:
         w.writerow([_csv_cell(r.get(k, '')) for k, _h in data['columns']])
+    # the other parts of a complete inventory (1.0.151): each after an empty line, its heading
+    # and its own columns - one file a spreadsheet opens
+    for sec in data.get('sections') or []:
+        if not sec.get('csv'):
+            continue
+        w.writerow([])
+        w.writerow([_csv_cell(sec['heading'])])
+        w.writerow([h.lstrip('#') for _k, h in sec['columns']])
+        for r in sec['rows']:
+            w.writerow([_csv_cell(r.get(k, '')) for k, _h in sec['columns']])
     # UTF-8 with its mark: a spreadsheet opens the Czech letters as they are
     return b'\xef\xbb\xbf' + buf.getvalue().encode('utf-8')
 
@@ -834,7 +1077,7 @@ def render_pdf(data):
     heads = [h for _k, h in data['columns']]
     rows = data['rows']
     shown = rows[:PDF_ROWS]
-    doc.heading(L(lang, 'The report') if len(rows) <= PDF_ROWS else
+    doc.heading((data.get('heading') or L(lang, 'The report')) if len(rows) <= PDF_ROWS else
                 Lf(lang, 'The first {0} rows of {1} (the CSV file has every one)', PDF_ROWS,
                    len(rows)))
     doc.table(heads, [[r.get(k, '') for k, _h in data['columns']] for r in shown],
@@ -842,8 +1085,13 @@ def render_pdf(data):
               empty=L(lang, 'Nothing to report.'))
     for sec in data.get('sections') or []:
         doc.heading(sec['heading'])
+        srows = sec['rows'][:PDF_ROWS]
+        if len(sec['rows']) > PDF_ROWS:
+            doc.para(Lf(lang, 'The first {0} rows of {1} (the CSV file has every one)',
+                        PDF_ROWS, len(sec['rows'])))
         doc.table([h for _k, h in sec['columns']],
-                  [[r.get(k, '') for k, _h in sec['columns']] for r in sec['rows']],
+                  [[r.get(k, '') for k, _h in sec['columns']] for r in srows],
+                  {k: v for k, v in (sec.get('tones') or {}).items() if v and k[0] < PDF_ROWS},
                   empty=L(lang, 'Nothing to report.'))
     return doc.output(lambda i, n: Lf(lang, 'Page {0} of {1}', i, n),
                       Lf(lang, 'Made by acme on {0}, {1}.', site(), stamp(data['made'], lang)))
@@ -870,8 +1118,11 @@ def preview(data):
             'rows': [[r.get(k, '') for k in keys] for r in data['rows'][:PREVIEW_ROWS]],
             'tones': [[tones.get((i, j)) or '' for j in range(len(keys))]
                       for i in range(min(len(data['rows']), PREVIEW_ROWS))],
-            'total': len(data['rows']),
-            'sections': [{'heading': s['heading'],
+            'total': len(data['rows']), 'heading': data.get('heading') or '',
+            'sections': [{'heading': s['heading'], 'total': len(s['rows']),
+                          'tones': [[(s.get('tones') or {}).get((i, j)) or ''
+                                     for j in range(len(s['columns']))]
+                                    for i in range(min(len(s['rows']), PREVIEW_ROWS))],
                           'columns': [{'key': k, 'head': h.lstrip('#'), 'num': h.startswith('#')}
                                       for k, h in s['columns']],
                           'rows': [[r.get(k, '') for k, _h in s['columns']]

@@ -6,6 +6,8 @@ the people who run acme - one `## X.Y.Z - date` heading per version.
 
 ## 1.0.151 - not released
 
+- Reports: the certificate inventory can be the complete report - besides the certificates, its deployments (state, version on the target, last error), the targets (kind, team, where, deployments failed) and the tests (result, last run, what was said). Each section is switched on or off in the report's settings (also `--report-sections` and the console); a new inventory has every one, one defined before keeps the certificates only.
+
 ## 1.0.150 - 2026-12-01
 
 - Azure Key Vault: the import now says the key type (EC with its curve, or RSA with its size). Without it the vault expected RSA and an EC certificate (acme's default) failed with 409 "Expected key type is 'EC' but was 'RSA'". An Ed25519 key is refused at once with a clear message (Key Vault takes none).
