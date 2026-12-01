@@ -4,6 +4,8 @@ Newest first. Each version's section is what the pages show before an
 upgrade (and, going back, what is given up), so it says what changed for
 the people who run acme - one `## X.Y.Z - date` heading per version.
 
+## 1.0.153 - not released
+
 ## 1.0.152 - 2026-12-01
 
 - Helpdesk (Jira): what acme sees wrong raised as tickets in Jira Service Management - Cloud (API token) or Data Center (personal access token or a password, a CA of your own, the proxy) - as a service desk request or a Jira issue, read from Jira (service desks, request types, projects, issue types, the fields). One ticket a problem while it lasts, commented while it lasts, commented and moved to Resolved when it has been over long enough, the same ticket again when it is back soon. Against floods and false alarms everything is a setting: each of 17 categories on or off, the level, how long it must last first, the priority, its labels; routing rules by category, team, level and words (another desk, request type, project, priority, assignee - or left out); limits an hour and a day, a storm as one ticket, quiet hours, held in maintenance, a ticket a person closed left closed, a lookup in Jira by the problem's label before a new ticket, words never sent, problems muted. Off until switched on; a new installation starts in the trial (says what it would send, sends nothing). Settings → Helpdesk (Jira), `acme --helpdesk…`, docs/helpdesk-jira.md.
