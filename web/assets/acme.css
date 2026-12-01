@@ -4627,3 +4627,10 @@ details.lb-guide + p.note{margin-top:12px}
 .tmx-fg-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 2px 2px 8px}
 .tmx-fg-chip > .mono{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tmx-fg-chip .btn.iconbtn{width:24px;height:24px}
+
+/* A wizard (1.0.155): every step in a window of one size - as tall as the tallest step may need
+   (what is longer scrolls inside), its buttons always in the same place at the bottom. Given as
+   the size of the popup: modal(..., 'large wizard'). */
+.modal .box.wizard{height:min(860px,calc(100vh - 48px))}
+.modal .box.wizard > .body{flex:1 1 auto}
+@media (max-width:700px){.modal .box.wizard{height:calc(100vh - 32px)}}

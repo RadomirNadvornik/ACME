@@ -6,6 +6,8 @@ the people who run acme - one `## X.Y.Z - date` heading per version.
 
 ## 1.0.155 - not released
 
+- Wizards: every step in a window of one size (as tall as a step may need; what is longer scrolls inside) with its buttons always in the same place - adding, editing, setting up a certificate and changing its source, moving to another database, connecting a database server, joining a target agent, teams from directory groups, joining a cluster.
+
 ## 1.0.154 - 2026-12-01
 
 - Helpdesk (Jira): tickets with everything that helps to put it right - what to do ({howto}), what acme knows of the problem ({details}: the certificate, the target and where it is, the test, the version on the target, the last error, failed in a row) and the last job's steps ({steps}); the whole log attached as a file (every step of the last jobs, or the last day's warnings for the nodes; debug lines and the size as set; never a password, token or private key). Tickets in Czech, English or both in one; plain text or Jira wiki markup (headings, tables, the log as code). The texts' editor: a template per language, presets (Detailed, Short, For the helpdesk), every placeholder with what it puts in, counters, and a live preview of the ticket and its file for a problem there is now or an example of each kind.

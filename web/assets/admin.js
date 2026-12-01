@@ -4893,7 +4893,7 @@ function dbMoveSteps(info, preset) {
       host.id = 'dbw-step-' + st.key;
       b.appendChild(host);
       st.draw(host);
-    }, buttons, 'large');
+    }, buttons, 'large wizard');
     if (st.key === 'what') {
       var mv = Array.prototype.filter.call($('modal-foot').querySelectorAll('.btn.primary'), function (x) { return true; })[0];
       if (mv) { mv.id = 'dbw-go'; mv.disabled = !W.sure; }
@@ -10833,7 +10833,7 @@ function haJoinPopup() {
     body.appendChild(sureHost);
     drawSure();
     drawName();
-  }, [], 'medium');
+  }, [], 'medium wizard');
   btns = haFoot([{words: 'Close', icon: 'close', go: closeModal, left: true},
     {key: 'check', words: 'Check from here', icon: 'pulse', go: function () { run(false); }},
     {key: 'join', words: 'Join', icon: 'net', cls: 'primary', go: function () { run(true); }}]);
@@ -21647,7 +21647,7 @@ function dbaWizard() {
       host.id = 'dbs-wiz-' + W.step;
       body.appendChild(host);
       [one, two, three][W.step](host);
-    }, buttons, 'large');
+    }, buttons, 'large wizard');
     explainWhatWasDrawn($('modal-body'));
   }
   function one(host) {

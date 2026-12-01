@@ -94,6 +94,23 @@ const { chromium } = require('playwright');
     await page.waitForTimeout(1200);
     out.stepsOver = await page.evaluate(() => [...document.querySelectorAll('.ct-wsteps li')]
       .filter(li => li.scrollWidth > li.clientWidth + 1).map(li => li.textContent));
+    // 1.0.155: every step of a wizard in a window of one size, its buttons in one place
+    const geo = () => page.evaluate(() => {
+      const b = document.getElementById('modal-box').getBoundingClientRect();
+      const f = document.getElementById('modal-foot').getBoundingClientRect();
+      const on = [...document.querySelectorAll('.ct-wsteps li')].findIndex(li => li.classList.contains('on'));
+      return [Math.round(b.height), Math.round(b.width), Math.round(f.top), document.getElementById('modal-box').classList.contains('wizard'), on];
+    });
+    out.wizGeo = [await geo()];
+    await page.evaluate(() => { const t = document.querySelector('.ct-src'); if (t) t.click(); });
+    await page.waitForTimeout(300);
+    await page.evaluate(() => [...document.querySelectorAll('#modal-foot .btn')].pop().click());
+    await page.waitForTimeout(700);
+    out.wizGeo.push(await geo());
+    await page.evaluate(() => { const i = document.querySelector('#modal-body textarea, #modal-body input[type=text]'); if (i) { i.value = 'www.example.test'; i.dispatchEvent(new Event('input', {bubbles: true})); } });
+    await page.evaluate(() => [...document.querySelectorAll('#modal-foot .btn')].pop().click());
+    await page.waitForTimeout(700);
+    out.wizGeo.push(await geo());
     await shut(page);
 
     // Authorities: the line of what is published

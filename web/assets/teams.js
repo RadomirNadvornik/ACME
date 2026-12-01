@@ -2902,7 +2902,7 @@
         writes() ? {words: 'Make the teams', cls: 'primary', icon: 'add', go: function (b) {
           if (!fromGroups._ok) { toast('see the preview first', 'bad'); return; }
           fgRun(f, false, b);
-        }} : null].filter(Boolean), 'large');
+        }} : null].filter(Boolean), 'large wizard');
     fromGroups._ok = false;
   }
   function fgStep(n) {

@@ -5507,7 +5507,7 @@ function certWizard(cert, detail, opts) {
       var host = el('div', 'ct-wbody');
       body.appendChild(host);
       st.draw(host);
-    }, buttons, 'large');
+    }, buttons, 'large wizard');
     if (editing) nameInTitle(MOVE ? 'Change the source of' : (SETUP ? 'Set up' : 'Edit'), c.name);
     explainWhatWasDrawn($('modal-body'));
   }
@@ -7013,7 +7013,7 @@ function certWizard(cert, detail, opts) {
     }).then(function () { busy(b, false); });
   }
 
-  modal(MOVE ? 'Change the source of ' + c.name : (SETUP ? 'Set up ' + c.name : (editing ? 'Edit ' + c.name : 'Add a certificate')), function (bd) { bd.appendChild(el('p', 'center muted', 'Asking…')); }, [{words: 'Close', close: true}], 'large');
+  modal(MOVE ? 'Change the source of ' + c.name : (SETUP ? 'Set up ' + c.name : (editing ? 'Edit ' + c.name : 'Add a certificate')), function (bd) { bd.appendChild(el('p', 'center muted', 'Asking…')); }, [{words: 'Close', close: true}], 'large wizard');
   if (editing) nameInTitle(MOVE ? 'Change the source of' : (SETUP ? 'Set up' : 'Edit'), c.name);
   var ticket = modalTicket();
   /* Asked anew each time it opens: what was made a moment ago in another tab

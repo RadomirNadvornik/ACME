@@ -1596,7 +1596,7 @@ function wizard(row, a0, after) {
         host.id = 'ag-wiz-' + W.step;
         body.appendChild(host);
         [one, two, three][W.step](host, me);
-      }, buttons, 'large');
+      }, buttons, 'large wizard');
       explainWhatWasDrawn($('modal-body'));
     };
     if (W.opened) open(); else { W.opened = true; if (H.over) H.over(open, after); else open(); }

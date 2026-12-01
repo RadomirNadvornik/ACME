@@ -170,6 +170,10 @@ class HuntQ2Certs(unittest.TestCase):
         self.assertEqual(seen['answerAsked'], 0, seen)
         self.assertEqual(seen['answerTitle'], 'q2-csr', seen)
         self.assertEqual(seen['stepsOver'], [], seen)
+        geo = seen['wizGeo']
+        self.assertTrue(all(g[3] for g in geo), geo)
+        self.assertEqual([g[4] for g in geo], [0, 1, 2], ('the wizard went step by step', geo))
+        self.assertEqual(len({tuple(g[:3]) for g in geo}), 1, ('the steps of the wizard in one size, the buttons in one place', geo))
         self.assertEqual(set(seen['pkiMargins']), {'0px'}, seen)
         self.assertEqual(seen['pkiFlex'], 'flex', seen)
         self.assertGreaterEqual(seen['namesWidth'], 150, seen)
