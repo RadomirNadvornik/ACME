@@ -82,7 +82,7 @@ const { chromium } = require('playwright');
     await p.fill('#hd-url', jira);
     await p.fill('#hd-user', 'jan@firm.test');
     await p.type('#hd-token', token);
-    out.dirty = await p.locator('.hd-savebar.on').count();
+    out.dirty = await p.locator('#save-bar.dirty').count();
     await p.click('.hd-body button:has-text("Try the connection")');
     await p.waitForSelector('.hd-step', {timeout: 20000});
     await p.waitForTimeout(500);
@@ -101,10 +101,10 @@ const { chromium } = require('playwright');
     // the trial, saved
     await p.click('#hd-mode .hd-segb[data-v="trial"]');
     await p.waitForTimeout(200);
-    await p.click('#hd-save');
+    await p.click('#set-save');
     await p.waitForTimeout(1200);
     out.savedMode = await p.$eval('#hd-mode .hd-segb.on', (b) => b.dataset.v);
-    out.savebarAfter = await p.locator('.hd-savebar.on').count();
+    out.savebarAfter = await p.locator('#save-bar.dirty').count();
     for (const t of ['overview', 'sent', 'routing', 'floods', 'texts', 'log']) {
       await tab(p, t);
       if (t === 'routing') {
@@ -117,7 +117,7 @@ const { chromium } = require('playwright');
       await shot(p, 'helpdesk-' + t + '-1400-en');
     }
     await tab(p, 'routing');
-    await p.click('#hd-save');
+    await p.click('#set-save');
     await p.waitForTimeout(1200);
     out.rules = await p.locator('.hd-route').count();
     await tab(p, 'sent');

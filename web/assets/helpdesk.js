@@ -56,9 +56,19 @@
     return got || {id: id, title: id, says: '', icon: 'bell'};
   }
   function dirty() { return HD.cfg && JSON.stringify(HD.cfg) !== HD.saved; }
+  /* The changes wait for the one save bar of the settings at the bottom (admin.js PENDING),
+     as on every other pane: Save the changes keeps them, Put them back drops them. */
   function touch() {
-    var bar = HD.host && HD.host.querySelector('.hd-savebar');
-    if (bar) bar.classList.toggle('on', dirty());
+    if (typeof PENDING !== 'object' || typeof pendingSet !== 'function') return;
+    if (dirty()) {
+      if (!PENDING.helpdesk) pendingSet('helpdesk', {pane: 'helpdesk', save: saveNow, reset: function () {
+        if (HD.saved) HD.cfg = JSON.parse(HD.saved);
+        if (HD.host) draw();
+      }});
+    } else if (PENDING.helpdesk) {
+      delete PENDING.helpdesk;
+      if (typeof markDirtyCount === 'function') markDirtyCount();
+    }
   }
   function numBox(v, min, max, set) {
     var i = el('input', 'hd-num');
@@ -197,7 +207,6 @@
     ({overview: tabOverview, connection: tabConnection, sent: tabSent, routing: tabRouting,
       floods: tabFloods, texts: tabTexts, log: tabLog})[HD.tab](body);
     root.appendChild(body);
-    root.appendChild(saveBar());
     host.appendChild(root);
     touch();
     window.scrollTo(0, keepY);
@@ -889,32 +898,18 @@
     b.appendChild(c1);
   }
 
-  /* ---- Save ------------------------------------------------------------------------------------ */
-  function saveBar() {
-    var bar = el('div', 'hd-savebar');
-    bar.appendChild(ic('info', 15));
-    bar.appendChild(el('span', '', 'Changed - not kept yet.'));
-    var sp = el('span', 'hd-sp');
-    bar.appendChild(sp);
-    bar.appendChild(btn('Discard', 'undo', 'ghost', function () {
-      HD.cfg = JSON.parse(HD.saved);
-      draw();
-    }));
-    var sv = btn('Save', 'save', 'primary', function (bt) {
-      busy(bt, true);
-      var out = clone(HD.cfg);
-      delete out.token_set;
-      delete out.ca_set;
-      api('helpdesk/save', {settings: out}).then(function (x) {
-        HD.cfg = clone(x.config);
-        HD.saved = JSON.stringify(HD.cfg);
-        toast('saved', 'good');
-        drawPane();
-      }).catch(oops).then(function () { busy(bt, false); });
-    });
-    sv.id = 'hd-save';
-    bar.appendChild(sv);
-    return bar;
+  /* ---- Save (from the save bar) --------------------------------------------------------------- */
+  function saveNow() {
+    var out = clone(HD.cfg);
+    delete out.token_set;
+    delete out.ca_set;
+    return api('helpdesk/save', {settings: out}).then(function (x) {
+      HD.cfg = clone(x.config);
+      HD.saved = JSON.stringify(HD.cfg);
+      toast('saved', 'good');
+      setTimeout(drawPane, 0);
+      return true;
+    }).catch(function (e) { oops(e); return false; });
   }
 
   window.ACME_EXTRA_PANES = window.ACME_EXTRA_PANES || {};

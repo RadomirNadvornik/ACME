@@ -234,13 +234,6 @@ a.hd-tkk:hover{filter:brightness(1.1)}
 .hd-log-w > span{overflow-wrap:anywhere}
 .hd-log-w code{overflow-wrap:anywhere}
 
-/* save */
-.hd-savebar{position:sticky;bottom:12px;z-index:6;display:none;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:14px;
-  border:1px solid color-mix(in srgb,var(--info) 45%,var(--line));background:color-mix(in srgb,var(--info) 10%,var(--panel));
-  box-shadow:0 18px 40px -16px rgba(0,0,0,.6);backdrop-filter:blur(6px)}
-.hd-savebar.on{display:flex}
-.hd-savebar > .hd-ic{color:var(--info)}
-.hd-sp{flex:1}
 
 @media (max-width: 720px){
   .hd-hero{padding:16px}
@@ -255,6 +248,5 @@ a.hd-tkk:hover{filter:brightness(1.1)}
   .hd-log-w{grid-column:1 / -1}
   .hd-route-m + .hd-route-m{border-left:0;border-top:1px solid var(--line)}
   .hd-pick{flex-wrap:wrap}
-  .hd-savebar{flex-wrap:wrap}
   .hd-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
