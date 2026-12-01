@@ -4,6 +4,8 @@ Newest first. Each version's section is what the pages show before an
 upgrade (and, going back, what is given up), so it says what changed for
 the people who run acme - one `## X.Y.Z - date` heading per version.
 
+## 1.0.161 - not released
+
 ## 1.0.160 - 2026-12-01
 
 - The TLS test: DNSSEC validated by acme itself - the chain of trust from IANA's root keys (20326, 38696) through every zone's DS and DNSKEY down to the signatures (RRSIG) of the name's A and AAAA, its TLSA and CAA; RSA/SHA-1/256/512, ECDSA P-256/P-384 and Ed25519 checked in plain Python; secure, not signed (no DS in the parent) or fails (a signature that does not verify, has run out, a key the DS does not name), each said. A card with the chain and the answers checked, a banner, and the TLSA's "DNSSEC-validated" from this instead of a resolver's AD bit (the resolver's word is said beside).
