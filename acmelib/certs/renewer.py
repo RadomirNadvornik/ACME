@@ -1393,6 +1393,13 @@ def scan(store, by='the renewer'):
         reports.tick(store)
     except Exception as e:                              # noqa: BLE001
         E.log_sparing('certs-reports', 'the reports and digests: %s' % e, 'warn', every=3600)
+    # The helpdesk (1.0.152, helpdesk.tick): what is wrong as tickets in Jira - nothing while it
+    # is switched off.
+    try:
+        from acmelib.certs import helpdesk
+        helpdesk.tick(store)
+    except Exception as e:                              # noqa: BLE001
+        E.log_sparing('certs-helpdesk', 'the helpdesk (Jira): %s' % e, 'warn', every=3600)
     # The CRLs of acme's own authorities made again past half their life, so
     # one published on acme (publish.py) never runs out.
     try:

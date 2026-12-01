@@ -456,6 +456,12 @@ what was sent (on the node that sends them). `acme --metrics-preview` prints wha
 answers Prometheus now. The console has them under *Encryption, sending out, time, network,
 high security*.
 
+## Incidents in Jira (1.0.152)
+
+What the alerts see can also be raised as tickets in Jira Service Management, Cloud or Data
+Center - each kind of problem, how long it must last, limits, storms, quiet hours, routing to
+teams: [helpdesk-jira.md](helpdesk-jira.md).
+
 ## Periodic reports (1.0.140)
 
 Reports for management and audit (CSV, PDF, by schedule) are described in

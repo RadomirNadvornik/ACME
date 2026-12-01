@@ -78907,6 +78907,1086 @@
   "z_3423": {
    "source": "Every certificate in scope: its team, names, source, key, state and end - and, as set, where each is deployed, the targets and the tests.",
    "text": "Každý certifikát v rozsahu: jeho tým, jména, zdroj, klíč, stav a konec – a podle nastavení i kam je nasazen, cíle a testy."
+  },
+  "z_3424": {
+   "source": "Helpdesk (Jira)",
+   "text": "Helpdesk (Jira)"
+  },
+  "z_3425": {
+   "source": "Jira Service Management",
+   "text": "Jira Service Management"
+  },
+  "z_3426": {
+   "source": "What acme sees wrong raised as tickets in Jira Service Management - Cloud or Data Center, one ticket a problem, closed when it is over. Set what is sent and when, so the helpdesk is never flooded; nothing is sent until it is switched on.",
+   "text": "Co acme vidí špatně, založené jako tikety v Jira Service Management – Cloud nebo Data Center, jeden tiket na problém, uzavřený, když pomine. Nastavte, co a kdy se posílá, aby helpdesk nikdy nezahltil; nic se neposílá, dokud se to nezapne."
+  },
+  "z_3427": {
+   "source": "What acme sees wrong raised as tickets in Jira Service Management, Cloud or Data Center - each kind of problem, how long it must last, limits, storms, quiet hours, routing to teams: no flood of false alarms.",
+   "text": "Co acme vidí špatně, založené jako tikety v Jira Service Management, Cloud nebo Data Center – každý druh problému, jak dlouho musí trvat, limity, bouře, klidové hodiny, směrování na týmy: žádná záplava planých poplachů."
+  },
+  "z_3428": {
+   "source": "What is sent",
+   "text": "Co se posílá"
+  },
+  "z_3429": {
+   "source": "Routing",
+   "text": "Směrování"
+  },
+  "z_3430": {
+   "source": "Floods",
+   "text": "Proti zahlcení"
+  },
+  "z_3431": {
+   "source": "Texts",
+   "text": "Texty"
+  },
+  "z_3432": {
+   "source": "Ticket",
+   "text": "Tiket"
+  },
+  "z_3433": {
+   "source": "Waits",
+   "text": "Čeká"
+  },
+  "z_3434": {
+   "source": "Held - the limit",
+   "text": "Pozdrženo – limit"
+  },
+  "z_3435": {
+   "source": "Held - quiet",
+   "text": "Pozdrženo – klid"
+  },
+  "z_3436": {
+   "source": "Not sent",
+   "text": "Neposílá se"
+  },
+  "z_3437": {
+   "source": "Muted",
+   "text": "Ztlumeno"
+  },
+  "z_3438": {
+   "source": "Left out",
+   "text": "Vynecháno"
+  },
+  "z_3439": {
+   "source": "Raised",
+   "text": "Založeno"
+  },
+  "z_3440": {
+   "source": "Commented",
+   "text": "Okomentováno"
+  },
+  "z_3441": {
+   "source": "Closed",
+   "text": "Uzavřeno"
+  },
+  "z_3442": {
+   "source": "Trial",
+   "text": "Zkouška"
+  },
+  "z_3443": {
+   "source": "Error",
+   "text": "Chyba"
+  },
+  "z_3444": {
+   "source": "Left closed",
+   "text": "Ponecháno zavřené"
+  },
+  "z_3445": {
+   "source": "Forgotten",
+   "text": "Zapomenuto"
+  },
+  "z_3446": {
+   "source": "Only a full administrator sets the helpdesk.",
+   "text": "Helpdesk nastavuje jen plný administrátor."
+  },
+  "z_3447": {
+   "source": "Switched off - no ticket is raised.",
+   "text": "Vypnuto – žádný tiket se nezakládá."
+  },
+  "z_3448": {
+   "source": "The trial: it says in the log what it would raise - nothing is sent to Jira.",
+   "text": "Zkouška: v záznamu říká, co by založil – do Jiry se nic neposílá."
+  },
+  "z_3449": {
+   "source": "Live: what lasts long enough becomes a ticket in Jira.",
+   "text": "Ostrý provoz: co trvá dost dlouho, se stane tiketem v Jiře."
+  },
+  "z_3450": {
+   "source": "Data Center",
+   "text": "Data Center"
+  },
+  "z_3451": {
+   "source": "Quiet hours now",
+   "text": "Teď klidové hodiny"
+  },
+  "z_3452": {
+   "source": "Maintenance - held",
+   "text": "Údržba – pozdrženo"
+  },
+  "z_3453": {
+   "source": "The other node sends",
+   "text": "Posílá druhý uzel"
+  },
+  "z_3454": {
+   "source": "only said",
+   "text": "jen říká"
+  },
+  "z_3455": {
+   "source": "Live",
+   "text": "Ostrý provoz"
+  },
+  "z_3456": {
+   "source": "tickets raised",
+   "text": "zakládá tikety"
+  },
+  "z_3457": {
+   "source": "tickets open",
+   "text": "otevřených tiketů"
+  },
+  "z_3458": {
+   "source": "problems now",
+   "text": "problémů teď"
+  },
+  "z_3459": {
+   "source": "raised this hour",
+   "text": "založeno tuto hodinu"
+  },
+  "z_3460": {
+   "source": "raised in 24 h",
+   "text": "založeno za 24 h"
+  },
+  "z_3461": {
+   "source": "last turn - an error",
+   "text": "poslední běh – chyba"
+  },
+  "z_3462": {
+   "source": "last turn",
+   "text": "poslední běh"
+  },
+  "z_3463": {
+   "source": "Jira refused or could not be reached",
+   "text": "Jira odmítla nebo nebyla dostupná"
+  },
+  "z_3464": {
+   "source": "The connection is not set yet - see Connection.",
+   "text": "Připojení ještě není nastavené – viz Připojení."
+  },
+  "z_3465": {
+   "source": "What each problem gets now",
+   "text": "Co se teď děje s kterým problémem"
+  },
+  "z_3466": {
+   "source": "Everything acme sees wrong now, and what the helpdesk does with it - as set and saved.",
+   "text": "Vše, co acme teď vidí špatně, a co s tím helpdesk udělá – podle uloženého nastavení."
+  },
+  "z_3467": {
+   "source": "Nothing is wrong now",
+   "text": "Teď je vše v pořádku"
+  },
+  "z_3468": {
+   "source": "When something is, it is listed here with what happens to it.",
+   "text": "Až něco nebude, uvidíte to tady i s tím, co se s tím stane."
+  },
+  "z_3469": {
+   "source": "fault",
+   "text": "chyba"
+  },
+  "z_3470": {
+   "source": "in the trial",
+   "text": "ve zkoušce"
+  },
+  "z_3471": {
+   "source": "Unmute",
+   "text": "Zrušit ztlumení"
+  },
+  "z_3472": {
+   "source": "Mute a day",
+   "text": "Ztlumit na den"
+  },
+  "z_3473": {
+   "source": "For good",
+   "text": "Natrvalo"
+  },
+  "z_3474": {
+   "source": "Forget",
+   "text": "Zapomenout"
+  },
+  "z_3475": {
+   "source": "Tickets open",
+   "text": "Otevřené tikety"
+  },
+  "z_3476": {
+   "source": "One ticket a problem while it lasts; closed when it has been over long enough.",
+   "text": "Jeden tiket na problém, dokud trvá; uzavře se, až je dost dlouho pryč."
+  },
+  "z_3477": {
+   "source": "No ticket is open.",
+   "text": "Žádný tiket není otevřený."
+  },
+  "z_3478": {
+   "source": "trial",
+   "text": "zkouška"
+  },
+  "z_3479": {
+   "source": "storm",
+   "text": "bouře"
+  },
+  "z_3480": {
+   "source": "over - closing soon",
+   "text": "pominulo – brzy se uzavře"
+  },
+  "z_3481": {
+   "source": "closed in Jira",
+   "text": "uzavřeno v Jiře"
+  },
+  "z_3482": {
+   "source": "A turn runs by itself every minute on the node that leads.",
+   "text": "Běh se spouští sám každou minutu na vedoucím uzlu."
+  },
+  "z_3483": {
+   "source": "Run a turn now",
+   "text": "Spustit běh hned"
+  },
+  "z_3484": {
+   "source": "Save the settings first",
+   "text": "Nejdřív uložte nastavení"
+  },
+  "z_3485": {
+   "source": "Raise a test ticket",
+   "text": "Založit testovací tiket"
+  },
+  "z_3486": {
+   "source": "A real ticket is raised in Jira now, saying it is a test from acme - whatever the trial and the limits. It can be closed at once.",
+   "text": "V Jiře se teď založí skutečný tiket s tím, že jde o test z acme – bez ohledu na zkoušku a limity. Lze ho hned uzavřít."
+  },
+  "z_3487": {
+   "source": "Raise it",
+   "text": "Založit"
+  },
+  "z_3488": {
+   "source": "raised",
+   "text": "založeno"
+  },
+  "z_3489": {
+   "source": "unmuted",
+   "text": "ztlumení zrušeno"
+  },
+  "z_3490": {
+   "source": "muted",
+   "text": "ztlumeno"
+  },
+  "z_3491": {
+   "source": "Forget the ticket",
+   "text": "Zapomenout tiket"
+  },
+  "z_3492": {
+   "source": "acme forgets which ticket this problem has - Jira is not touched. The next turn may raise a new one.",
+   "text": "acme zapomene, který tiket tento problém má – Jiry se to nedotkne. Další běh může založit nový."
+  },
+  "z_3493": {
+   "source": "Jira",
+   "text": "Jira"
+  },
+  "z_3494": {
+   "source": "Where it is and how acme signs in. The token is kept sealed and never shown again.",
+   "text": "Kde je a jak se acme přihlašuje. Token je uložený zapečetěný a už se nikdy nezobrazí."
+  },
+  "z_3495": {
+   "source": "Which Jira",
+   "text": "Která Jira"
+  },
+  "z_3496": {
+   "source": "site.atlassian.net",
+   "text": "site.atlassian.net"
+  },
+  "z_3497": {
+   "source": "Server / on premises",
+   "text": "Server / u vás"
+  },
+  "z_3498": {
+   "source": "With its context path, if it has one.",
+   "text": "I s kontextovou cestou, pokud ji má."
+  },
+  "z_3499": {
+   "source": "The site, without /jira or /servicedesk.",
+   "text": "Adresa webu, bez /jira nebo /servicedesk."
+  },
+  "z_3500": {
+   "source": "User and token",
+   "text": "Uživatel a token"
+  },
+  "z_3501": {
+   "source": "e-mail and API token",
+   "text": "e-mail a API token"
+  },
+  "z_3502": {
+   "source": "Jira 8.14 and newer",
+   "text": "Jira 8.14 a novější"
+  },
+  "z_3503": {
+   "source": "an OAuth / service account token",
+   "text": "token OAuth / servisního účtu"
+  },
+  "z_3504": {
+   "source": "E-mail of the account",
+   "text": "E-mail účtu"
+  },
+  "z_3505": {
+   "source": "the personal access token",
+   "text": "osobní přístupový token"
+  },
+  "z_3506": {
+   "source": "Password or token",
+   "text": "Heslo nebo token"
+  },
+  "z_3507": {
+   "source": "Made at id.atlassian.com → Security → API tokens, for an account that may raise requests in the service desk.",
+   "text": "Vytvoří se na id.atlassian.com → Security → API tokens, pro účet, který smí zakládat požadavky v service desku."
+  },
+  "z_3508": {
+   "source": "Profile → Personal Access Tokens on Jira 8.14 and newer; a password where basic sign-in is allowed.",
+   "text": "Profil → Personal Access Tokens v Jira 8.14 a novější; heslo tam, kde je povolené základní přihlášení."
+  },
+  "z_3509": {
+   "source": "TLS, a CA of your own, the proxy",
+   "text": "TLS, vlastní CA, proxy"
+  },
+  "z_3510": {
+   "source": "Off only for a test - anyone between could read the token.",
+   "text": "Vypínat jen pro zkoušku – kdokoli mezi by mohl přečíst token."
+  },
+  "z_3511": {
+   "source": "A CA of your own (PEM)",
+   "text": "Vlastní CA (PEM)"
+  },
+  "z_3512": {
+   "source": "For Data Center behind the firm's own CA: its root (and intermediates).",
+   "text": "Pro Data Center za firemní CA: její kořen (a mezilehlé)."
+  },
+  "z_3513": {
+   "source": "The one of Settings → Proxy.",
+   "text": "Tu z Nastavení → Proxy."
+  },
+  "z_3514": {
+   "source": "Try the connection",
+   "text": "Vyzkoušet připojení"
+  },
+  "z_3515": {
+   "source": "Asking Jira…",
+   "text": "Ptám se Jiry…"
+  },
+  "z_3516": {
+   "source": "what Jira it is",
+   "text": "jaká je to Jira"
+  },
+  "z_3517": {
+   "source": "who acme signs in as",
+   "text": "jako kdo se acme přihlašuje"
+  },
+  "z_3518": {
+   "source": "the service desks",
+   "text": "service desky"
+  },
+  "z_3519": {
+   "source": "its request types",
+   "text": "jeho typy požadavků"
+  },
+  "z_3520": {
+   "source": "the projects",
+   "text": "projekty"
+  },
+  "z_3521": {
+   "source": "Where tickets go",
+   "text": "Kam tikety jdou"
+  },
+  "z_3522": {
+   "source": "A request of a service desk (customers see it on the portal) or a plain issue of a project.",
+   "text": "Požadavek service desku (zákazníci ho vidí na portálu) nebo obyčejný úkol projektu."
+  },
+  "z_3523": {
+   "source": "A ticket is",
+   "text": "Tiket je"
+  },
+  "z_3524": {
+   "source": "Service desk request",
+   "text": "Požadavek service desku"
+  },
+  "z_3525": {
+   "source": "Jira issue",
+   "text": "Úkol v Jiře"
+  },
+  "z_3526": {
+   "source": "a project's issue",
+   "text": "úkol projektu"
+  },
+  "z_3527": {
+   "source": "Service desk",
+   "text": "Service desk"
+  },
+  "z_3528": {
+   "source": "Request type",
+   "text": "Typ požadavku"
+  },
+  "z_3529": {
+   "source": "Raised on behalf of",
+   "text": "Založit jménem"
+  },
+  "z_3530": {
+   "source": "accountId (empty: the account itself)",
+   "text": "accountId (prázdné: sám účet)"
+  },
+  "z_3531": {
+   "source": "username (empty: the account itself)",
+   "text": "uživatelské jméno (prázdné: sám účet)"
+  },
+  "z_3532": {
+   "source": "A customer the request is raised for; empty - the account acme signs in as.",
+   "text": "Zákazník, za kterého se požadavek zakládá; prázdné – účet, pod kterým se acme přihlašuje."
+  },
+  "z_3533": {
+   "source": "Participants",
+   "text": "Účastníci"
+  },
+  "z_3534": {
+   "source": "accountIds, comma between",
+   "text": "accountId, oddělené čárkou"
+  },
+  "z_3535": {
+   "source": "usernames, comma between",
+   "text": "uživatelská jména, oddělená čárkou"
+  },
+  "z_3536": {
+   "source": "They see the request and get its mails.",
+   "text": "Vidí požadavek a dostávají jeho maily."
+  },
+  "z_3537": {
+   "source": "Issue type",
+   "text": "Typ úkolu"
+  },
+  "z_3538": {
+   "source": "Assignee",
+   "text": "Řešitel"
+  },
+  "z_3539": {
+   "source": "accountId (empty: as Jira assigns)",
+   "text": "accountId (prázdné: jak přidělí Jira)"
+  },
+  "z_3540": {
+   "source": "username (empty: as Jira assigns)",
+   "text": "uživatelské jméno (prázdné: jak přidělí Jira)"
+  },
+  "z_3541": {
+   "source": "Labels",
+   "text": "Štítky"
+  },
+  "z_3542": {
+   "source": "On every ticket - without spaces.",
+   "text": "Na každém tiketu – bez mezer."
+  },
+  "z_3543": {
+   "source": "Components",
+   "text": "Komponenty"
+  },
+  "z_3544": {
+   "source": "A label of the problem",
+   "text": "Štítek problému"
+  },
+  "z_3545": {
+   "source": "acme-… on each ticket: the same problem is never raised twice, even after the state was lost.",
+   "text": "acme-… na každém tiketu: stejný problém se nikdy nezaloží dvakrát, ani když se ztratí stav."
+  },
+  "z_3546": {
+   "source": "Set the priority",
+   "text": "Nastavovat prioritu"
+  },
+  "z_3547": {
+   "source": "Off where the screen has no priority.",
+   "text": "Vypněte, kde obrazovka prioritu nemá."
+  },
+  "z_3548": {
+   "source": "Other fields (JSON)",
+   "text": "Další pole (JSON)"
+  },
+  "z_3549": {
+   "source": "Merged into each ticket's fields - the ids of custom fields differ on every Jira (Load the fields of the request type).",
+   "text": "Přidají se k polím každého tiketu – ID vlastních polí se v každé Jiře liší (Zobrazit pole typu požadavku)."
+  },
+  "z_3550": {
+   "source": "Show the fields of the request type",
+   "text": "Zobrazit pole typu požadavku"
+  },
+  "z_3551": {
+   "source": "choose",
+   "text": "vyberte"
+  },
+  "z_3552": {
+   "source": "its number",
+   "text": "jeho číslo"
+  },
+  "z_3553": {
+   "source": "Load from Jira",
+   "text": "Načíst z Jiry"
+  },
+  "z_3554": {
+   "source": "Jira offers none",
+   "text": "Jira žádné nenabízí"
+  },
+  "z_3555": {
+   "source": "Each kind of problem on or off. A ticket only for what lasts long enough - a renewal or a deployment is tried again by itself, a server restarting fails its test for a moment.",
+   "text": "Každý druh problému zapnutý nebo vypnutý. Tiket jen pro to, co trvá dost dlouho – obnovení i nasazení se samo zkouší znovu, restartující server na chvíli neprojde testem."
+  },
+  "z_3556": {
+   "source": "Level",
+   "text": "Úroveň"
+  },
+  "z_3557": {
+   "source": "Faults",
+   "text": "Chyby"
+  },
+  "z_3558": {
+   "source": "Warnings too",
+   "text": "I varování"
+  },
+  "z_3559": {
+   "source": "Lasts at least (min)",
+   "text": "Trvá alespoň (min)"
+  },
+  "z_3560": {
+   "source": "Priority",
+   "text": "Priorita"
+  },
+  "z_3561": {
+   "source": "Comment every (h)",
+   "text": "Komentovat každých (h)"
+  },
+  "z_3562": {
+   "source": "0: as in Floods.",
+   "text": "0: jako v Proti zahlcení."
+  },
+  "z_3563": {
+   "source": "Close when over",
+   "text": "Uzavřít, až pomine"
+  },
+  "z_3564": {
+   "source": "Its own labels",
+   "text": "Vlastní štítky"
+  },
+  "z_3565": {
+   "source": "Never sent",
+   "text": "Nikdy se neposílá"
+  },
+  "z_3566": {
+   "source": "A problem whose key, title or words hold one of these is never raised. Muted problems are listed below.",
+   "text": "Problém, jehož klíč, název nebo text obsahuje něco z toho, se nikdy nezaloží. Ztlumené problémy jsou níže."
+  },
+  "z_3567": {
+   "source": "one a line, e.g. staging or lab-",
+   "text": "jeden na řádek, např. staging nebo lab-"
+  },
+  "z_3568": {
+   "source": "Words left out",
+   "text": "Vynechaná slova"
+  },
+  "z_3569": {
+   "source": "Nothing is muted. Mute a problem on the Overview.",
+   "text": "Nic není ztlumené. Problém ztlumíte v Přehledu."
+  },
+  "z_3570": {
+   "source": "for good",
+   "text": "natrvalo"
+  },
+  "z_3571": {
+   "source": "Rules looked at in order - the first that matches decides: another service desk or request type, project, priority, assignee, labels - or leave the problem out. A problem no rule matches goes as set in Connection.",
+   "text": "Pravidla se procházejí popořadě – rozhodne první, které odpovídá: jiný service desk nebo typ požadavku, projekt, priorita, řešitel, štítky – nebo problém vynechá. Problém, kterému žádné pravidlo neodpovídá, jde podle Připojení."
+  },
+  "z_3572": {
+   "source": "No rule yet",
+   "text": "Zatím žádné pravidlo"
+  },
+  "z_3573": {
+   "source": "Every ticket goes where Connection says. Add a rule to send a team's certificates elsewhere, or to leave a lab out.",
+   "text": "Každý tiket jde tam, kam říká Připojení. Přidejte pravidlo, chcete-li poslat certifikáty týmu jinam nebo vynechat laboratoř."
+  },
+  "z_3574": {
+   "source": "Delete the rule",
+   "text": "Smazat pravidlo"
+  },
+  "z_3575": {
+   "source": "Categories",
+   "text": "Kategorie"
+  },
+  "z_3576": {
+   "source": "None chosen: every one.",
+   "text": "Nic nevybráno: všechny."
+  },
+  "z_3577": {
+   "source": "A team takes the teams below it. Empty: any - and acme's own.",
+   "text": "Tým zahrnuje týmy pod sebou. Prázdné: jakýkoli – i vlastní věci acme."
+  },
+  "z_3578": {
+   "source": "faults",
+   "text": "chyby"
+  },
+  "z_3579": {
+   "source": "warnings",
+   "text": "varování"
+  },
+  "z_3580": {
+   "source": "Words in it",
+   "text": "Obsahuje slova"
+  },
+  "z_3581": {
+   "source": "Leave it out",
+   "text": "Vynechat"
+  },
+  "z_3582": {
+   "source": "No ticket at all for what this rule matches.",
+   "text": "Pro to, čemu pravidlo odpovídá, žádný tiket."
+  },
+  "z_3583": {
+   "source": "as the category",
+   "text": "podle kategorie"
+  },
+  "z_3584": {
+   "source": "What keeps the helpdesk from being flooded - and from false alarms.",
+   "text": "Co chrání helpdesk před zahlcením – i před planými poplachy."
+  },
+  "z_3585": {
+   "source": "New tickets at most - the rest wait, the faults first, the oldest first. Comments and closing are not counted.",
+   "text": "Nejvýše tolik nových tiketů – ostatní čekají, chyby a nejstarší první. Komentáře a uzavírání se nepočítají."
+  },
+  "z_3586": {
+   "source": "An hour",
+   "text": "Za hodinu"
+  },
+  "z_3587": {
+   "source": "0: no limit.",
+   "text": "0: bez limitu."
+  },
+  "z_3588": {
+   "source": "A day",
+   "text": "Za den"
+  },
+  "z_3589": {
+   "source": "this hour",
+   "text": "tuto hodinu"
+  },
+  "z_3590": {
+   "source": "in 24 h",
+   "text": "za 24 h"
+  },
+  "z_3591": {
+   "source": "A storm",
+   "text": "Bouře"
+  },
+  "z_3592": {
+   "source": "More problems beginning together than this - one cause, most often: one ticket that lists them all, closed when every one is over.",
+   "text": "Víc problémů začínajících najednou – nejčastěji jedna příčina: jeden tiket, který je všechny vypíše, uzavřený, až pominou všechny."
+  },
+  "z_3593": {
+   "source": "More than",
+   "text": "Víc než"
+  },
+  "z_3594": {
+   "source": "0: never one ticket for many.",
+   "text": "0: nikdy jeden tiket pro víc problémů."
+  },
+  "z_3595": {
+   "source": "Within (min)",
+   "text": "Během (min)"
+  },
+  "z_3596": {
+   "source": "Quiet hours",
+   "text": "Klidové hodiny"
+  },
+  "z_3597": {
+   "source": "No new ticket then - it waits for the morning. Faults may still go.",
+   "text": "Tehdy žádný nový tiket – počká do rána. Chyby mohou projít."
+  },
+  "z_3598": {
+   "source": "The whole weekend",
+   "text": "Celý víkend"
+  },
+  "z_3599": {
+   "source": "Faults go through",
+   "text": "Chyby projdou"
+  },
+  "z_3600": {
+   "source": "Held in maintenance",
+   "text": "Pozdržet při údržbě"
+  },
+  "z_3601": {
+   "source": "While a node is in maintenance or upgraded, nothing new is raised.",
+   "text": "Když je uzel v údržbě nebo se aktualizuje, nic nového se nezakládá."
+  },
+  "z_3602": {
+   "source": "While it lasts",
+   "text": "Dokud trvá"
+  },
+  "z_3603": {
+   "source": "One ticket a problem. A comment now and then that it is still there.",
+   "text": "Jeden tiket na problém. Občas komentář, že stále trvá."
+  },
+  "z_3604": {
+   "source": "0: never - the ticket says it once.",
+   "text": "0: nikdy – tiket to řekne jednou."
+  },
+  "z_3605": {
+   "source": "Comments are",
+   "text": "Komentáře jsou"
+  },
+  "z_3606": {
+   "source": "Internal",
+   "text": "Interní"
+  },
+  "z_3607": {
+   "source": "Public",
+   "text": "Veřejné"
+  },
+  "z_3608": {
+   "source": "A ticket closed in Jira",
+   "text": "Tiket uzavřený v Jiře"
+  },
+  "z_3609": {
+   "source": "Closed by a person while the problem lasts: left closed - no comments, not raised again until it is over and back.",
+   "text": "Uzavřel ho člověk, zatímco problém trvá: zůstane zavřený – bez komentářů, znovu se nezaloží, dokud problém nepomine a nevrátí se."
+  },
+  "z_3610": {
+   "source": "Look for it first",
+   "text": "Nejdřív ho hledat"
+  },
+  "z_3611": {
+   "source": "Before a new ticket, Jira is asked for an open one with the problem's label.",
+   "text": "Před novým tiketem se Jira zeptá na otevřený se štítkem problému."
+  },
+  "z_3612": {
+   "source": "When it is over",
+   "text": "Když pomine"
+  },
+  "z_3613": {
+   "source": "Not at once: a problem that comes and goes would close and open tickets all day.",
+   "text": "Ne hned: problém, který přichází a odchází, by celý den zavíral a otevíral tikety."
+  },
+  "z_3614": {
+   "source": "Over for at least (min)",
+   "text": "Pryč alespoň (min)"
+  },
+  "z_3615": {
+   "source": "Comment and move",
+   "text": "Komentovat a přesunout"
+  },
+  "z_3616": {
+   "source": "Transition",
+   "text": "Přechod"
+  },
+  "z_3617": {
+   "source": "Its name, the status it goes to, or its number.",
+   "text": "Jeho název, stav, do kterého vede, nebo číslo."
+  },
+  "z_3618": {
+   "source": "Resolution",
+   "text": "Řešení"
+  },
+  "z_3619": {
+   "source": "Empty: as the screen says.",
+   "text": "Prázdné: jak říká obrazovka."
+  },
+  "z_3620": {
+   "source": "Back again",
+   "text": "Znovu zpět"
+  },
+  "z_3621": {
+   "source": "The same problem back soon is the same ticket - commented, and moved back as set.",
+   "text": "Stejný problém, který se brzy vrátí, je stejný tiket – okomentovaný a vrácený podle nastavení."
+  },
+  "z_3622": {
+   "source": "Within (h)",
+   "text": "Během (h)"
+  },
+  "z_3623": {
+   "source": "0: always a new ticket.",
+   "text": "0: vždy nový tiket."
+  },
+  "z_3624": {
+   "source": "Transition back",
+   "text": "Přechod zpět"
+  },
+  "z_3625": {
+   "source": "Empty: only commented.",
+   "text": "Prázdné: jen komentář."
+  },
+  "z_3626": {
+   "source": "The words of a ticket",
+   "text": "Texty tiketu"
+  },
+  "z_3627": {
+   "source": "Put in with what is between braces - click one to add it.",
+   "text": "Vkládá se to, co je ve složených závorkách – kliknutím přidáte."
+  },
+  "z_3628": {
+   "source": "The alerts' language",
+   "text": "Jazyk upozornění"
+  },
+  "z_3629": {
+   "source": "Summary",
+   "text": "Shrnutí"
+  },
+  "z_3630": {
+   "source": "Put in",
+   "text": "Vložit"
+  },
+  "z_3631": {
+   "source": "{facts}: the category, level, node, team, since, the site and the problem's key, a line each.",
+   "text": "{facts}: kategorie, úroveň, uzel, tým, od kdy, místo a klíč problému, každé na řádku."
+  },
+  "z_3632": {
+   "source": "Site tag",
+   "text": "Značka místa"
+  },
+  "z_3633": {
+   "source": "In the problem's label - two installations raising into one Jira never take each other's tickets.",
+   "text": "Ve štítku problému – dvě instalace zakládající do jedné Jiry si nikdy nevezmou tikety navzájem."
+  },
+  "z_3634": {
+   "source": "A ticket as it would be",
+   "text": "Tiket, jak by vypadal"
+  },
+  "z_3635": {
+   "source": "Of a problem there is now - or of an example.",
+   "text": "Pro problém, který teď je – nebo pro příklad."
+  },
+  "z_3636": {
+   "source": "Show it as set",
+   "text": "Ukázat podle nastavení"
+  },
+  "z_3637": {
+   "source": "What it did",
+   "text": "Co udělal"
+  },
+  "z_3638": {
+   "source": "The last actions - raised, commented, closed, found, errors and, in the trial, what it would do.",
+   "text": "Poslední akce – založené, okomentované, uzavřené, nalezené, chyby a ve zkoušce to, co by udělal."
+  },
+  "z_3639": {
+   "source": "Nothing yet.",
+   "text": "Zatím nic."
+  },
+  "z_3640": {
+   "source": "Changed - not kept yet.",
+   "text": "Změněno – zatím neuloženo."
+  },
+  "z_3641": {
+   "source": "Discard",
+   "text": "Zahodit"
+  },
+  "z_3642": {
+   "source": "Certificate expired",
+   "text": "Certifikát vypršel"
+  },
+  "z_3643": {
+   "source": "A certificate (or the twin of a dual one) has run out and is still in use.",
+   "text": "Certifikát (nebo dvojče duálního) vypršel a stále se používá."
+  },
+  "z_3644": {
+   "source": "Renewal failed",
+   "text": "Obnovení selhalo"
+  },
+  "z_3645": {
+   "source": "Renewing a certificate failed - it is tried again by itself; a ticket only when it keeps failing.",
+   "text": "Obnovení certifikátu selhalo – samo se zkouší znovu; tiket jen tehdy, když selhává dál."
+  },
+  "z_3646": {
+   "source": "Ending, not renewed by itself",
+   "text": "Končí a sám se neobnoví"
+  },
+  "z_3647": {
+   "source": "A certificate ends within the days of the notices and nothing renews it - a person must.",
+   "text": "Certifikát končí ve lhůtě upozornění a nic ho neobnoví – musí člověk."
+  },
+  "z_3648": {
+   "source": "Deployment failed",
+   "text": "Nasazení selhalo"
+  },
+  "z_3649": {
+   "source": "Putting a certificate on a target failed - tried again by itself; a ticket only when it keeps failing.",
+   "text": "Nasazení certifikátu na cíl selhalo – samo se zkouší znovu; tiket jen tehdy, když selhává dál."
+  },
+  "z_3650": {
+   "source": "A test fails",
+   "text": "Test selhává"
+  },
+  "z_3651": {
+   "source": "A server does not serve what it should (an older version, another certificate, no answer). Tests of servers being restarted fail for a moment.",
+   "text": "Server nedává, co má (starší verzi, jiný certifikát, neodpovídá). Testy restartujících se serverů na chvíli selžou."
+  },
+  "z_3652": {
+   "source": "An agent not heard from, its policy blocking a deployment, its clock off, its own certificate ending.",
+   "text": "Agent, který se neozývá, jeho politika blokuje nasazení, má posunuté hodiny nebo mu končí vlastní certifikát."
+  },
+  "z_3653": {
+   "source": "acme's own certificates",
+   "text": "Vlastní certifikáty acme"
+  },
+  "z_3654": {
+   "source": "The certificate of a node or of the VIP address ends soon, or its CA did not renew it.",
+   "text": "Certifikát uzlu nebo VIP adresy brzy končí, nebo ho CA neobnovila."
+  },
+  "z_3655": {
+   "source": "Nodes and the cluster",
+   "text": "Uzly a cluster"
+  },
+  "z_3656": {
+   "source": "A node not heard from, two nodes under one name, the VIP address, the replication, the clocks, a node in maintenance for long.",
+   "text": "Uzel, který se neozývá, dva uzly pod jedním jménem, VIP adresa, replikace, hodiny, uzel dlouho v údržbě."
+  },
+  "z_3657": {
+   "source": "The database, its guard, the key that opens the sealed secrets, the external database servers.",
+   "text": "Databáze, její strážce, klíč k zapečetěným tajemstvím, externí databázové servery."
+  },
+  "z_3658": {
+   "source": "A backup that did not run, did not reach the other machine, or could not be checked.",
+   "text": "Záloha, která neproběhla, nedošla na druhý stroj nebo ji nešlo ověřit."
+  },
+  "z_3659": {
+   "source": "A file system of a node filling up (or out of inodes).",
+   "text": "Souborový systém uzlu se zaplňuje (nebo mu docházejí inody)."
+  },
+  "z_3660": {
+   "source": "Security",
+   "text": "Zabezpečení"
+  },
+  "z_3661": {
+   "source": "The security check, high security, SELinux.",
+   "text": "Kontrola zabezpečení, vysoké zabezpečení, SELinux."
+  },
+  "z_3662": {
+   "source": "An upgrade or a system update that failed, a restart waiting.",
+   "text": "Nepovedený upgrade nebo aktualizace systému, čekající restart."
+  },
+  "z_3663": {
+   "source": "Mail, SMS and logs",
+   "text": "Maily, SMS a logy"
+  },
+  "z_3664": {
+   "source": "Mails that do not go, the SMS gateway, logs not reaching isemon or the SIEM, SNMP.",
+   "text": "Maily, které neodcházejí, SMS brána, logy nedocházející do isemonu nebo SIEM, SNMP."
+  },
+  "z_3665": {
+   "source": "An Active Directory none of whose servers answers.",
+   "text": "Active Directory, jejíž žádný server neodpovídá."
+  },
+  "z_3666": {
+   "source": "Things to do by hand",
+   "text": "Věci k udělání ručně"
+  },
+  "z_3667": {
+   "source": "A step on a node that waits for a person (a command as root).",
+   "text": "Krok na uzlu, který čeká na člověka (příkaz jako root)."
+  },
+  "z_3668": {
+   "source": "Anything else",
+   "text": "Cokoli dalšího"
+  },
+  "z_3669": {
+   "source": "What acme sees wrong that is in none of the above.",
+   "text": "Co acme vidí špatně a nepatří do žádné z výše uvedených."
+  },
+  "z_3670": {
+   "source": "a ticket is open for it",
+   "text": "má otevřený tiket"
+  },
+  "z_3671": {
+   "source": "its category is switched off",
+   "text": "jeho kategorie je vypnutá"
+  },
+  "z_3672": {
+   "source": "only faults of this category make a ticket - this is a warning",
+   "text": "tiket v této kategorii zakládají jen chyby – tohle je varování"
+  },
+  "z_3673": {
+   "source": "muted for good",
+   "text": "ztlumeno natrvalo"
+  },
+  "z_3674": {
+   "source": "a node is in maintenance or upgraded - held",
+   "text": "uzel je v údržbě nebo se aktualizuje – pozdrženo"
+  },
+  "z_3675": {
+   "source": "the quiet hours - it waits",
+   "text": "klidové hodiny – čeká"
+  },
+  "z_3676": {
+   "source": "the limit of new tickets is reached - it waits",
+   "text": "limit nových tiketů je vyčerpaný – čeká"
+  },
+  "z_3677": {
+   "source": "in the storm ticket",
+   "text": "v tiketu bouře"
+  },
+  "z_3678": {
+   "source": "the connection is not set",
+   "text": "připojení není nastavené"
+  },
+  "z_3679": {
+   "source": "the service desk and its request type are not set",
+   "text": "service desk a jeho typ požadavku nejsou nastavené"
+  },
+  "z_3680": {
+   "source": "the project and the issue type are not set",
+   "text": "projekt a typ úkolu nejsou nastavené"
+  },
+  "z_3681": {
+   "source": "a fault",
+   "text": "chyba"
+  },
+  "z_3682": {
+   "source": "a warning",
+   "text": "varování"
+  },
+  "z_3683": {
+   "source": "Category",
+   "text": "Kategorie"
+  },
+  "z_3684": {
+   "source": "Site",
+   "text": "Místo"
+  },
+  "z_3685": {
+   "source": "Problem",
+   "text": "Problém"
+  },
+  "z_3686": {
+   "source": "Open in acme:",
+   "text": "Otevřít v acme:"
+  },
+  "z_3687": {
+   "source": "Still there.",
+   "text": "Stále trvá."
+  },
+  "z_3688": {
+   "source": "It is back.",
+   "text": "Je to zpět."
+  },
+  "z_3689": {
+   "source": "It is over - acme sees it no more.",
+   "text": "Pominulo – acme to už nevidí."
+  },
+  "z_3690": {
+   "source": "...and more",
+   "text": "...a další"
+  },
+  "z_3691": {
+   "source": "More problems began together than the storm limit lets through one by one - often one cause (a network, a node, a CA). They are listed here; this ticket is commented when they are over.",
+   "text": "Najednou začalo víc problémů, než kolik limit bouře pustí jednotlivě – často jedna příčina (síť, uzel, CA). Jsou vypsané zde; tiket se okomentuje, až pominou."
+  },
+  "z_3692": {
+   "source": "A test from acme - it can be closed",
+   "text": "Test z acme – lze uzavřít"
+  },
+  "z_3693": {
+   "source": "acme can raise tickets here. Nothing is wrong.",
+   "text": "acme sem umí zakládat tikety. Nic se neděje."
   }
  },
  "patterns": {
@@ -110793,6 +111873,78 @@
   "pz_1435": {
    "source": "Every certificate in scope and {0}.",
    "text": "Všechny certifikáty v rozsahu a {0}."
+  },
+  "pz_1436": {
+   "source": "Issue in {0}",
+   "text": "Úkol v {0}"
+  },
+  "pz_1437": {
+   "source": "Request in service desk {0}",
+   "text": "Požadavek v service desku {0}"
+  },
+  "pz_1438": {
+   "source": "Tried again at {0}.",
+   "text": "Znovu se zkusí v {0}."
+  },
+  "pz_1439": {
+   "source": "rule: {0}",
+   "text": "pravidlo: {0}"
+  },
+  "pz_1440": {
+   "source": "seen since {0}",
+   "text": "vidět od {0}"
+  },
+  "pz_1441": {
+   "source": "Waits {0}",
+   "text": "Čeká {0}"
+  },
+  "pz_1442": {
+   "source": "raised {0}",
+   "text": "založeno {0}"
+  },
+  "pz_1443": {
+   "source": "done: {0} raised, {1} commented, {2} closed, {3} held",
+   "text": "hotovo: založeno {0}, okomentováno {1}, uzavřeno {2}, pozdrženo {3}"
+  },
+  "pz_1444": {
+   "source": "{0} now",
+   "text": "teď {0}"
+  },
+  "pz_1445": {
+   "source": "Rule {0}",
+   "text": "Pravidlo {0}"
+  },
+  "pz_1446": {
+   "source": "Issue of project {0}, type {1}",
+   "text": "Úkol projektu {0}, typ {1}"
+  },
+  "pz_1447": {
+   "source": "Request in service desk {0}, request type {1}",
+   "text": "Požadavek v service desku {0}, typ požadavku {1}"
+  },
+  "pz_1448": {
+   "source": "muted until {0}",
+   "text": "ztlumeno do {0}"
+  },
+  "pz_1449": {
+   "source": "its words hold \"{0}\" - never sent",
+   "text": "jeho text obsahuje „{0}“ – nikdy se neposílá"
+  },
+  "pz_1450": {
+   "source": "the rule \"{0}\" leaves it out",
+   "text": "pravidlo „{0}“ ho vynechává"
+  },
+  "pz_1451": {
+   "source": "it must last {0} min first",
+   "text": "nejdřív musí trvat {0} min"
+  },
+  "pz_1452": {
+   "source": "{0} seen",
+   "text": "vidět {0}"
+  },
+  "pz_1453": {
+   "source": "{0} problems at once",
+   "text": "{0} problémů najednou"
   }
  },
  "rich": {

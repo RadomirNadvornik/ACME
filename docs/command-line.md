@@ -263,6 +263,19 @@ Who certificates belong to, what their members may do, and the tags - [teams.md]
 | `acme --target-add NAME --kind KIND ... --owner TEAM` · `acme --target-edit NAME --owner TEAM\|-` | a team's device (`-`: acme's own again) |
 | `acme --target-agent enroll new --owner TEAM [...]` | a team's enrollment code: the servers enrolling with it become that team's targets |
 
+## Helpdesk (Jira) (1.0.152)
+
+Settings → Helpdesk (Jira) ([helpdesk-jira.md](helpdesk-jira.md)); each with `--json`:
+
+| | |
+|---|---|
+| `acme --helpdesk` | on, the trial or live; where tickets go; the limits used; what each problem gets now |
+| `acme --helpdesk-try` | the connection to Jira tried, step by step |
+| `acme --helpdesk-run` | a turn now (in the trial: only said) |
+| `acme --helpdesk-test --yes` | a real ticket that says it is a test |
+| `acme --helpdesk-mode off\|trial\|live` | switched off, to the trial (nothing sent) or live |
+| `acme --helpdesk-log` | the last actions |
+
 ## Reports and digests (1.0.140)
 
 Settings → Reports and a team's Digest ([reports.md](reports.md),

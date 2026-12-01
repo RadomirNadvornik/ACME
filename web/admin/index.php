@@ -546,7 +546,7 @@ if (isset($_GET['api'])) {
        write, and the daemon decides whether whoever is signed in may. A last word of two
        (agents/confirm-many, hunt w9: refused here "unknown endpoint" - confirming several
        agents at once never reached the daemon) relayed as it is. */
-    if (preg_match('#^(certs|cas|plugins|modules|checks|tests|sources|validations|targets|deploys|dns|dnssets|sshkey|teams|tags|reqprofiles|agents|fleet|roles|dir|history|trash|views|search|calendar|reports)(?:[/-]([a-z_]{1,40}(?:[/-][a-z_]{1,40})?))?$#', $what, $road)) {
+    if (preg_match('#^(certs|cas|plugins|modules|checks|tests|sources|validations|targets|deploys|dns|dnssets|sshkey|teams|tags|reqprofiles|agents|fleet|roles|dir|history|trash|views|search|calendar|reports|helpdesk)(?:[/-]([a-z_]{1,40}(?:[/-][a-z_]{1,40})?))?$#', $what, $road)) {
         $path = '/api/' . $road[1] . (isset($road[2]) && $road[2] !== '' ? '/' . $road[2] : '');
         if ($post) {
             acme_relay($path, 'POST', sent_json(), 120.0);
@@ -719,6 +719,9 @@ if ($me && ($_COOKIE['acme_lang'] ?? '') !== $lang) {
 <?php endif; ?>
 <?php if ($me && is_file(dirname(__DIR__) . '/assets/rptemplates.css')): /* request profiles from a template (1.0.140) */ ?>
 <link rel="stylesheet" nonce="<?= h($nonce) ?>" href="/assets/rptemplates.css?v=<?= h(ACME_VERSION . '-' . (int) @filemtime(dirname(__DIR__) . '/assets/rptemplates.css')) ?>">
+<?php endif; ?>
+<?php if ($me && is_file(dirname(__DIR__) . '/assets/helpdesk.css')): /* Settings → Helpdesk (Jira) (1.0.152) */ ?>
+<link rel="stylesheet" nonce="<?= h($nonce) ?>" href="/assets/helpdesk.css?v=<?= h(ACME_VERSION . '-' . (int) @filemtime(dirname(__DIR__) . '/assets/helpdesk.css')) ?>">
 <?php endif; ?>
 <?php if ($me && is_file(dirname(__DIR__) . '/assets/reports.css')): /* Settings → Reports, a team's digest (1.0.140) */ ?>
 <link rel="stylesheet" nonce="<?= h($nonce) ?>" href="/assets/reports.css?v=<?= h(ACME_VERSION . '-' . (int) @filemtime(dirname(__DIR__) . '/assets/reports.css')) ?>">
@@ -1020,6 +1023,7 @@ if ($me && ($_COOKIE['acme_lang'] ?? '') !== $lang) {
     <button type="button" data-pane="carry" data-icon="export" title="Everything that makes this installation what it is, as one file to carry to another machine.">Export and import</button>
     <div class="ctl-group">Monitoring and updates</div>
     <button type="button" class="fulladmin-only" data-pane="alerts" data-icon="bell" title="A mail when something is wrong, and a report of the week by mail.">Alerts and reports</button>
+    <button type="button" class="fulladmin-only" data-pane="helpdesk" data-icon="flag" title="What acme sees wrong raised as tickets in Jira Service Management, Cloud or Data Center - each kind of problem, how long it must last, limits, storms, quiet hours, routing to teams: no flood of false alarms.">Helpdesk (Jira)</button>
     <button type="button" class="fulladmin-only" data-reads="all" data-pane="monitor" data-icon="pulse" title="Prometheus asks each node for its metrics.">Monitoring</button>
     <button type="button" data-pane="isemon" data-icon="pulse" title="Sending the events of this server to isemon, in the shape isemon already reads.">isemon</button>
     <button type="button" class="fulladmin-only" data-pane="siem" data-icon="log" title="Every event and every sign-in to a syslog server or a SIEM - UDP, TCP or TLS; JSON, CEF or RFC 5424.">Syslog and SIEM</button>
@@ -1185,6 +1189,14 @@ if ($me && ($_COOKIE['acme_lang'] ?? '') !== $lang) {
     <div id="lg-host"></div>
     <div class="card full"><h2>Settings</h2><div id="sect-logs"></div></div>
   </div>
+  <div class="ctl-pane" id="pane-helpdesk" hidden>
+    <div class="ctl-head"><h2 class="ctl-title">Helpdesk (Jira)</h2>
+      <p class="ctl-lede">What acme sees wrong raised as tickets in Jira Service Management -
+        Cloud or Data Center, one ticket a problem, closed when it is over. Set what is sent and
+        when, so the helpdesk is never flooded; nothing is sent until it is switched on.</p></div>
+    <div id="hd-host"></div>
+  </div>
+
   <div class="ctl-pane" id="pane-isemon" hidden>
     <div class="ctl-head"><h2 class="ctl-title">isemon</h2>
       <p class="ctl-lede">The events of this server - certificates issued, renewed, put in place
@@ -2143,6 +2155,9 @@ var PHP_SAFETY = <?= ($me['role'] ?? '') === 'fulladmin' ? json_encode(acme_php_
 <?php endif; ?>
 <?php if (is_file(dirname(__DIR__) . '/assets/rptemplates.js')): /* request profiles from a template (1.0.140) */ ?>
 <script nonce="<?= h($nonce) ?>" src="/assets/rptemplates.js?v=<?= h(ACME_VERSION . '-' . (int) @filemtime(dirname(__DIR__) . '/assets/rptemplates.js')) ?>"></script>
+<?php endif; ?>
+<?php if (is_file(dirname(__DIR__) . '/assets/helpdesk.js')): /* Settings → Helpdesk (Jira) (1.0.152) */ ?>
+<script nonce="<?= h($nonce) ?>" src="/assets/helpdesk.js?v=<?= h(ACME_VERSION . '-' . (int) @filemtime(dirname(__DIR__) . '/assets/helpdesk.js')) ?>"></script>
 <?php endif; ?>
 <?php if (is_file(dirname(__DIR__) . '/assets/reports.js')): /* Settings → Reports, a team's digest (1.0.140) */ ?>
 <script nonce="<?= h($nonce) ?>" src="/assets/reports.js?v=<?= h(ACME_VERSION . '-' . (int) @filemtime(dirname(__DIR__) . '/assets/reports.js')) ?>"></script>

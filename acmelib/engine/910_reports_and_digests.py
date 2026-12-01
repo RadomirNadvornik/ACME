@@ -52,3 +52,14 @@ def reports_cli_args(parser):
 @_certs_hook('cli_run')
 def reports_cli_run(args):
     return certs_mod('reports_cli').run(args)
+
+
+# The helpdesk (Jira) on the command line (1.0.152, docs/helpdesk-jira.md).
+@_certs_hook('cli_args')
+def helpdesk_cli_args(parser):
+    certs_mod('helpdesk_cli').add_args(parser)
+
+
+@_certs_hook('cli_run')
+def helpdesk_cli_run(args):
+    return certs_mod('helpdesk_cli').run(args)
