@@ -4,7 +4,7 @@ Newest first. Each version's section is what the pages show before an
 upgrade (and, going back, what is given up), so it says what changed for
 the people who run acme - one `## X.Y.Z - date` heading per version.
 
-## 1.0.150 - not released
+## 1.0.150 - 2026-12-01
 
 - Azure Key Vault: the import now says the key type (EC with its curve, or RSA with its size). Without it the vault expected RSA and an EC certificate (acme's default) failed with 409 "Expected key type is 'EC' but was 'RSA'". An Ed25519 key is refused at once with a clear message (Key Vault takes none).
 
