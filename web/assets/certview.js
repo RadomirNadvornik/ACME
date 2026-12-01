@@ -1043,6 +1043,10 @@
     if (dsc.state === 'secure') note('good', 'DNSSEC: every answer is signed and checks out from the root.');
     else if (dsc.state === 'insecure') note('warn', 'DNSSEC: the name is not signed.');
     else if (dsc.state === 'bogus') note('bad', tr('DNSSEC fails: {0}').replace('{0}', tr(dsc.says || '')), true);
+    var rv = r.revocation || {};
+    if (rv.state === 'revoked') note('bad', 'The certificate is REVOKED by its CA.');
+    else if (rv.state === 'good') note('good', 'Not revoked - its CA says so.');
+    if ((r.heartbleed || {}).state === 'yes') note('bad', 'Heartbleed: the server gives away its memory.');
     if ((r.caa || {}).records && r.caa.records.length) note('good', 'A DNS CAA policy is found for this name.');
     else if (r.caa && !r.caa.error) note('warn', 'No DNS CAA policy for this name.');
     wrap.appendChild(notes);
@@ -1053,7 +1057,7 @@
       subs.querySelectorAll('.cv-subtab').forEach(function (x) { x.classList.toggle('on', x.dataset.k === k); });
       Object.keys(panes).forEach(function (x) { panes[x].hidden = x !== k; });
     };
-    [['sum', 'Summary', 'pulse'], ['conf', 'Protocols and ciphers', 'lock'], ['sim', 'Clients', 'people'], ['http', 'HTTP and DNS', 'globe']].forEach(function (x, i) {
+    [['sum', 'Summary', 'pulse'], ['conf', 'Protocols and ciphers', 'lock'], ['deep', 'Chain, revocation and probes', 'key'], ['sim', 'Clients', 'people'], ['http', 'HTTP and DNS', 'globe']].forEach(function (x, i) {
       var b = el('button', 'cv-subtab' + (i ? '' : ' on'));
       b.type = 'button';
       b.dataset.k = x[0];
@@ -1080,7 +1084,14 @@
       ['Certificates sent', String(ch.sent || 0)],
       ['Certificate Transparency', yesNo(c.ct)],
       ['OCSP Must Staple', yesNo(!!c.must_staple, true)],
-      ['Revocation', [(c.ocsp && c.ocsp.length) ? 'OCSP' : '', (c.crl && c.crl.length) ? 'CRL' : ''].filter(Boolean).join(', ')]
+      ['Revocation', (function () {
+        var w = el('span', '');
+        var how = [(c.ocsp && c.ocsp.length) ? 'OCSP' : '', (c.crl && c.crl.length) ? 'CRL' : ''].filter(Boolean).join(', ');
+        if (rv.state === 'revoked' || rv.state === 'good') w.appendChild(pill2(rv.state === 'revoked' ? 'revoked' : 'not revoked', rv.state === 'revoked' ? 'bad' : 'good'));
+        if (how) w.appendChild(data('span', 'muted small', ' ' + how));
+        if (!w.childNodes.length) w.textContent = '–';
+        return w;
+      })()]
     ]));
     g1.appendChild(cc);
     var vc = tcard('shield', 'Known weaknesses', 'What the answers show - each said as sure as it is.');
@@ -1132,7 +1143,10 @@
       ['TLS compression', yesNo(f.compression, false)],
       ['Heartbeat extension', yesNo(f.heartbeat, false)],
       ['Encrypt-then-MAC', yesNo(f.encrypt_then_mac, f.encrypt_then_mac)],
-      ['A name it does not know (SNI)', f.unknown_sni]
+      ['A name it does not know (SNI)', f.unknown_sni],
+      ['Session resumption (ID)', yesNo((f.resumption || {}).id, (f.resumption || {}).id)],
+      ['Session resumption (ticket)', yesNo((f.resumption || {}).ticket, (f.resumption || {}).ticket)],
+      ['SCTs in the handshake', f.sct_tls ? String(f.sct_tls) : tr('no')]
     ]));
     var left = el('div', 'cv-tcol');
     left.appendChild(pc);
@@ -1245,6 +1259,411 @@
     g4.appendChild(tc);
     panes.http.appendChild(g4);
     panes.http.appendChild(dnssecCard(dsc));
+    deepPane(panes.deep, r);
+    Object.keys(panes).forEach(function (k) { wrap.appendChild(panes[k]); });
+    pane.appendChild(wrap);
+  }
+
+  /* 1.0.161: the chain, revocation and the deeper probes */
+  var ST_TONE = {good: 'good', revoked: 'bad', unknown: 'dim', '': 'dim'};
+  function stPill(st) { return pill2(st === 'good' ? 'not revoked' : st === 'revoked' ? 'revoked' : st ? st : 'no answer', ST_TONE[st] || 'warn'); }
+  function deepPane(pane, r) {
+    var g = el('div', 'cv-tgrid');
+    /* revocation */
+    var rv = r.revocation || {};
+    var rc = tcard('ban', 'Revocation', 'The certificate asked about everywhere it names: the answer stapled to the handshake, its OCSP responder, its CRL.');
+    var top = el('div', 'cv-ds-top ' + (rv.state === 'good' ? 'good' : rv.state === 'revoked' ? 'bad' : 'dim'));
+    var big = el('div', 'cv-ds-big');
+    big.appendChild(icon(rv.state === 'good' ? 'check' : rv.state === 'revoked' ? 'flag' : 'info', 22));
+    big.appendChild(el('b', '', rv.state === 'good' ? 'not revoked' : rv.state === 'revoked' ? 'REVOKED' : 'not known'));
+    top.appendChild(big);
+    top.appendChild(data('span', 'small', tr(rv.says || '')));
+    rc.appendChild(top);
+    var src = function (label, x, extra) {
+      var w = el('div', 'cv-rev');
+      var h = el('div', 'cv-rev-h');
+      h.appendChild(el('b', '', label));
+      if (!x) { h.appendChild(pill2('not there', 'dim')); w.appendChild(h); return w; }
+      h.appendChild(x.error ? pill2('failed', 'warn') : stPill(x.status));
+      if (x.ms) h.appendChild(data('span', 'muted small', x.ms + ' ms'));
+      w.appendChild(h);
+      var rows = [];
+      if (x.url) rows.push(['Address', x.url]);
+      if (x.error) rows.push(['Error', x.error]);
+      if (x.response && x.response !== 'successful') rows.push(['Response', x.response]);
+      if (x.this) rows.push(['This update', typeof x.this === 'number' ? when(x.this) : x.this]);
+      if (x.next) rows.push(['Next update', typeof x.next === 'number' ? when(x.next) : x.next]);
+      if (x.revoked_at) rows.push(['Revoked', typeof x.revoked_at === 'number' ? when(x.revoked_at) : x.revoked_at]);
+      if (x.reason) rows.push(['Reason', x.reason]);
+      (extra || []).forEach(function (e) { rows.push(e); });
+      if (rows.length) w.appendChild(kv(rows));
+      return w;
+    };
+    rc.appendChild(src('Stapled OCSP answer', rv.stapled));
+    rc.appendChild(src('OCSP responder', rv.ocsp));
+    var crl = rv.crl;
+    rc.appendChild(src('CRL', crl, crl && !crl.error ? [['Entries', String(crl.entries || 0)], ['Size', Math.max(1, Math.round((crl.bytes || 0) / 1024)) + ' kB']] : []));
+    rc.appendChild(kv([['OCSP Must Staple', yesNo(!!rv.must_staple, true)], ['SCTs in the certificate', yesNo(rv.sct_embedded)]]));
+    g.appendChild(rc);
+    /* the chain */
+    var ch = r.chain || {};
+    var cc = tcard('list', 'The chain sent', 'Each certificate in the order the server sends it - each must be followed by its issuer.');
+    (ch.issues || []).forEach(function (x) {
+      var n = el('div', 'cv-tnote warn');
+      n.appendChild(icon('info', 15));
+      n.appendChild(el('span', '', x));
+      cc.appendChild(n);
+    });
+    var cl = el('div', 'cv-chain2');
+    (ch.certs || []).forEach(function (x) {
+      var row = el('div', 'cv-cc ' + (x.tone || 'dim'));
+      var hd = el('div', 'cv-cc-h');
+      hd.appendChild(data('span', 'cv-cc-n', String(x.n + 1)));
+      hd.appendChild(data('b', '', x.subject));
+      if (x.n === 0) hd.appendChild(pill2('server', 'info'));
+      else if (x.self_signed) hd.appendChild(pill2('root', 'violet'));
+      else if (x.ca) hd.appendChild(pill2('intermediate', 'dim'));
+      row.appendChild(hd);
+      row.appendChild(data('div', 'muted small', tr('issued by {0}').replace('{0}', x.issuer || '') + ' · ' + (x.key || '') + ' · ' + (x.sig || '') + ' · ' + tr('until {0}').replace('{0}', when(x.not_after))));
+      if ((x.notes || []).length) {
+        var nl = el('div', 'cv-chips');
+        x.notes.forEach(function (w) { nl.appendChild(pill2(w, x.tone === 'bad' ? 'bad' : 'warn')); });
+        row.appendChild(nl);
+      }
+      var fp = data('div', 'mono small cv-cc-fp', 'SHA-256 ' + (x.sha256 || '').replace(/(..)(?=.)/g, '$1:'));
+      row.appendChild(fp);
+      cl.appendChild(row);
+    });
+    if (!(ch.certs || []).length) cl.appendChild(el('p', 'muted small', 'Nothing was sent.'));
+    cc.appendChild(cl);
+    g.appendChild(cc);
+    /* Diffie-Hellman */
+    var dh = r.dh || {};
+    var dc = tcard('key', 'Diffie-Hellman', 'The parameters of the key exchange, and whether the server\'s half is new on each connection.');
+    var d = dh.dhe;
+    dc.appendChild(kv([
+      ['DHE', d ? pill2(d.bits + ' bits', d.tone === 'good' ? 'good' : d.tone, true) : pill2('not offered', 'dim')],
+      d ? ['The prime', d.known || tr('one of its own')] : null,
+      d ? ['Safe prime', yesNo(d.safe)] : null,
+      d ? ['Generator', d.g >= 0 ? String(d.g) : tr('large')] : null,
+      d ? ['What it means', tr(d.says || '')] : null,
+      d ? ['DHE value reused', yesNo(d.reuse, false)] : null,
+      ['ECDHE key reused', yesNo(dh.ecdhe_reuse, false)],
+      ['TLS 1.3 key share reused', yesNo(dh.tls13_reuse, false)]
+    ]));
+    g.appendChild(dc);
+    /* signature algorithms */
+    var sc = tcard('lock', 'Signature algorithms (TLS 1.2)', 'Each offered alone - those the server signs its key exchange with.');
+    if (!r.sigalgs) sc.appendChild(el('p', 'muted small', 'Not tested - no TLS 1.2 with forward secrecy.'));
+    else if (!r.sigalgs.length) sc.appendChild(el('p', 'muted small', 'None was taken alone.'));
+    else {
+      var sl = el('div', 'cv-chips');
+      r.sigalgs.forEach(function (x) { var p = pill2(x.name, x.tone, true); p.title = x.code; sl.appendChild(p); });
+      sc.appendChild(sl);
+    }
+    g.appendChild(sc);
+    /* intolerance, heartbleed, CCS */
+    var ic = tcard('shield', 'Probes', 'Hellos a server must take as it takes a plain one - and two old bugs, asked safely.');
+    var il = el('div', 'cv-vulns');
+    (r.intolerance || []).forEach(function (x) {
+      var row = el('div', 'cv-vuln ' + (x.ok ? 'good' : 'warn'));
+      row.appendChild(el('span', 'cv-dot'));
+      row.appendChild(el('b', '', x.name));
+      row.appendChild(data('span', 'small', x.ok ? tr('answered: {0}').replace('{0}', x.said) : tr('refused: {0}').replace('{0}', x.said)));
+      il.appendChild(row);
+    });
+    [['Heartbleed', r.heartbleed], ['CCS injection (CVE-2014-0224)', r.ccs]].forEach(function (p) {
+      var x = p[1] || {};
+      var row = el('div', 'cv-vuln ' + (x.state === 'yes' ? 'bad' : x.state === 'no' ? 'good' : 'dim'));
+      row.appendChild(el('span', 'cv-dot'));
+      row.appendChild(el('b', '', p[0]));
+      row.appendChild(el('span', 'small', x.says || 'not tested'));
+      il.appendChild(row);
+    });
+    ic.appendChild(il);
+    g.appendChild(ic);
+    pane.appendChild(g);
+  }
+
+  /* 1.0.161: the domain - DNS, mail, name servers, who holds it */
+  CV.domainInfo = function (pane, name) {
+    clear(pane);
+    var wait = el('div', 'cv-tscan-wait');
+    wait.appendChild(el('div', 'cv-tspin'));
+    wait.appendChild(el('b', '', 'Looking at the domain…'));
+    wait.appendChild(el('span', 'muted small', 'Its records, its name servers one by one, its mail\'s security, DNSSEC from the root, the registry (RDAP and WHOIS) and the networks of its addresses - up to a minute.'));
+    pane.appendChild(wait);
+    var capi = window.ACME_CERTS && window.ACME_CERTS.api;
+    (capi ? capi('certs/domaininfo', {name: name}, 75) : api('certs/domaininfo', {name: name}, 75)).then(function (o) {
+      clear(pane);
+      domainReport(pane, o);
+    }).catch(function (e) {
+      clear(pane);
+      var b = el('div', 'cv-tscan-wait bad');
+      b.appendChild(icon('flag', 26));
+      b.appendChild(el('b', '', 'The domain could not be looked at'));
+      b.appendChild(data('span', '', wordsOf(e)));
+      var again = cmdButton('Try again', 'refresh', '');
+      again.onclick = function () { CV.domainInfo(pane, name); };
+      b.appendChild(again);
+      pane.appendChild(b);
+    });
+  };
+  var EV_WORDS = {registration: 'Registered', expiration: 'Expires', 'last changed': 'Last changed', 'last update of RDAP database': 'Registry data of', transfer: 'Transferred', reregistration: 'Registered again'};
+  function isoDay(t) { return String(t || '').replace('T', ' ').replace(/(\.\d+)?Z?$/, '').slice(0, 16); }
+  function recList(rows, type) {
+    var w = el('div', 'cv-recs');
+    rows.forEach(function (x) {
+      var row = el('div', 'cv-rec');
+      row.appendChild(pill2(type, 'dim', true));
+      row.appendChild(data('code', '', x.text));
+      row.appendChild(data('span', 'muted small cv-rec-ttl', 'TTL ' + x.ttl));
+      w.appendChild(row);
+    });
+    return w;
+  }
+  function contactCard(e) {
+    var c = el('div', 'cv-contact');
+    var h = el('div', 'cv-contact-h');
+    h.appendChild(icon((e.kind === 'org' || e.org) && !e.name ? 'people' : 'person', 16));
+    h.appendChild(data('b', '', e.name || e.org || e.handle || '–'));
+    (e.roles || []).forEach(function (rl) { h.appendChild(pill2(rl, rl === 'registrant' ? 'violet' : rl === 'registrar' ? 'info' : rl === 'abuse' ? 'warn' : 'dim', true)); });
+    c.appendChild(h);
+    c.appendChild(kv([
+      e.org && e.name ? ['Organisation', e.org] : null,
+      e.email ? ['E-mail', e.email.join(', ')] : null,
+      e.phone ? ['Phone', e.phone.join(', ')] : null,
+      e.address ? ['Address', e.address] : null,
+      e.country ? ['Country', e.country] : null,
+      e.url ? ['Web', e.url] : null,
+      e.handle ? ['Handle', e.handle] : null,
+      e.iana_id ? ['IANA ID', String(e.iana_id)] : null,
+      e.under ? ['Under', e.under] : null,
+      e.remarks ? ['Remarks', e.remarks] : null
+    ]));
+    return c;
+  }
+  function domainReport(pane, o) {
+    var wrap = el('div', 'cv-trep cv-dom');
+    var hero = el('div', 'cv-dhero');
+    var hb = el('div', 'cv-dhero-ic');
+    hb.appendChild(icon('globe', 28));
+    hero.appendChild(hb);
+    var hw = el('div', 'cv-thero-w');
+    var ht = el('div', 'cv-thero-t');
+    ht.appendChild(data('b', 'mono', o.domain || o.name));
+    if (o.name !== o.domain) ht.appendChild(pill2(o.name, 'dim', true));
+    if (o.zone && o.zone !== o.domain) ht.appendChild(pill2(tr('zone {0}').replace('{0}', o.zone), 'info', true));
+    hw.appendChild(ht);
+    var rd = o.rdap || {};
+    var line = [];
+    if ((rd.registrar || {}).name) line.push(tr('registrar {0}').replace('{0}', rd.registrar.name));
+    (rd.events || []).forEach(function (e) { if (e.action === 'expiration') line.push(tr('expires {0}').replace('{0}', isoDay(e.date))); });
+    line.push(tr('looked at in {0} s').replace('{0}', ((o.took_ms || 0) / 1000).toFixed(1)));
+    hw.appendChild(data('div', 'muted small', line.join(' · ')));
+    hero.appendChild(hw);
+    wrap.appendChild(hero);
+    var notes = el('div', 'cv-tnotes');
+    (o.summary || []).forEach(function (x) {
+      var n = el('div', 'cv-tnote ' + (x.tone === 'dim' ? 'warn' : x.tone));
+      n.appendChild(icon(x.tone === 'good' ? 'check' : x.tone === 'bad' ? 'flag' : 'info', 15));
+      n.appendChild(data('span', '', tr(x.text)));
+      notes.appendChild(n);
+    });
+    wrap.appendChild(notes);
+    var subs = el('div', 'cv-subtabs');
+    var panes = {};
+    var go = function (k) {
+      subs.querySelectorAll('.cv-subtab').forEach(function (x) { x.classList.toggle('on', x.dataset.k === k); });
+      Object.keys(panes).forEach(function (x) { panes[x].hidden = x !== k; });
+    };
+    [['dns', 'DNS records', 'db'], ['ns', 'Name servers and DNSSEC', 'net'], ['mail', 'Mail', 'mail'], ['who', 'Who holds it', 'person'], ['ips', 'Addresses', 'router'], ['whois', 'WHOIS', 'terminal']].forEach(function (x, i) {
+      var b = el('button', 'cv-subtab' + (i ? '' : ' on'));
+      b.type = 'button';
+      b.dataset.k = x[0];
+      b.appendChild(icon(x[2], 14));
+      b.appendChild(el('span', '', x[1]));
+      b.onclick = function () { go(x[0]); };
+      subs.appendChild(b);
+      panes[x[0]] = el('div', 'cv-subpane');
+      panes[x[0]].hidden = i > 0;
+    });
+    wrap.appendChild(subs);
+    var dns = o.dns || {};
+    /* DNS records */
+    var g1 = el('div', 'cv-tgrid');
+    var rcard = tcard('db', tr('The records of {0}').replace('{0}', o.name), 'Asked through the public resolvers of Settings → DNS.');
+    var any = false;
+    [['A', 'A'], ['AAAA', 'AAAA'], ['CNAME', 'CNAME'], ['HTTPS', 'HTTPS'], ['SVCB', 'SVCB'], ['CAA', 'CAA'], ['MX', 'MX'], ['TXT', 'TXT']].forEach(function (x) {
+      var rows = dns[x[0]] || [];
+      if (rows.length) { any = true; rcard.appendChild(recList(rows, x[1])); }
+    });
+    if (!any) rcard.appendChild(el('p', 'muted small', 'No record.'));
+    g1.appendChild(rcard);
+    var zcard = tcard('db', tr('The zone {0}').replace('{0}', o.zone || ''), 'Its apex: name servers, SOA and the records the name has none of.');
+    [['NS', 'NS'], ['MX_ZONE', 'MX'], ['TXT_ZONE', 'TXT'], ['CAA_ZONE', 'CAA']].forEach(function (x) {
+      var rows = dns[x[0]] || [];
+      if (rows.length) zcard.appendChild(recList(rows, x[1]));
+    });
+    var soa = o.soa;
+    if (soa && soa.serial !== undefined) {
+      zcard.appendChild(el('h5', '', 'SOA'));
+      zcard.appendChild(kv([['Primary server', soa.mname], ['Responsible', soa.rname], ['Serial', String(soa.serial)], ['Refresh', soa.refresh + ' s'], ['Retry', soa.retry + ' s'], ['Expire', soa.expire + ' s'], ['Negative TTL', soa.minimum + ' s']]));
+    }
+    g1.appendChild(zcard);
+    panes.dns.appendChild(g1);
+    /* name servers */
+    var ns = o.ns || {};
+    var nc = tcard('net', 'Name servers', 'Each asked directly, without recursion: it must answer with authority, and all must give one SOA serial.');
+    if (ns.error) nc.appendChild(data('p', 'bad small', ns.error));
+    nc.appendChild(kv([['Name servers', String(ns.count || 0)], ['Same serial everywhere', yesNo(ns.consistent)], ['All answer', yesNo(ns.all_answer)], ['With authority', yesNo(ns.authoritative)], ['Networks (/24)', String(ns.networks || 0)]]));
+    var nl = el('div', 'cv-nsl');
+    (ns.servers || []).forEach(function (x) {
+      var row = el('div', 'cv-ns ' + (x.error ? 'bad' : x.aa === false ? 'warn' : 'ok'));
+      row.appendChild(icon(x.error ? 'close' : 'check', 14));
+      var w = el('div', '');
+      var t = el('div', 'cv-ds-rt');
+      t.appendChild(data('b', 'mono', x.name));
+      if (x.serial !== null && x.serial !== undefined) t.appendChild(pill2(tr('serial {0}').replace('{0}', x.serial), 'info', true));
+      if (x.aa === false) t.appendChild(pill2('no authority', 'warn'));
+      if (x.ms !== null && x.ms !== undefined) t.appendChild(data('span', 'muted small', x.ms + ' ms'));
+      w.appendChild(t);
+      w.appendChild(data('div', 'mono small muted', (x.ips || []).join('  ·  ') || '–'));
+      if (x.error) w.appendChild(data('div', 'small bad', x.error));
+      row.appendChild(w);
+      nl.appendChild(row);
+    });
+    nc.appendChild(nl);
+    (ns.notes || []).forEach(function (x) { nc.appendChild(data('p', 'small warn-t', tr(x))); });
+    panes.ns.appendChild(nc);
+    if (o.dnssec && !o.dnssec.error) panes.ns.appendChild(dnssecCard(o.dnssec));
+    else if (o.dnssec) panes.ns.appendChild(data('p', 'muted small', o.dnssec.error));
+    /* mail */
+    var m = o.mail || {};
+    var g3 = el('div', 'cv-tgrid');
+    var mc = tcard('mail', 'Mail servers (MX)', 'Where mail for the domain goes - and whether DANE pins their certificates.');
+    if (!(o.mx || []).length) mc.appendChild(el('p', 'muted small', 'No MX - mail goes to the address of the name itself, if anywhere.'));
+    (o.mx || []).forEach(function (x) {
+      var row = el('div', 'cv-ns ok');
+      row.appendChild(data('span', 'cv-cc-n', String(x.pref)));
+      var w = el('div', '');
+      var t = el('div', 'cv-ds-rt');
+      t.appendChild(data('b', 'mono', x.null ? '. (no mail)' : x.host));
+      if ((m.mx_dane || {})[x.host]) t.appendChild(pill2('DANE', 'good', true));
+      w.appendChild(t);
+      w.appendChild(data('div', 'mono small muted', (x.ips || []).join('  ·  ') || '–'));
+      row.appendChild(w);
+      mc.appendChild(row);
+    });
+    g3.appendChild(mc);
+    var judged = function (ic, title, says, x, rows) {
+      var c = tcard(ic, title, says);
+      x = x || {};
+      var h = el('div', 'cv-mailj ' + (x.tone || 'dim'));
+      h.appendChild(icon(x.tone === 'good' ? 'check' : x.tone === 'bad' ? 'flag' : 'info', 16));
+      h.appendChild(el('span', '', x.says || (x.record ? 'found' : 'not there')));
+      c.appendChild(h);
+      if (x.record) c.appendChild(data('code', 'cv-mailrec', x.record));
+      if (rows) c.appendChild(kv(rows));
+      return c;
+    };
+    var spf = m.spf || {};
+    g3.appendChild(judged('shield', 'SPF', 'Which servers may send mail as the domain (RFC 7208).', spf, spf.record ? [['Ends with', spf.all || '–'], ['DNS lookups (its own level)', String(spf.lookups || 0)]] : null));
+    var dm = m.dmarc || {};
+    g3.appendChild(judged('shield', 'DMARC', 'What receivers do with mail that fails SPF and DKIM (RFC 7489).', dm, dm.record ? [['Policy', dm.policy], ['Subdomains', dm.sp || dm.policy], ['Share', (dm.pct || '100') + ' %'], ['Reports to', dm.rua || '–'], ['Alignment DKIM / SPF', (dm.adkim || 'r') + ' / ' + (dm.aspf || 'r')]] : null));
+    var ms = m.mta_sts || {};
+    var msr = ms.record ? [['Mode', ms.mode || '–'], ['MX', (ms.mx || []).join(', ') || '–'], ['Max age', ms.max_age ? String(ms.max_age) + ' s' : '–']] : null;
+    if (ms.error) (msr = msr || []).push(['Error', ms.error]);
+    g3.appendChild(judged('lock', 'MTA-STS', 'Mail to the domain only over TLS with a valid certificate (RFC 8461).', {tone: ms.tone, record: ms.record, says: ms.record ? (ms.mode === 'enforce' ? 'enforced' : ms.mode ? tr('mode {0}').replace('{0}', ms.mode) : 'the policy file could not be read') : 'not there'}, msr));
+    g3.appendChild(judged('log', 'TLS-RPT', 'Where senders report TLS failures (RFC 8460).', m.tls_rpt));
+    g3.appendChild(judged('star', 'BIMI', 'The brand logo shown by mail clients.', m.bimi));
+    var dk = tcard('key', 'DKIM', 'The usual selectors asked - a domain may use others nobody can guess.');
+    if (!(m.dkim || []).length) dk.appendChild(el('p', 'muted small', 'None at the usual selectors.'));
+    (m.dkim || []).forEach(function (x) {
+      var row = el('div', 'cv-ds-rt');
+      row.appendChild(data('b', 'mono', x.selector + '._domainkey'));
+      row.appendChild(pill2(x.revoked ? 'revoked' : (x.k || 'rsa') + (x.bits ? ' ' + x.bits : ''), x.revoked ? 'warn' : x.bits && x.bits < 1024 ? 'bad' : 'good', true));
+      dk.appendChild(row);
+    });
+    g3.appendChild(dk);
+    panes.mail.appendChild(g3);
+    /* who holds it */
+    var g4 = el('div', 'cv-tgrid');
+    var rc2 = tcard('book', 'The registry (RDAP)', rd.url ? tr('Asked: {0}').replace('{0}', rd.url) : 'The registry\'s own answer.');
+    if (rd.error) rc2.appendChild(data('p', 'bad small', rd.error));
+    else {
+      rc2.appendChild(kv([
+        ['Domain', rd.unicode && rd.unicode !== rd.name ? rd.name + ' (' + rd.unicode + ')' : rd.name],
+        ['Handle', rd.handle],
+        ['Registrar', (rd.registrar || {}).name || (rd.registrar || {}).org],
+        ['Delegation signed (DS)', yesNo((rd.dnssec || {}).signed)],
+        ['WHOIS server', rd.port43]
+      ]));
+      var sl = el('div', 'cv-chips');
+      (rd.status || []).forEach(function (x) { sl.appendChild(pill2(x, /hold|pending delete|redemption/i.test(x) ? 'bad' : /prohibited/i.test(x) ? 'good' : 'info', true)); });
+      if ((rd.status || []).length) { rc2.appendChild(el('h5', '', 'State')); rc2.appendChild(sl); }
+      var ev = el('div', 'cv-evs');
+      (rd.events || []).forEach(function (e) {
+        var row = el('div', 'cv-ev');
+        row.appendChild(el('span', 'cv-ev-dot'));
+        row.appendChild(el('b', '', EV_WORDS[e.action] || e.action));
+        row.appendChild(data('span', 'mono small', isoDay(e.date)));
+        if (e.actor) row.appendChild(data('span', 'muted small', e.actor));
+        ev.appendChild(row);
+      });
+      if ((rd.events || []).length) { rc2.appendChild(el('h5', '', 'Dates')); rc2.appendChild(ev); }
+      if ((rd.nameservers || []).length) {
+        rc2.appendChild(el('h5', '', 'Name servers at the registry'));
+        var nsl = el('div', 'cv-chips');
+        rd.nameservers.forEach(function (n) { nsl.appendChild(pill2(n.name + ((n.ips || []).length ? ' (' + n.ips.join(', ') + ')' : ''), 'info', true)); });
+        rc2.appendChild(nsl);
+      }
+      if (((rd.dnssec || {}).ds || []).length) {
+        rc2.appendChild(el('h5', '', 'DS records at the registry'));
+        rd.dnssec.ds.forEach(function (x) { rc2.appendChild(data('code', 'cv-mailrec', x.tag + ' ' + x.alg + ' ' + x.digest_type + ' ' + (x.digest || ''))); });
+      }
+      (rd.notices || []).forEach(function (n) { rc2.appendChild(data('p', 'muted small', (n.title ? n.title + ': ' : '') + n.text)); });
+    }
+    g4.appendChild(rc2);
+    var pc = tcard('people', 'Contacts', 'Every contact the registry shows - the holder, the registrar, admin, tech, abuse. Many registries hide private persons.');
+    var ents = rd.entities || [];
+    if (!ents.length) pc.appendChild(el('p', 'muted small', 'The registry shows none.'));
+    var cw = el('div', 'cv-contacts');
+    ents.forEach(function (e) { cw.appendChild(contactCard(e)); });
+    pc.appendChild(cw);
+    g4.appendChild(pc);
+    panes.who.appendChild(g4);
+    /* addresses */
+    var g5 = el('div', 'cv-tgrid');
+    if (!(o.ips || []).length) g5.appendChild(el('p', 'muted small', 'The name has no address.'));
+    (o.ips || []).forEach(function (x) {
+      var c = tcard('router', x.ip, '');
+      var a = x.asn || {};
+      var r2 = x.rdap || {};
+      c.appendChild(kv([
+        ['Reverse name (PTR)', (x.ptr || []).join(', ') || '–'],
+        ['Reverse name confirmed', yesNo(x.fcrdns)],
+        ['AS', a.asn ? 'AS' + a.asn + (a.as_name ? ' - ' + a.as_name : '') : '–'],
+        ['Prefix', a.prefix], ['Country', r2.country || a.cc], ['RIR', a.registry],
+        ['Network', r2.name ? r2.name + (r2.handle ? ' (' + r2.handle + ')' : '') : ''],
+        ['Range', r2.cidr || r2.range], ['Holder', r2.holder], ['Abuse', r2.abuse],
+        r2.error ? ['RDAP', r2.error] : null
+      ]));
+      g5.appendChild(c);
+    });
+    panes.ips.appendChild(g5);
+    /* WHOIS */
+    var w = o.whois || {};
+    var wc = tcard('terminal', 'WHOIS', tr('The raw answer of {0} (port 43) - the registry\'s objects as it writes them.').replace('{0}', w.server || 'whois'));
+    if (w.error) wc.appendChild(data('p', 'bad small', w.error));
+    if (w.text) wc.appendChild(data('pre', 'cv-whois', w.text));
+    panes.whois.appendChild(wc);
+    if ((o.errors || []).length) {
+      var er = el('div', 'cv-tnote warn');
+      er.appendChild(icon('info', 15));
+      er.appendChild(data('span', 'small', o.errors.join(' · ')));
+      wrap.appendChild(er);
+    }
     Object.keys(panes).forEach(function (k) { wrap.appendChild(panes[k]); });
     pane.appendChild(wrap);
   }
@@ -1476,6 +1895,9 @@
           var pCert = el('div', 'cv-tabpane');
           var pSrv = el('div', 'cv-tabpane');
           pSrv.hidden = true;
+          var pDom = el('div', 'cv-tabpane');
+          pDom.hidden = true;
+          var domName = ans.online.sni || (/^[0-9.]+$|:/.test(ans.online.host || '') ? '' : ans.online.host);
           var mk = function (key, words, ic, pane) {
             var t = el('button', 'cv-tab' + (key === 'cert' ? ' on' : ''));
             t.type = 'button';
@@ -1486,16 +1908,20 @@
               tabs.querySelectorAll('.cv-tab').forEach(function (x) { x.classList.toggle('on', x === t); });
               pCert.hidden = key !== 'cert';
               pSrv.hidden = key !== 'server';
+              pDom.hidden = key !== 'domain';
               if (key === 'server' && !pSrv._done) { pSrv._done = true; CV.serverTest(pSrv, ans.online); }
+              if (key === 'domain' && !pDom._done) { pDom._done = true; CV.domainInfo(pDom, domName); }
             };
             return t;
           };
           tabs.appendChild(mk('cert', 'The certificate', 'lock', pCert));
           var st = mk('server', 'The server - a TLS test', 'shield', pSrv);
           tabs.appendChild(st);
+          if (domName) tabs.appendChild(mk('domain', 'The domain - DNS and WHOIS', 'globe', pDom));
           body.appendChild(tabs);
           body.appendChild(pCert);
           body.appendChild(pSrv);
+          body.appendChild(pDom);
           CV.render(pCert, ans, {before: before});
         } else CV.render(body, ans, {before: before});
       }, [{words: 'Show another', icon: 'refresh', left: true, go: function () { held = {b64: '', name: '', text: ''}; f = {}; form(null); }},

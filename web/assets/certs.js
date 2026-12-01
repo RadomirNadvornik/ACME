@@ -54,7 +54,7 @@ function capi(path, body, wait) {
    that changes something, so the next tab, popup or form asks again: a
    thing made in one tab is in every other at once, without F5. POSTs that
    only read (a file looked into, an export, a test, a check) keep them. */
-var READS = /(^|\/)(parse|export|test|pki_check|check|csr|plan|run_plan|dry_run|compat|preview|online_list|discover|catalog)$/;
+var READS = /(^|\/)(parse|export|test|pki_check|check|csr|plan|run_plan|dry_run|compat|preview|online_list|discover|catalog|tlsscan|domaininfo|inspect_online|inspect)$/;
 var FRESH = {n: 0};
 function forgetAll() {
   FRESH.n++;

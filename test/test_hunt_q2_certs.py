@@ -165,11 +165,30 @@ class HuntQ2Certs(unittest.TestCase):
                                      '-cert', os.path.join(tdir, 'c.pem'), '-key',
                                      os.path.join(tdir, 'k.pem'), '-www'],
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            # the domain page's answer (1.0.161): domaininfo run against test_domaininfo's DNS,
+            # RDAP and WHOIS of its own
+            sys.path.insert(0, HERE)
+            import test_domaininfo as TD
+            from acmelib.certs import domaininfo as DI
+            from acmelib.plugins.challenges import _dns as DD
+            saved = (DI.fetch, DI.whois_ask, DD.query)
+            DI.fetch, DI.whois_ask = TD.fake_fetch, TD.fake_whois
+            DD.query = lambda ip, name, qtype, **k: TD.Msg(2026120101)
+            DI._BOOT.clear()
+            try:
+                dom = DI.inspect('www.example.test', ask=TD.FakeAsk(), dnssec=False)
+            finally:
+                DI.fetch, DI.whois_ask, DD.query = saved
+                DI._BOOT.clear()
+            dpath = os.path.join(tdir, 'domain.json')
+            with open(dpath, 'w') as fh:
+                json.dump(dom, fh)
             try:
                 got = subprocess.run([node, os.path.join(HERE, 'hunt_q2_certs_page.js'),
                                       'http://127.0.0.1:%d' % port, 'tester', self.pw, wild, answer],
                                      capture_output=True, text=True, timeout=600, cwd=ROOT,
-                                     env=dict(os.environ, ACME_TLS_TARGET='127.0.0.1:%d' % tport))
+                                     env=dict(os.environ, ACME_TLS_TARGET='127.0.0.1:%d' % tport,
+                                              ACME_DOMAIN_JSON=dpath))
             finally:
                 tsrv.kill()
                 tsrv.wait(10)
@@ -194,8 +213,17 @@ class HuntQ2Certs(unittest.TestCase):
         self.assertEqual(seen['stepsOver'], [], seen)
         self.assertEqual(seen['cvOnline'], 2, seen)
         self.assertEqual(seen.get('tlsGrade'), 'T', seen)
-        self.assertEqual(seen.get('tlsTabs'), 4, seen)
+        self.assertEqual(seen.get('tlsTabs'), 5, seen)
         for k, over in (seen.get('tlsOver') or {}).items():
+            self.assertEqual(over, [], (k, over))
+        # the chain sent and the three sources of revocation (1.0.161)
+        self.assertEqual(seen.get('tlsDeep'), [1, 3], seen)
+        # the domain page: its name, its contacts, nothing out of the window
+        self.assertEqual(seen.get('domHero'), 'example.test', seen)
+        self.assertEqual(seen.get('domContacts'), 3, seen)
+        self.assertEqual(sorted(seen.get('domOver') or {}), ['dns', 'ips', 'mail', 'ns', 'who',
+                                                              'whois'], seen)
+        for k, over in (seen.get('domOver') or {}).items():
             self.assertEqual(over, [], (k, over))
         geo = seen['wizGeo']
         self.assertTrue(all(g[3] for g in geo), geo)

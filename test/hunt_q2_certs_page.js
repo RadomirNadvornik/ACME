@@ -118,6 +118,12 @@ const { chromium } = require('playwright');
     out.cvOnline = await page.locator('.cv-oseg').count();
     if (process.env.ACME_SHOTS) await page.screenshot({path: process.env.ACME_SHOTS + '/certview-online.png'});
     if (process.env.ACME_TLS_TARGET) {
+      // the domain page (1.0.161): its answer made by the test from a DNS and RDAP of its own
+      if (process.env.ACME_DOMAIN_JSON) {
+        const dj = require('fs').readFileSync(process.env.ACME_DOMAIN_JSON, 'utf8');
+        await page.route((u) => /domaininfo/.test(String(u)), (r) => r.fulfill({status: 200, contentType: 'application/json', body: dj}));
+        await page.fill('.cv-online-sni input', 'www.example.test');
+      }
       await page.fill('#cv-online-target', process.env.ACME_TLS_TARGET);
       await page.click('#cv-online-go');
       await page.waitForSelector('.cv-tabs', {timeout: 30000});
@@ -127,7 +133,7 @@ const { chromium } = require('playwright');
       out.tlsGrade = await page.evaluate(() => { const b = document.querySelector('.cv-grade b'); return b ? b.textContent : null; });
       out.tlsTabs = await page.locator('.cv-subtab').count();
       out.tlsOver = {};
-      for (const k of ['sum', 'conf', 'sim', 'http']) {
+      for (const k of ['sum', 'conf', 'deep', 'sim', 'http']) {
         await page.click('.cv-subtab[data-k="' + k + '"]');
         await page.waitForTimeout(300);
         out.tlsOver[k] = await page.evaluate(() => {
@@ -136,6 +142,24 @@ const { chromium } = require('playwright');
           return bad;
         });
         if (process.env.ACME_SHOTS) await page.screenshot({path: process.env.ACME_SHOTS + '/tlstest-' + k + '.png'});
+      }
+      out.tlsDeep = await page.evaluate(() => [document.querySelectorAll('.cv-cc').length, document.querySelectorAll('.cv-rev').length]);
+      if (process.env.ACME_DOMAIN_JSON) {
+        await page.click('.cv-tab[data-tab="domain"]');
+        await page.waitForSelector('.cv-dhero, .cv-tscan-wait.bad', {timeout: 30000});
+        out.domHero = await page.evaluate(() => { const b = document.querySelector('.cv-dhero b'); return b ? b.textContent : null; });
+        out.domOver = {};
+        for (const k of ['dns', 'ns', 'mail', 'who', 'ips', 'whois']) {
+          await page.click('.cv-dom .cv-subtab[data-k="' + k + '"]');
+          await page.waitForTimeout(250);
+          out.domOver[k] = await page.evaluate(() => {
+            const box = document.getElementById('modal-body').getBoundingClientRect(), bad = [];
+            document.querySelectorAll('.cv-dom *').forEach((n) => { const r = n.getBoundingClientRect(); if (r.width && r.right > box.right + 1 && bad.length < 5) bad.push((n.className || n.tagName) + ' ' + Math.round(r.right)); });
+            return bad;
+          });
+          if (process.env.ACME_SHOTS) await page.screenshot({path: process.env.ACME_SHOTS + '/domain-' + k + '.png'});
+        }
+        out.domContacts = await page.locator('.cv-contact').count();
       }
     }
     await shut(page);

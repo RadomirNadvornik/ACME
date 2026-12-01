@@ -81011,6 +81011,710 @@
   "z_3949": {
    "source": "the root's trust anchors of IANA",
    "text": "kotvy důvěry kořene od IANA"
+  },
+  "z_3950": {
+   "source": "Chain, revocation and probes",
+   "text": "Řetěz, revokace a sondy"
+  },
+  "z_3951": {
+   "source": "The domain - DNS and WHOIS",
+   "text": "Doména – DNS a WHOIS"
+  },
+  "z_3952": {
+   "source": "The certificate asked about everywhere it names: the answer stapled to the handshake, its OCSP responder, its CRL.",
+   "text": "Na certifikát se ptáme všude, kde to sám uvádí: odpověď přiložená k handshaku, jeho OCSP responder, jeho CRL."
+  },
+  "z_3953": {
+   "source": "not revoked",
+   "text": "neodvolaný"
+  },
+  "z_3954": {
+   "source": "REVOKED",
+   "text": "ODVOLANÝ"
+  },
+  "z_3955": {
+   "source": "Response",
+   "text": "Odpověď"
+  },
+  "z_3956": {
+   "source": "Stapled OCSP answer",
+   "text": "Přiložená odpověď OCSP"
+  },
+  "z_3957": {
+   "source": "OCSP responder",
+   "text": "OCSP responder"
+  },
+  "z_3958": {
+   "source": "SCTs in the certificate",
+   "text": "SCT v certifikátu"
+  },
+  "z_3959": {
+   "source": "SCTs in the handshake",
+   "text": "SCT v handshaku"
+  },
+  "z_3960": {
+   "source": "The chain sent",
+   "text": "Odeslaný řetěz"
+  },
+  "z_3961": {
+   "source": "Each certificate in the order the server sends it - each must be followed by its issuer.",
+   "text": "Každý certifikát v pořadí, v jakém ho server posílá – za každým musí následovat jeho vydavatel."
+  },
+  "z_3962": {
+   "source": "Nothing was sent.",
+   "text": "Nic nebylo posláno."
+  },
+  "z_3963": {
+   "source": "Diffie-Hellman",
+   "text": "Diffie-Hellman"
+  },
+  "z_3964": {
+   "source": "The parameters of the key exchange, and whether the server's half is new on each connection.",
+   "text": "Parametry výměny klíčů a zda je serverova polovina při každém spojení nová."
+  },
+  "z_3965": {
+   "source": "not offered",
+   "text": "nenabízí"
+  },
+  "z_3966": {
+   "source": "The prime",
+   "text": "Prvočíslo"
+  },
+  "z_3967": {
+   "source": "one of its own",
+   "text": "vlastní"
+  },
+  "z_3968": {
+   "source": "Safe prime",
+   "text": "Bezpečné prvočíslo"
+  },
+  "z_3969": {
+   "source": "Generator",
+   "text": "Generátor"
+  },
+  "z_3970": {
+   "source": "large",
+   "text": "velký"
+  },
+  "z_3971": {
+   "source": "DHE value reused",
+   "text": "Hodnota DHE použitá znovu"
+  },
+  "z_3972": {
+   "source": "ECDHE key reused",
+   "text": "Klíč ECDHE použitý znovu"
+  },
+  "z_3973": {
+   "source": "TLS 1.3 key share reused",
+   "text": "Key share TLS 1.3 použitý znovu"
+  },
+  "z_3974": {
+   "source": "Signature algorithms (TLS 1.2)",
+   "text": "Podpisové algoritmy (TLS 1.2)"
+  },
+  "z_3975": {
+   "source": "Each offered alone - those the server signs its key exchange with.",
+   "text": "Každý nabídnut samostatně – ty, kterými server podepíše výměnu klíčů."
+  },
+  "z_3976": {
+   "source": "Not tested - no TLS 1.2 with forward secrecy.",
+   "text": "Netestováno – žádné TLS 1.2 s forward secrecy."
+  },
+  "z_3977": {
+   "source": "None was taken alone.",
+   "text": "Samostatně nebyl přijat žádný."
+  },
+  "z_3978": {
+   "source": "Probes",
+   "text": "Sondy"
+  },
+  "z_3979": {
+   "source": "Hellos a server must take as it takes a plain one - and two old bugs, asked safely.",
+   "text": "Hello zprávy, které server musí přijmout stejně jako obyčejné – a dvě staré chyby, otestované bezpečně."
+  },
+  "z_3980": {
+   "source": "not tested",
+   "text": "netestováno"
+  },
+  "z_3981": {
+   "source": "Heartbleed",
+   "text": "Heartbleed"
+  },
+  "z_3982": {
+   "source": "CCS injection (CVE-2014-0224)",
+   "text": "CCS injection (CVE-2014-0224)"
+  },
+  "z_3983": {
+   "source": "The certificate is REVOKED by its CA.",
+   "text": "Certifikát jeho CA ODVOLALA."
+  },
+  "z_3984": {
+   "source": "Not revoked - its CA says so.",
+   "text": "Neodvolaný – potvrzuje to jeho CA."
+  },
+  "z_3985": {
+   "source": "Heartbleed: the server gives away its memory.",
+   "text": "Heartbleed: server vydává obsah své paměti."
+  },
+  "z_3986": {
+   "source": "Session resumption (ID)",
+   "text": "Obnovení session (ID)"
+  },
+  "z_3987": {
+   "source": "Session resumption (ticket)",
+   "text": "Obnovení session (ticket)"
+  },
+  "z_3988": {
+   "source": "Looking at the domain…",
+   "text": "Prohlížím doménu…"
+  },
+  "z_3989": {
+   "source": "Its records, its name servers one by one, its mail's security, DNSSEC from the root, the registry (RDAP and WHOIS) and the networks of its addresses - up to a minute.",
+   "text": "Její záznamy, jmenné servery jeden po druhém, zabezpečení pošty, DNSSEC od kořene, registr (RDAP a WHOIS) a sítě jejích adres – až minuta."
+  },
+  "z_3990": {
+   "source": "The domain could not be looked at",
+   "text": "Doménu se nepodařilo prohlédnout"
+  },
+  "z_3991": {
+   "source": "Last changed",
+   "text": "Naposledy změněno"
+  },
+  "z_3992": {
+   "source": "Registry data of",
+   "text": "Data registru k"
+  },
+  "z_3993": {
+   "source": "Transferred",
+   "text": "Převedeno"
+  },
+  "z_3994": {
+   "source": "Registered again",
+   "text": "Znovu registrováno"
+  },
+  "z_3995": {
+   "source": "Web",
+   "text": "Web"
+  },
+  "z_3996": {
+   "source": "Handle",
+   "text": "Handle"
+  },
+  "z_3997": {
+   "source": "IANA ID",
+   "text": "IANA ID"
+  },
+  "z_3998": {
+   "source": "Remarks",
+   "text": "Poznámky"
+  },
+  "z_3999": {
+   "source": "Name servers and DNSSEC",
+   "text": "Jmenné servery a DNSSEC"
+  },
+  "z_4000": {
+   "source": "Who holds it",
+   "text": "Kdo ji drží"
+  },
+  "z_4001": {
+   "source": "Addresses",
+   "text": "Adresy"
+  },
+  "z_4002": {
+   "source": "WHOIS",
+   "text": "WHOIS"
+  },
+  "z_4003": {
+   "source": "Asked through the public resolvers of Settings → DNS.",
+   "text": "Dotázáno přes veřejné resolvery z Nastavení → DNS."
+  },
+  "z_4004": {
+   "source": "No record.",
+   "text": "Žádný záznam."
+  },
+  "z_4005": {
+   "source": "Its apex: name servers, SOA and the records the name has none of.",
+   "text": "Její vrchol: jmenné servery, SOA a záznamy, které samotné jméno nemá."
+  },
+  "z_4006": {
+   "source": "Responsible",
+   "text": "Odpovědná osoba"
+  },
+  "z_4007": {
+   "source": "Refresh",
+   "text": "Refresh"
+  },
+  "z_4008": {
+   "source": "Retry",
+   "text": "Retry"
+  },
+  "z_4009": {
+   "source": "Expire",
+   "text": "Expire"
+  },
+  "z_4010": {
+   "source": "Negative TTL",
+   "text": "Negativní TTL"
+  },
+  "z_4011": {
+   "source": "Each asked directly, without recursion: it must answer with authority, and all must give one SOA serial.",
+   "text": "Každý dotázán přímo, bez rekurze: musí odpovědět autoritativně a všechny musí dát stejné sériové číslo SOA."
+  },
+  "z_4012": {
+   "source": "Same serial everywhere",
+   "text": "Všude stejné sériové číslo"
+  },
+  "z_4013": {
+   "source": "All answer",
+   "text": "Odpovídají všechny"
+  },
+  "z_4014": {
+   "source": "With authority",
+   "text": "Autoritativně"
+  },
+  "z_4015": {
+   "source": "Networks (/24)",
+   "text": "Sítě (/24)"
+  },
+  "z_4016": {
+   "source": "no authority",
+   "text": "bez autority"
+  },
+  "z_4017": {
+   "source": "Mail servers (MX)",
+   "text": "Poštovní servery (MX)"
+  },
+  "z_4018": {
+   "source": "Where mail for the domain goes - and whether DANE pins their certificates.",
+   "text": "Kam chodí pošta pro doménu – a zda DANE připíná jejich certifikáty."
+  },
+  "z_4019": {
+   "source": "No MX - mail goes to the address of the name itself, if anywhere.",
+   "text": "Žádné MX – pošta jde na adresu samotného jména, pokud vůbec."
+  },
+  "z_4020": {
+   "source": "found",
+   "text": "nalezeno"
+  },
+  "z_4021": {
+   "source": "Which servers may send mail as the domain (RFC 7208).",
+   "text": "Které servery smí posílat poštu jménem domény (RFC 7208)."
+  },
+  "z_4022": {
+   "source": "Ends with",
+   "text": "Končí"
+  },
+  "z_4023": {
+   "source": "DNS lookups (its own level)",
+   "text": "DNS dotazů (na vlastní úrovni)"
+  },
+  "z_4024": {
+   "source": "What receivers do with mail that fails SPF and DKIM (RFC 7489).",
+   "text": "Co příjemci udělají s poštou, která neprojde SPF a DKIM (RFC 7489)."
+  },
+  "z_4025": {
+   "source": "Policy",
+   "text": "Politika"
+  },
+  "z_4026": {
+   "source": "Subdomains",
+   "text": "Subdomény"
+  },
+  "z_4027": {
+   "source": "Share",
+   "text": "Podíl"
+  },
+  "z_4028": {
+   "source": "Reports to",
+   "text": "Hlášení na"
+  },
+  "z_4029": {
+   "source": "Alignment DKIM / SPF",
+   "text": "Zarovnání DKIM / SPF"
+  },
+  "z_4030": {
+   "source": "Max age",
+   "text": "Platnost"
+  },
+  "z_4031": {
+   "source": "Mail to the domain only over TLS with a valid certificate (RFC 8461).",
+   "text": "Pošta do domény jen přes TLS s platným certifikátem (RFC 8461)."
+  },
+  "z_4032": {
+   "source": "enforced",
+   "text": "vynucováno"
+  },
+  "z_4033": {
+   "source": "the policy file could not be read",
+   "text": "soubor s politikou se nepodařilo přečíst"
+  },
+  "z_4034": {
+   "source": "Where senders report TLS failures (RFC 8460).",
+   "text": "Kam odesílatelé hlásí selhání TLS (RFC 8460)."
+  },
+  "z_4035": {
+   "source": "The brand logo shown by mail clients.",
+   "text": "Logo značky zobrazované poštovními klienty."
+  },
+  "z_4036": {
+   "source": "The usual selectors asked - a domain may use others nobody can guess.",
+   "text": "Dotázány obvyklé selektory – doména může používat i jiné, které nelze uhodnout."
+  },
+  "z_4037": {
+   "source": "None at the usual selectors.",
+   "text": "Na obvyklých selektorech nic."
+  },
+  "z_4038": {
+   "source": "The registry (RDAP)",
+   "text": "Registr (RDAP)"
+  },
+  "z_4039": {
+   "source": "The registry's own answer.",
+   "text": "Vlastní odpověď registru."
+  },
+  "z_4040": {
+   "source": "Registrar",
+   "text": "Registrátor"
+  },
+  "z_4041": {
+   "source": "Delegation signed (DS)",
+   "text": "Podepsaná delegace (DS)"
+  },
+  "z_4042": {
+   "source": "WHOIS server",
+   "text": "WHOIS server"
+  },
+  "z_4043": {
+   "source": "Dates",
+   "text": "Data"
+  },
+  "z_4044": {
+   "source": "Name servers at the registry",
+   "text": "Jmenné servery u registru"
+  },
+  "z_4045": {
+   "source": "DS records at the registry",
+   "text": "DS záznamy u registru"
+  },
+  "z_4046": {
+   "source": "Every contact the registry shows - the holder, the registrar, admin, tech, abuse. Many registries hide private persons.",
+   "text": "Všechny kontakty, které registr ukazuje – držitel, registrátor, admin, tech, abuse. Mnoho registrů soukromé osoby skrývá."
+  },
+  "z_4047": {
+   "source": "The registry shows none.",
+   "text": "Registr žádné neukazuje."
+  },
+  "z_4048": {
+   "source": "The name has no address.",
+   "text": "Jméno nemá žádnou adresu."
+  },
+  "z_4049": {
+   "source": "Reverse name (PTR)",
+   "text": "Reverzní jméno (PTR)"
+  },
+  "z_4050": {
+   "source": "Reverse name confirmed",
+   "text": "Reverzní jméno potvrzené"
+  },
+  "z_4051": {
+   "source": "Prefix",
+   "text": "Prefix"
+  },
+  "z_4052": {
+   "source": "RIR",
+   "text": "RIR"
+  },
+  "z_4053": {
+   "source": "Holder",
+   "text": "Držitel"
+  },
+  "z_4054": {
+   "source": "Abuse",
+   "text": "Abuse"
+  },
+  "z_4055": {
+   "source": "under 1024 bits - broken (Logjam)",
+   "text": "pod 1024 bitů – prolomené (Logjam)"
+  },
+  "z_4056": {
+   "source": "under 2048 bits",
+   "text": "pod 2048 bitů"
+  },
+  "z_4057": {
+   "source": "a published 1024-bit prime shared by many servers - the one a state can afford to precompute (Logjam)",
+   "text": "zveřejněné 1024bitové prvočíslo sdílené mnoha servery – takové si stát může předpočítat (Logjam)"
+  },
+  "z_4058": {
+   "source": "not a safe prime - small subgroups",
+   "text": "není bezpečné prvočíslo – malé podgrupy"
+  },
+  "z_4059": {
+   "source": "an unusual generator",
+   "text": "neobvyklý generátor"
+  },
+  "z_4060": {
+   "source": "a published prime",
+   "text": "zveřejněné prvočíslo"
+  },
+  "z_4061": {
+   "source": "a prime of its own, safe",
+   "text": "vlastní prvočíslo, bezpečné"
+  },
+  "z_4062": {
+   "source": "a version from the future (client_version 3.6)",
+   "text": "verze z budoucnosti (client_version 3.6)"
+  },
+  "z_4063": {
+   "source": "unknown values (GREASE, RFC 8701)",
+   "text": "neznámé hodnoty (GREASE, RFC 8701)"
+  },
+  "z_4064": {
+   "source": "a hello over 512 bytes",
+   "text": "hello delší než 512 bajtů"
+  },
+  "z_4065": {
+   "source": "the heartbeat extension is not on",
+   "text": "rozšíření heartbeat není zapnuté"
+  },
+  "z_4066": {
+   "source": "the server answered a heartbeat longer than it was sent - it gives away its memory (Heartbleed)",
+   "text": "server odpověděl na heartbeat delší, než jaký dostal – vydává obsah své paměti (Heartbleed)"
+  },
+  "z_4067": {
+   "source": "the bad heartbeat was not answered",
+   "text": "na chybný heartbeat neodpověděl"
+  },
+  "z_4068": {
+   "source": "only TLS 1.3 (or SSL) - no heartbeat to ask",
+   "text": "jen TLS 1.3 (nebo SSL) – není heartbeat, na který se ptát"
+  },
+  "z_4069": {
+   "source": "the heartbeat extension is on",
+   "text": "rozšíření heartbeat je zapnuté"
+  },
+  "z_4070": {
+   "source": "refused (unexpected_message)",
+   "text": "odmítnuto (unexpected_message)"
+  },
+  "z_4071": {
+   "source": "an answer of another kind",
+   "text": "odpověď jiného druhu"
+  },
+  "z_4072": {
+   "source": "the connection was closed - refused",
+   "text": "spojení bylo uzavřeno – odmítnuto"
+  },
+  "z_4073": {
+   "source": "only TLS 1.3 (or SSL)",
+   "text": "jen TLS 1.3 (nebo SSL)"
+  },
+  "z_4074": {
+   "source": "expires within 14 days",
+   "text": "vyprší do 14 dnů"
+  },
+  "z_4075": {
+   "source": "signed with SHA-1",
+   "text": "podepsáno SHA-1"
+  },
+  "z_4076": {
+   "source": "RSA under 2048 bits",
+   "text": "RSA pod 2048 bitů"
+  },
+  "z_4077": {
+   "source": "the root itself - sent for nothing",
+   "text": "samotný kořen – posílán zbytečně"
+  },
+  "z_4078": {
+   "source": "does not issue the next one",
+   "text": "nevydal následující"
+  },
+  "z_4079": {
+   "source": "the root is sent along (not needed)",
+   "text": "posílá se i kořen (není potřeba)"
+  },
+  "z_4080": {
+   "source": "the certificates are not in order (each must be followed by its issuer)",
+   "text": "certifikáty nejsou v pořadí (za každým musí následovat jeho vydavatel)"
+  },
+  "z_4081": {
+   "source": "only the server's certificate is sent - no intermediate",
+   "text": "posílá se jen certifikát serveru – žádný mezilehlý"
+  },
+  "z_4082": {
+   "source": "an intermediate certificate is missing",
+   "text": "chybí mezilehlý certifikát"
+  },
+  "z_4083": {
+   "source": "the certificate is REVOKED",
+   "text": "certifikát je ODVOLANÝ"
+  },
+  "z_4084": {
+   "source": "the certificate names no OCSP responder and no CRL",
+   "text": "certifikát neuvádí žádný OCSP responder ani CRL"
+  },
+  "z_4085": {
+   "source": "no answer to be had",
+   "text": "odpověď nelze získat"
+  },
+  "z_4086": {
+   "source": "no issuer sent - cannot ask",
+   "text": "vydavatel nebyl poslán – nelze se zeptat"
+  },
+  "z_4087": {
+   "source": "not an address asked (loopback or link-local)",
+   "text": "na tuto adresu se neptáme (loopback nebo link-local)"
+  },
+  "z_4088": {
+   "source": "DH prime",
+   "text": "Prvočíslo DH"
+  },
+  "z_4089": {
+   "source": "DH public value reused",
+   "text": "Veřejná hodnota DH použitá znovu"
+  },
+  "z_4090": {
+   "source": "ECDHE public key reused",
+   "text": "Veřejný klíč ECDHE použitý znovu"
+  },
+  "z_4091": {
+   "source": "Intolerance",
+   "text": "Netolerance"
+  },
+  "z_4092": {
+   "source": "Revoked certificate",
+   "text": "Odvolaný certifikát"
+  },
+  "z_4093": {
+   "source": "the same on two connections - its secret is kept, forward secrecy weaker",
+   "text": "při dvou spojeních stejná – její tajemství se drží, forward secrecy je slabší"
+  },
+  "z_4094": {
+   "source": "new on each connection",
+   "text": "při každém spojení nová"
+  },
+  "z_4095": {
+   "source": "the same on two connections",
+   "text": "při dvou spojeních stejný"
+  },
+  "z_4096": {
+   "source": "answers a version from the future, unknown values and long hellos",
+   "text": "odpovídá na verzi z budoucnosti, neznámé hodnoty i dlouhé hello"
+  },
+  "z_4097": {
+   "source": "the certificate is revoked",
+   "text": "certifikát je odvolaný"
+  },
+  "z_4098": {
+   "source": "the DH prime is not a safe prime",
+   "text": "prvočíslo DH není bezpečné prvočíslo"
+  },
+  "z_4099": {
+   "source": "the domain is on hold - it does not resolve",
+   "text": "doména je pozastavená (hold) – nepřekládá se"
+  },
+  "z_4100": {
+   "source": "the domain is being deleted",
+   "text": "doména se ruší"
+  },
+  "z_4101": {
+   "source": "no transfer lock (clientTransferProhibited)",
+   "text": "bez zámku proti převodu (clientTransferProhibited)"
+  },
+  "z_4102": {
+   "source": "DNSSEC: signed and valid",
+   "text": "DNSSEC: podepsáno a platné"
+  },
+  "z_4103": {
+   "source": "DNSSEC: signatures that do not verify",
+   "text": "DNSSEC: podpisy, které neprojdou ověřením"
+  },
+  "z_4104": {
+   "source": "DNSSEC: not signed",
+   "text": "DNSSEC: nepodepsáno"
+  },
+  "z_4105": {
+   "source": "no CAA - any CA may issue for it",
+   "text": "žádné CAA – vydat pro ni smí jakákoli CA"
+  },
+  "z_4106": {
+   "source": "fewer than two name servers (RFC 1034 asks for two)",
+   "text": "méně než dva jmenné servery (RFC 1034 žádá dva)"
+  },
+  "z_4107": {
+   "source": "a name server answers without authority (lame delegation)",
+   "text": "jmenný server odpovídá bez autority (lame delegation)"
+  },
+  "z_4108": {
+   "source": "all the name servers are in one network",
+   "text": "všechny jmenné servery jsou v jedné síti"
+  },
+  "z_4109": {
+   "source": "no SPF record - anybody may send as this domain",
+   "text": "žádný záznam SPF – jménem domény smí posílat kdokoli"
+  },
+  "z_4110": {
+   "source": "more than one SPF record - SPF fails (RFC 7208 4.5)",
+   "text": "více než jeden záznam SPF – SPF selže (RFC 7208 4.5)"
+  },
+  "z_4111": {
+   "source": "+all - anybody may send as this domain",
+   "text": "+all – jménem domény smí posílat kdokoli"
+  },
+  "z_4112": {
+   "source": "neutral - mail from elsewhere is not refused",
+   "text": "neutrální – pošta odjinud se neodmítá"
+  },
+  "z_4113": {
+   "source": "soft fail for the rest (~all)",
+   "text": "měkké selhání pro ostatní (~all)"
+  },
+  "z_4114": {
+   "source": "the rest refused (-all)",
+   "text": "ostatní odmítnuti (-all)"
+  },
+  "z_4115": {
+   "source": "ptr is not to be used (RFC 7208 5.5)",
+   "text": "ptr se nemá používat (RFC 7208 5.5)"
+  },
+  "z_4116": {
+   "source": "no DMARC record",
+   "text": "žádný záznam DMARC"
+  },
+  "z_4117": {
+   "source": "more than one DMARC record - none is used",
+   "text": "více než jeden záznam DMARC – nepoužije se žádný"
+  },
+  "z_4118": {
+   "source": "mail that fails is refused (p=reject)",
+   "text": "pošta, která neprojde, se odmítne (p=reject)"
+  },
+  "z_4119": {
+   "source": "mail that fails goes to spam (p=quarantine)",
+   "text": "pošta, která neprojde, jde do spamu (p=quarantine)"
+  },
+  "z_4120": {
+   "source": "only watched (p=none) - nothing is refused",
+   "text": "jen sledováno (p=none) – nic se neodmítá"
+  },
+  "z_4121": {
+   "source": "no valid policy (p=)",
+   "text": "žádná platná politika (p=)"
+  },
+  "z_4122": {
+   "source": "no RDAP for this address",
+   "text": "pro tuto adresu není RDAP"
+  },
+  "z_4123": {
+   "source": "a private address",
+   "text": "soukromá adresa"
+  },
+  "z_4124": {
+   "source": "a domain name - www.example.com",
+   "text": "doménové jméno – www.example.com"
+  },
+  "z_4125": {
+   "source": "three domains are being looked at already: try again in a minute",
+   "text": "už se prohlížejí tři domény: zkuste to za minutu"
   }
  },
  "patterns": {
@@ -113161,6 +113865,138 @@
   "pz_1501": {
    "source": "no zone found above {0}",
    "text": "nad {0} nebyla nalezena zóna"
+  },
+  "pz_1502": {
+   "source": "issued by {0}",
+   "text": "vydal {0}"
+  },
+  "pz_1503": {
+   "source": "answered: {0}",
+   "text": "odpověděl: {0}"
+  },
+  "pz_1504": {
+   "source": "refused: {0}",
+   "text": "odmítl: {0}"
+  },
+  "pz_1505": {
+   "source": "zone {0}",
+   "text": "zóna {0}"
+  },
+  "pz_1506": {
+   "source": "registrar {0}",
+   "text": "registrátor {0}"
+  },
+  "pz_1507": {
+   "source": "looked at in {0} s",
+   "text": "prohlédnuto za {0} s"
+  },
+  "pz_1508": {
+   "source": "The records of {0}",
+   "text": "Záznamy {0}"
+  },
+  "pz_1509": {
+   "source": "The zone {0}",
+   "text": "Zóna {0}"
+  },
+  "pz_1510": {
+   "source": "serial {0}",
+   "text": "sériové číslo {0}"
+  },
+  "pz_1511": {
+   "source": "mode {0}",
+   "text": "režim {0}"
+  },
+  "pz_1512": {
+   "source": "Asked: {0}",
+   "text": "Dotázáno: {0}"
+  },
+  "pz_1513": {
+   "source": "The raw answer of {0} (port 43) - the registry's objects as it writes them.",
+   "text": "Surová odpověď {0} (port 43) – objekty registru, jak je sám zapisuje."
+  },
+  "pz_1514": {
+   "source": "the handshake did not get as far: {0}",
+   "text": "handshake tak daleko nedošel: {0}"
+  },
+  "pz_1515": {
+   "source": "refused ({0})",
+   "text": "odmítnuto ({0})"
+  },
+  "pz_1516": {
+   "source": "taken - the server went on with keys nobody agreed ({0})",
+   "text": "přijato – server pokračoval s klíči, na kterých se nikdo nedohodl ({0})"
+  },
+  "pz_1517": {
+   "source": "refuses {0}",
+   "text": "odmítá {0}"
+  },
+  "pz_1518": {
+   "source": "the domain expires in {0} days",
+   "text": "doména vyprší za {0} dnů"
+  },
+  "pz_1519": {
+   "source": "{0} name servers, the same serial",
+   "text": "{0} jmenné servery, stejné sériové číslo"
+  },
+  "pz_1520": {
+   "source": "SPF: {0}",
+   "text": "SPF: {0}"
+  },
+  "pz_1521": {
+   "source": "DMARC: {0}",
+   "text": "DMARC: {0}"
+  },
+  "pz_1522": {
+   "source": "{0} has no reverse name",
+   "text": "{0} nemá reverzní jméno"
+  },
+  "pz_1523": {
+   "source": "DNS gave no answer: {0}",
+   "text": "DNS neodpovědělo: {0}"
+  },
+  "pz_1524": {
+   "source": "the name servers give different serials: {0}",
+   "text": "jmenné servery dávají různá sériová čísla: {0}"
+  },
+  "pz_1525": {
+   "source": "{0} of {1} name servers did not answer",
+   "text": "{0} z {1} jmenných serverů neodpověděly"
+  },
+  "pz_1526": {
+   "source": "{0} DNS lookups at its own level - more than 10 fails",
+   "text": "{0} DNS dotazů na vlastní úrovni – více než 10 selže"
+  },
+  "pz_1527": {
+   "source": "for {0}% of the mail only",
+   "text": "jen pro {0} % pošty"
+  },
+  "pz_1528": {
+   "source": "the registry of .{0} offers no RDAP",
+   "text": "registr .{0} nenabízí RDAP"
+  },
+  "pz_1529": {
+   "source": "the registry does not know {0}",
+   "text": "registr {0} nezná"
+  },
+  "pz_1530": {
+   "source": "the registry gave HTTP {0}",
+   "text": "registr odpověděl HTTP {0}"
+  },
+  "pz_1531": {
+   "source": "no WHOIS server for .{0}",
+   "text": "pro .{0} není WHOIS server"
+  },
+  "pz_1532": {
+   "source": "no SOA ({0})",
+   "text": "žádné SOA ({0})"
+  },
+  "pz_1533": {
+   "source": "IANA's RDAP list gave HTTP {0}",
+   "text": "seznam RDAP od IANA odpověděl HTTP {0}"
+  },
+  "pz_1534": {
+   "source": "the policy file gave HTTP {0}",
+   "text": "soubor s politikou odpověděl HTTP {0}"
   }
  },
  "rich": {

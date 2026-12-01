@@ -224,3 +224,32 @@ def _tlsscan(h, s):
                                                       (got.get('rating') or {}).get('grade'),
                                                       got.get('took_ms') or 0))
     return got
+
+
+# ---- the domain (1.0.161): DNS, mail security, name servers, RDAP / WHOIS ----------------------
+DOMAIN_BUSY = threading.BoundedSemaphore(3)
+
+
+@A.api('POST', '/api/certs/domaininfo', 'certadmin')
+def _domaininfo(h, s):
+    """The domain of a name: its records, its name servers, its mail's security, DNSSEC - and who
+    holds it (RDAP, WHOIS) and the networks of its addresses (acmelib/certs/domaininfo.py)."""
+    from acmelib.certs import domaininfo
+    b = h.body()
+    raw = A._text(b, 'name', 2000).strip()
+    if '://' in raw or ':' in raw.strip('[]'):
+        try:
+            raw = _host_port(raw)[0]
+        except ValueError:
+            pass
+    if not DOMAIN_BUSY.acquire(timeout=5):
+        raise E.ApiError(503, 'three domains are being looked at already: try again in a minute')
+    try:
+        got = domaininfo.inspect(raw, h.store)
+    except ValueError as e:
+        raise E.ApiError(400, str(e))
+    finally:
+        DOMAIN_BUSY.release()
+    E.log('the domain %s looked at by %s in %d ms' % (got.get('domain'), A.who(s),
+                                                     got.get('took_ms') or 0))
+    return got

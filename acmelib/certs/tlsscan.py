@@ -29,6 +29,7 @@ import re
 import socket
 import ssl
 import struct
+import sys
 import threading
 import time
 
@@ -194,12 +195,19 @@ def _u16list(vals):
 
 def client_hello(version, suites, sni='', groups=None, tls13=False, alpn=None, ocsp=True,
                  ticket=True, reneg=True, ems=True, heartbeat=True, etm=True,
-                 compression=False, key_share=None, scsv=()):
+                 compression=False, key_share=None, scsv=(), sigalgs=None, legacy=None,
+                 grease=False, pad_to=0, sct=False):
     """A ClientHello: `version` the highest offered (0x0304 for TLS 1.3, sent in
     supported_versions), `key_share` the groups a share is sent for (only x25519 - any 32 bytes
-    are a point; another group asked for comes back in a HelloRetryRequest)."""
+    are a point; another group asked for comes back in a HelloRetryRequest). 1.0.161:
+    `sigalgs` the signature algorithms offered, `legacy` the client_version written (a version
+    from the future, for the intolerance test), `grease` unknown values (RFC 8701) in the
+    suites, groups and extensions, `pad_to` a padding extension to that length, `sct` the
+    signed_certificate_timestamp extension."""
     groups = list(groups if groups is not None else [29, 23, 24, 25, 30, 256, 257])
-    legacy = min(version, 0x0303)
+    if grease:
+        groups = [0x2a2a] + groups
+    legacy = min(version, 0x0303) if legacy is None else legacy
     exts = b''
     if sni and version >= 0x0301 and not re.match(r'^[0-9.]+\Z|:', sni):
         name = sni.encode('idna') if not sni.isascii() else sni.encode()
@@ -209,7 +217,11 @@ def client_hello(version, suites, sni='', groups=None, tls13=False, alpn=None, o
         exts += _ext(10, _u16list(groups))
         exts += _ext(11, b'\x01\x00')
         if version >= 0x0303:
-            exts += _ext(13, _u16list(SIGALGS))
+            exts += _ext(13, _u16list(sigalgs or SIGALGS))
+        if sct:
+            exts += _ext(18, b'')
+        if grease:
+            exts = _ext(0x0a0a, b'') + exts + _ext(0x3a3a, b'\x00')
         if ocsp:
             exts += _ext(5, b'\x01\x00\x00\x00\x00')
         if ticket and version <= 0x0303:
@@ -236,9 +248,12 @@ def client_hello(version, suites, sni='', groups=None, tls13=False, alpn=None, o
             exts += _ext(51, struct.pack('!H', len(shares)) + shares)
             exts += _ext(45, b'\x01\x01')
     sids = b'\x20' + os.urandom(32) if tls13 else b'\x00'
-    cs = list(suites) + list(scsv)
+    cs = ([0x1a1a] if grease else []) + list(suites) + list(scsv)
     body = struct.pack('!H', legacy) + os.urandom(32) + sids + _u16list(cs) + \
         (b'\x02\x01\x00' if compression else b'\x01\x00')
+    if pad_to and version >= 0x0301:
+        have = len(body) + 2 + len(exts) + 4 + 4
+        exts += _ext(21, bytes(max(0, pad_to - have)))
     if exts:
         body += struct.pack('!H', len(exts)) + exts
     hs = b'\x01' + struct.pack('!I', len(body))[1:] + body
@@ -270,6 +285,13 @@ class Answer(object):
         self.certs = []
         self.error = ''
         self.sslv2 = False
+        self.dh_p = 0
+        self.dh_g = 0
+        self.dh_ys = b''
+        self.ec_pub = b''
+        self.ske_sigalg = 0
+        self.ocsp_der = b''
+        self.share = b''
 
     def words(self):
         if self.ok:
@@ -319,22 +341,41 @@ def _parse_sh(a, body):
         a.version = struct.unpack('!H', a.exts[43])[0]
     if 51 in a.exts and len(a.exts[51]) >= 2:
         a.group = struct.unpack('!H', a.exts[51][:2])[0]
+        a.share = a.exts[51][4:]
 
 
 def _parse_ske(a, body):
     if not body:
         return
     kx = SUITES.get(a.suite, {}).get('kx')
+    end = 0
     if kx in ('ECDHE', 'AECDH') and body[0] == 3 and len(body) >= 3:
         a.group = struct.unpack('!H', body[1:3])[0]
+        if len(body) >= 4:
+            a.ec_pub = body[4:4 + body[3]]
+            end = 4 + body[3]
     elif kx in ('DHE', 'ADH') and len(body) >= 2:
         pl = struct.unpack('!H', body[0:2])[0]
         p = body[2:2 + pl].lstrip(b'\x00')
         a.dh_bits = len(p) * 8 - (8 - p[0].bit_length() if p else 0)
+        a.dh_p = int.from_bytes(p, 'big') if p else 0
+        at = 2 + pl
+        vals = []
+        for _i in range(2):
+            ln = struct.unpack('!H', body[at:at + 2])[0]
+            vals.append(body[at + 2:at + 2 + ln])
+            at += 2 + ln
+        a.dh_g = int.from_bytes(vals[0], 'big') if vals[0] else 0
+        a.dh_ys = vals[1]
+        end = at
+    if end and a.version == 0x0303 and kx in ('ECDHE', 'DHE') and len(body) >= end + 2:
+        a.ske_sigalg = struct.unpack('!H', body[end:end + 2])[0]
 
 
-def hello(host, port, data, timeout=TIMEOUT, want_certs=False, v2=False):
-    """One connection: the hello sent, the answer read as far as it is in plaintext."""
+def hello(host, port, data, timeout=TIMEOUT, want_certs=False, v2=False, then=None):
+    """One connection: the hello sent, the answer read as far as it is in plaintext. `then`
+    (1.0.161): called with (socket, answer, deadline) at the ServerHelloDone - the probes that
+    go on from there (heartbeat, early ChangeCipherSpec)."""
     a = Answer()
     end = time.monotonic() + timeout
     try:
@@ -389,10 +430,14 @@ def hello(host, port, data, timeout=TIMEOUT, want_certs=False, v2=False):
                         p += 3 + cl
                 elif mt == 22:
                     a.ocsp = True
+                    if len(body) > 4 and body[0] == 1:
+                        a.ocsp_der = body[4:4 + struct.unpack('!I', b'\x00' + body[1:4])[0]]
                 elif mt == 12:
                     _parse_ske(a, body)
                 elif mt == 14:
                     a.ok = True
+                    if then is not None:
+                        then(s, a, end)
                     return a
             if len(hs) > 1 << 20:
                 return a
@@ -566,7 +611,7 @@ def scan(host, port, sni='', store=None, budget=SCAN_S):
     best12 = next((v for v in (0x0303, 0x0302, 0x0301, 0x0300) if offered[v]), None)
     if best12:
         jobs[('feat',)] = pool.submit(ask, _proto_hello(best12, LEGACY_SUITES, sni,
-                                                        alpn=['h2', 'http/1.1']),
+                                                        alpn=['h2', 'http/1.1'], sct=True),
                                       want_certs=True)
         jobs[('comp',)] = pool.submit(ask, _proto_hello(best12, LEGACY_SUITES, sni,
                                                         compression=True))
@@ -581,6 +626,15 @@ def scan(host, port, sni='', store=None, budget=SCAN_S):
                                                       TLS13_SUITES if not best12 else
                                                       LEGACY_SUITES,
                                                       'no-such-name.invalid'))
+    # the deeper probes (1.0.161, tlsprobe.py)
+    from acmelib.certs import tlsprobe as P
+    me = sys.modules[__name__]
+    jobs[('dh',)] = pool.submit(P.dh_probe, ask, me, sni, offered)
+    jobs[('sig',)] = pool.submit(P.sigalgs_probe, ask, me, sni, offered)
+    jobs[('intol',)] = pool.submit(P.intolerance_probe, ask, me, sni, offered)
+    jobs[('hb',)] = pool.submit(P.heartbleed_probe, host, port, me, sni, offered)
+    jobs[('ccs',)] = pool.submit(P.ccs_probe, host, port, me, sni, offered)
+    jobs[('res',)] = pool.submit(P.resumption_probe, host, port, sni, offered)
     # the clients
     for name, mv, suites, groups in CLIENTS:
         jobs[('sim', name)] = pool.submit(
@@ -630,7 +684,8 @@ def scan(host, port, sni='', store=None, budget=SCAN_S):
                 'session_tickets': 35 in fa.exts,
                 'ocsp_stapling': bool(fa.ocsp or 5 in fa.exts),
                 'heartbeat': 15 in fa.exts, 'encrypt_then_mac': 22 in fa.exts,
-                'alpn': _alpn_of(fa.exts.get(16))}
+                'alpn': _alpn_of(fa.exts.get(16)),
+                'sct_tls': P.sct_count(fa.exts.get(18))}
     ca = res.get(('comp',))
     feat['compression'] = bool(ca and ca.ok and ca.compression == 1)
     sa = res.get(('scsv',))
@@ -640,6 +695,12 @@ def scan(host, port, sni='', store=None, budget=SCAN_S):
     feat['unknown_sni'] = ('refused (%s)' % ALERTS.get(ba.alert, ba.alert)) if ba and \
         ba.alert is not None else ('answered' if ba and ba.ok else (ba.words() if ba else '-'))
     out['features'] = feat
+    out['dh'] = res.get(('dh',))
+    out['sigalgs'] = res.get(('sig',))
+    out['intolerance'] = res.get(('intol',))
+    out['heartbleed'] = res.get(('hb',))
+    out['ccs'] = res.get(('ccs',))
+    feat['resumption'] = res.get(('res',))
     # the clients
     sims = []
     for name, mv, _s, _g in CLIENTS:
@@ -661,7 +722,13 @@ def scan(host, port, sni='', store=None, budget=SCAN_S):
     out['http'] = _http(host, port, sni) if port in (443, 8443, 4443, 9443) or \
         'http/1.1' in (feat.get('alpn') or []) or 'h2' in (feat.get('alpn') or []) else None
     out['caa'] = _caa(sni or host, store)
-    out['tlsa'] = _tlsa(sni or host, port, (out['chain'] or {}).pop('_ders', []), store)
+    ders = (out['chain'] or {}).pop('_ders', [])
+    if ders:
+        out['chain'].update(P.chain_probe(ders, out['chain'].get('trusted'),
+                                          out['chain'].get('why') or ''))
+    out['revocation'] = P.revocation_probe(ders, fa.ocsp_der if fa is not None and fa.ok
+                                           else b'') if ders else None
+    out['tlsa'] = _tlsa(sni or host, port, ders, store)
     out['dnssec'] = _dnssec(sni or host, out, store)
     out['vulns'] = _vulns(out, offered)
     out['rating'] = _rating(out, offered)
@@ -950,15 +1017,33 @@ def _vulns(o, offered):
         'no CBC cipher in TLS 1.0', 'warn')
     add('CRIME (TLS compression)', f.get('compression'), 'TLS compression is on',
         'no TLS compression')
-    add('Heartbeat extension', f.get('heartbeat'),
-        'the heartbeat extension is on - Heartbleed itself is not tested here',
-        'the heartbeat extension is off', 'warn')
+    hb = o.get('heartbleed') or {}
+    add('Heartbleed', hb.get('state') == 'yes', hb.get('says') or '',
+        hb.get('says') or ('the heartbeat extension is on' if f.get('heartbeat') else
+                           'the heartbeat extension is off'),
+        tested=hb.get('state') in ('yes', 'no'))
+    cc = o.get('ccs') or {}
+    add('CCS injection (CVE-2014-0224)', cc.get('state') == 'yes', cc.get('says') or '',
+        cc.get('says') or '', tested=cc.get('state') in ('yes', 'no'))
     add('FREAK / export ciphers', any('EXPORT' in n for n in names), 'export ciphers offered',
         'no export cipher')
     weakdh = [s for s in allsuites if s['dh_bits'] and s['dh_bits'] < 2048]
     add('Logjam / weak DH', bool(weakdh), 'Diffie-Hellman of %s bits' % (
         min(s['dh_bits'] for s in weakdh) if weakdh else 0), 'no DH under 2048 bits',
         'bad' if weakdh and min(s['dh_bits'] for s in weakdh) < 1024 else 'warn')
+    dh = (o.get('dh') or {}).get('dhe') or {}
+    if dh:
+        add('DH prime', dh.get('tone') != 'good', dh.get('says') or '', dh.get('says') or '',
+            dh.get('tone') if dh.get('tone') != 'good' else 'warn')
+        add('DH public value reused', dh.get('reuse'), 'the same on two connections - '
+            'its secret is kept, forward secrecy weaker', 'new on each connection', 'warn')
+    if (o.get('dh') or {}).get('ecdhe_reuse') is not None:
+        add('ECDHE public key reused', o['dh']['ecdhe_reuse'], 'the same on two connections',
+            'new on each connection', 'warn')
+    bad_in = [r for r in o.get('intolerance') or [] if not r.get('ok')]
+    if o.get('intolerance'):
+        add('Intolerance', bool(bad_in), 'refuses ' + ', '.join(r['name'] for r in bad_in),
+            'answers a version from the future, unknown values and long hellos', 'warn')
     add('SWEET32 (64-bit blocks)', any('3DES' in n or 'IDEA' in n for n in names),
         '3DES or IDEA offered', 'no 64-bit block cipher', 'warn')
     add('RC4', any('RC4' in n for n in names), 'RC4 offered', 'no RC4')
@@ -973,6 +1058,10 @@ def _vulns(o, offered):
     add('Forward secrecy', bool(nofs) and not any(s['fs'] for s in allsuites),
         'no forward secrecy at all', 'with every modern client' if not nofs else
         'yes - and %d suites without it are offered too' % len(nofs), 'bad')
+    rv = o.get('revocation') or {}
+    if rv:
+        add('Revoked certificate', rv.get('state') == 'revoked', 'the certificate is revoked',
+            rv.get('says') or '', tested=rv.get('state') in ('good', 'revoked'))
     v.append({'name': 'ROBOT, insecure client renegotiation, 0-RTT', 'state': 'untested',
               'tone': 'dim', 'says': 'not tested here - they need more than hellos'})
     return v
@@ -1038,7 +1127,14 @@ def _rating(o, offered):
         cap('B', 'no forward secrecy')
     if f and f.get('secure_renegotiation') is False:
         cap('C', 'no secure renegotiation')
-    if ch.get('trusted') is False:
+    if (o.get('heartbleed') or {}).get('state') == 'yes':
+        cap('F', 'Heartbleed')
+    if (o.get('ccs') or {}).get('state') == 'yes':
+        cap('F', 'CCS injection (CVE-2014-0224)')
+    if (o.get('revocation') or {}).get('state') == 'revoked':
+        caps.append({'grade': 'T', 'why': 'the certificate is revoked'})
+        grade = 'T'
+    elif ch.get('trusted') is False:
         g = 'M' if ch.get('mismatch') else 'T'
         caps.append({'grade': g, 'why': ('the certificate is not for the name asked: %s'
                                          if g == 'M' else 'the certificate is not trusted: %s')
