@@ -90,8 +90,8 @@ def _helpdesk_lookup(h, s):
 def _helpdesk_sample(h, s):
     b = _body(h)
     try:
-        return {'ticket': H.sample(h.store, b.get('settings') if isinstance(b.get('settings'),
-                                                                             dict) else None)}
+        return H.sample(h.store, b.get('settings') if isinstance(b.get('settings'), dict)
+                        else None, str(b.get('key') or '') or None)
     except ValueError as e:
         raise E.ApiError(400, str(e))
 

@@ -110,15 +110,52 @@ Jira refusing or out of reach: the turn stops, the log and the pane say it, an e
 (warn) the first time and every sixth; Jira is not asked again for 5 minutes, doubling to an hour
 (or as its `Retry-After` says for 429).
 
-## Texts
+## Texts (1.0.154)
 
-The language (Czech, English, or the alerts'), the **summary** (`[acme] {title}`) and the
-**description** (`{said}\n\n{facts}\n\n{link}`), with `{title} {said} {facts} {link} {url}
-{category} {level} {node} {team} {since} {key}`; `{facts}` is the category, level, node, team,
-since, the site and the problem's key, a line each; `{link}` opens the part of acme that has it
-(`alerts_url`). A **site tag** goes into the problem's label - two installations raising into one
-Jira never take each other's tickets. *A ticket as it would be* shows one of a problem there is
-now (or an example).
+**Language**: Czech, English, the alerts' - or **both** in one ticket (the description in Czech,
+a line `----`, then in English; the summary in Czech, or "Czech / English" as set). Each language
+has its own **summary** and **description** (`summary`, `description` - English;
+`summary_cs`, `description_cs` - Czech), with what is between braces put in, in that language
+(acme's own words go through the pages' translation; a problem's title too, where it has one).
+Comments ("still there", "it is back", "it is over") are in the ticket's language(s).
+
+**Form**: plain text, or **Jira wiki markup** - `h4.` headings, the facts and the details as
+`||label|value|` tables, the last job as `{noformat}`. The preview shows it as Jira shows it, or
+as sent.
+
+| Put in | |
+|---|---|
+| `{title}` `{said}` | the problem in one line, what acme says of it |
+| `{howto}` | what to do - a hint of its kind (renew now, look at the last job, check the target's address and sign-in, free space…) |
+| `{facts}` | the category, level, node, team, since, how long, the site, acme's version and the problem's key |
+| `{details}` | what acme knows of it: the certificate (names, source, validation, key, state, valid until and days left, renews itself, version, serial, the last error, failed in a row, its deployments); for a deployment the target (kind, where - host, address, URL, never a password - its team), the version on it of the current one, last tried, last deployed, tried again; for a test its kind, where, result, what it said, last run, last worked |
+| `{steps}` | the steps of the last job (`steps_lines`, 40; the debug lines only as set) |
+| `{link}` `{url}` | *Open in acme:* and the address, the address only |
+| `{category}` `{level}` `{node}` `{team}` `{since}` `{duration}` `{site}` `{version}` `{key}` `{route}` | each alone |
+
+A new installation's description is `{said}` `{howto}` `{facts}` `{details}` `{steps}` `{link}`;
+*Start from* puts one of three in the language shown: **Detailed**, **Short** (the problem and
+the link), **For the helpdesk** (what to do first, the facts after). A summary is cut at 250
+characters (the counter says it), a description at 30 000.
+
+**The whole log as an attachment** (`attach_log`, on): each new ticket gets a text file
+`acme-<problem>-<time>.log` - the ticket's text, then every step of the problem's last jobs (up to
+three: the deployment's, the certificate's renewals, a test's certificate), with the debug lines
+only when `attach_debug` is on; for a problem of the nodes (no job) the warnings and faults of
+the last 24 hours (of its node). At most `attach_max_kb` (512) kB. With `attach_comments` a fresh
+log goes with each "still there" too. A request's file goes through its service desk
+(`attachTemporaryFile`, then the request's attachment, not public unless comments are), else -
+or where that is refused - on the issue (`POST /rest/api/2/issue/<key>/attachments`,
+`X-Atlassian-Token: no-check`). A file that cannot be attached is said in the log; the ticket
+stays.
+
+**Never in a ticket or its file**: a password, a token (`Authorization: Bearer|Basic …` is
+masked), a private key (left out), a database's password (`scrub_secret`).
+
+A **site tag** goes into the problem's label - two installations raising into one Jira never
+take each other's tickets. *A ticket as it would be* shows the ticket and its file of a problem
+there is now (●) or an example of each kind (○, from this installation's own certificates,
+deployments and tests where there are some), as set on the page - saved or not.
 
 ## Overview, log, test
 

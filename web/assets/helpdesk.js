@@ -23,7 +23,7 @@
     make: ['ok', 'Raised'], comment: ['info', 'Commented'], close: ['ok', 'Closed'],
     reopen: ['warn', 'Back'], trial: ['violet', 'Trial'], error: ['bad', 'Error'],
     found: ['info', 'Found'], left: ['dim', 'Left closed'], over: ['dim', 'Over'],
-    test: ['violet', 'Test'], forget: ['dim', 'Forgotten']
+    test: ['violet', 'Test'], forget: ['dim', 'Forgotten'], attach: ['info', 'Attached']
   };
 
   function tr(s) {
@@ -804,72 +804,269 @@
   }
 
   /* ---- Texts ----------------------------------------------------------------------------------- */
+  var PH = [
+    ['title', 'The problem in one line'], ['said', 'What acme says of it'],
+    ['howto', 'What to do - a hint for its kind'],
+    ['facts', 'The problem: category, level, node, team, since, how long, site, version, key'],
+    ['details', 'What acme knows of it: the certificate, the target, the test, the last error'],
+    ['steps', 'The steps of its last job (as many lines as set)'],
+    ['link', 'Open in acme: and the address'], ['url', 'The address only'],
+    ['category', 'Its category'], ['level', 'Fault or warning'], ['node', 'The node'],
+    ['team', 'The team it belongs to'], ['since', 'Since when'], ['duration', 'How long it lasts'],
+    ['site', 'This installation'], ['version', 'acme\'s version'], ['key', 'The problem\'s key'],
+    ['route', 'The rule that sent it']];
+  var PRESETS = [
+    ['detailed', 'Detailed', 'everything that helps to put it right', '[acme] {title}',
+     '{said}\n\n{howto}\n\n{facts}\n\n{details}\n\n{steps}\n\n{link}'],
+    ['short', 'Short', 'the problem and the link', '[acme] {title}', '{said}\n\n{link}'],
+    ['agent', 'For the helpdesk', 'what to do first, the facts after', '[acme] {category}: {title}',
+     '{howto}\n\n{said}\n\n{details}\n\n{facts}\n\n{steps}\n\n{link}']];
   function tabTexts(b) {
     var c = HD.cfg;
-    var g = grid('two');
-    var c1 = card('edit', 'The words of a ticket', 'Put in with what is between braces - click one to add it.', 'info');
-    c1._b.appendChild(field('Language', (function () {
-      var s = selectBox([['', tr('The alerts\' language')], ['cs', 'Čeština'], ['en', 'English']], c.lang || '');
-      s.onchange = function () { c.lang = s.value; touch(); };
-      return s;
-    })()));
-    var sum = textIn(c.summary, '[acme] {title}', function (v) { c.summary = v; });
+    HD.tpl = HD.tpl || (c.lang === 'en' ? 'en' : (c.lang === 'cs' ? 'cs' : 'cs'));
+    var g = grid('texts');
+    var left = el('div', 'hd-col');
+    /* the language and the form */
+    var c0 = card('globe', 'Language and form', 'In which language the tickets are written - or in both, Czech first - and whether Jira shows them formatted.', 'info');
+    c0._b.appendChild(field('Language', seg([['', 'The alerts\'', 'bell'], ['cs', 'Čeština', null], ['en', 'English', null], ['both', 'Both', 'globe', 'cs + en']], c.lang || '', function (v) {
+      c.lang = v;
+      if (v === 'en' || v === 'cs') HD.tpl = v;
+      draw();
+    }, 'mini')));
+    c0._b.querySelectorAll('.hd-segb[data-v="cs"] b, .hd-segb[data-v="en"] b').forEach(function (x) {
+      noI18n(x);
+      x.textContent = x.parentNode.parentNode.dataset.v === 'cs' ? 'Čeština' : 'English';
+    });
+    if (c.lang === 'both') {
+      c0._b.appendChild(field('The summary of both', seg([['first', 'Czech only'], ['both', 'Czech / English']], c.summary_both || 'first', function (v) { c.summary_both = v; refresh(); }, 'mini'), 'The description has both, Czech first, a line between.'));
+    }
+    c0._b.appendChild(field('Form', seg([['plain', 'Plain text', 'edit', 'as written'], ['wiki', 'Jira wiki markup', 'list', 'headings, tables, the log as code']], c.format || 'plain', function (v) { c.format = v; refresh(); }, 'mini')));
+    left.appendChild(c0);
+    /* the templates */
+    var c1 = card('edit', 'The words of a ticket', 'Each language has its own words; what is between braces is put in, in the ticket\'s language.', 'violet');
+    var lt = el('div', 'hd-ltabs');
+    [['cs', 'Čeština'], ['en', 'English']].forEach(function (x) {
+      var used = c.lang === 'both' || c.lang === x[0] || (!c.lang);
+      var t = el('button', 'hd-ltab' + (HD.tpl === x[0] ? ' on' : '') + (used ? '' : ' unused'));
+      t.type = 'button';
+      noI18n(t);
+      t.textContent = x[1];
+      if (!used) t.title = tr('Not used with the language chosen');
+      t.onclick = function () { HD.tpl = x[0]; draw(); };
+      lt.appendChild(t);
+    });
+    c1._b.appendChild(lt);
+    var sk = HD.tpl === 'cs' ? 'summary_cs' : 'summary', dk = HD.tpl === 'cs' ? 'description_cs' : 'description';
+    var cnt = function (box, most, out) { out.textContent = box.value.length + ' / ' + most; out.classList.toggle('over', box.value.length > most); };
+    var sum = textIn(c[sk], '[acme] {title}', function (v) { c[sk] = v; cnt(sum, 250, sc); refresh(); });
     sum.id = 'hd-summary';
-    c1._b.appendChild(field('Summary', sum));
-    var desc = el('textarea', 'hd-ta mono');
+    var sc = data('span', 'hd-count', '');
+    var sw1 = el('div', 'hd-withcount');
+    sw1.appendChild(sum);
+    sw1.appendChild(sc);
+    cnt(sum, 250, sc);
+    c1._b.appendChild(field('Summary', sw1));
+    var desc = el('textarea', 'hd-ta mono hd-desc');
     desc.id = 'hd-desc';
-    desc.rows = 7;
-    desc.value = c.description || '';
-    desc.oninput = function () { c.description = desc.value; touch(); };
-    c1._b.appendChild(field('Description', desc));
+    desc.rows = 10;
+    desc.value = c[dk] || '';
+    var dc = data('span', 'hd-count', '');
+    desc.oninput = function () { c[dk] = desc.value; cnt(desc, 8000, dc); touch(); refresh(); };
+    var sw2 = el('div', 'hd-withcount');
+    sw2.appendChild(desc);
+    sw2.appendChild(dc);
+    cnt(desc, 8000, dc);
+    c1._b.appendChild(field('Description', sw2));
     var last = desc;
-    sum.onfocus = function () { last = sum; };
-    desc.onfocus = function () { last = desc; };
-    var ph = el('div', 'hd-chips');
-    ['title', 'said', 'facts', 'link', 'url', 'category', 'level', 'node', 'team', 'since', 'key'].forEach(function (k) {
-      var ch = el('button', 'hd-chip mono');
+    sum.addEventListener('focus', function () { last = sum; });
+    desc.addEventListener('focus', function () { last = desc; });
+    var pre = el('div', 'hd-presets');
+    PRESETS.forEach(function (x) {
+      var pb = el('button', 'hd-preset');
+      pb.type = 'button';
+      pb.dataset.preset = x[0];
+      pb.appendChild(el('b', '', x[1]));
+      pb.appendChild(el('span', '', x[2]));
+      pb.onclick = function () { c[sk] = x[3]; c[dk] = x[4]; draw(); };
+      pre.appendChild(pb);
+    });
+    c1._b.appendChild(field('Start from', pre));
+    var ph = el('div', 'hd-phs');
+    PH.forEach(function (x) {
+      var ch = el('button', 'hd-ph');
       ch.type = 'button';
-      noI18n(ch);
-      ch.textContent = '{' + k + '}';
+      ch.title = tr(x[1]);
+      var code = data('code', '', '{' + x[0] + '}');
+      ch.appendChild(code);
+      ch.appendChild(el('span', '', x[1]));
       ch.onclick = function () {
-        var at = last.selectionStart || last.value.length;
-        last.value = last.value.slice(0, at) + '{' + k + '}' + last.value.slice(last.selectionEnd || at);
+        var at = last.selectionStart === undefined ? last.value.length : last.selectionStart;
+        last.value = last.value.slice(0, at) + '{' + x[0] + '}' + last.value.slice(last.selectionEnd || at);
         last.dispatchEvent(new Event('input'));
         last.focus();
       };
       ph.appendChild(ch);
     });
-    c1._b.appendChild(field('Put in', ph, '{facts}: the category, level, node, team, since, the site and the problem\'s key, a line each.'));
+    c1._b.appendChild(field('Put in - click one', ph));
     c1._b.appendChild(field('Site tag', textIn(c.site_tag, 'prague', function (v) { c.site_tag = v.trim(); }), 'In the problem\'s label - two installations raising into one Jira never take each other\'s tickets.'));
-    g.appendChild(c1);
-    var c2 = card('eye', 'A ticket as it would be', 'Of a problem there is now - or of an example.', 'violet');
+    left.appendChild(c1);
+    /* what goes in */
+    var c2 = card('archive', 'What goes with it', 'As much as helps to put it right - never a password, a token or a private key.', 'ok');
+    var r1 = el('div', 'hd-row2');
+    r1.appendChild(field('What acme knows of it', sw(c.details !== false, function (v) { c.details = v; refresh(); }), '{details} and {steps}: the certificate, the target or the test, the last error, the last job.'));
+    r1.appendChild(field('Lines of the last job', numBox(c.steps_lines === undefined ? 40 : c.steps_lines, 0, 500, function (v) { c.steps_lines = v; refresh(); }), 'In the description; the whole job is in the log attached.'));
+    c2._b.appendChild(r1);
+    var r2 = el('div', 'hd-row2');
+    r2.appendChild(field('Attach the whole log', sw(c.attach_log !== false, function (v) { c.attach_log = v; refresh(); }), 'A text file on each new ticket: what it says, what is known, every step of its last jobs - or, for a problem of the nodes, the warnings of the last day.'));
+    r2.appendChild(field('With the comments too', sw(c.attach_comments, function (v) { c.attach_comments = v; }), 'A fresh log with each "still there".'));
+    c2._b.appendChild(r2);
+    var r3 = el('div', 'hd-row2');
+    r3.appendChild(field('The debug lines too', sw(c.attach_debug, function (v) { c.attach_debug = v; refresh(); }), 'What was sent and answered, in full - for the one who digs.'));
+    r3.appendChild(field('The log at most (kB)', numBox(c.attach_max_kb || 512, 16, 10240, function (v) { c.attach_max_kb = v; })));
+    c2._b.appendChild(r3);
+    left.appendChild(c2);
+    g.appendChild(left);
+    /* the preview */
+    var c3 = card('eye', 'A ticket as it would be', 'Of a problem there is now, or an example of each kind - as set here, saved or not.', 'violet');
+    c3.classList.add('hd-sticky');
+    var pick = el('select', 'hd-pickp');
+    pick.id = 'hd-sample-key';
+    noI18n(pick);
     var pv = el('div', 'hd-ticket');
-    var go = function (bt) {
-      if (bt) busy(bt, true);
-      api('helpdesk/sample', {settings: c}).then(function (x) {
-        var t = x.ticket || {};
-        clear(pv);
-        var head = el('div', 'hd-ticket-h');
-        head.appendChild(ic('list', 16));
-        head.appendChild(data('span', 'hd-ticket-k', t.how === 'issue' ? (t.project || '?') + '-123' : 'HD-123'));
-        if (t.priority) head.appendChild(pill(t.priority, /High/.test(t.priority) ? 'bad' : 'warn', 'up', true));
-        pv.appendChild(head);
-        pv.appendChild(data('h4', 'hd-ticket-t', t.summary || ''));
-        var lbs = el('div', 'hd-chips');
-        (t.labels || []).forEach(function (l) { lbs.appendChild(pill(l, 'dim', null, true)); });
-        pv.appendChild(lbs);
-        pv.appendChild(data('pre', 'hd-ticket-d', t.description || ''));
-        var where = el('div', 'muted small');
-        where.textContent = (t.how === 'issue' ? tr('Issue of project {0}, type {1}').replace('{0}', t.project || '?').replace('{1}', t.issue_type || '?') :
-          tr('Request in service desk {0}, request type {1}').replace('{0}', t.sd || '?').replace('{1}', t.rt || '?')) + (t.route ? ' · ' + tr('rule: {0}').replace('{0}', t.route) : '');
-        pv.appendChild(where);
-      }).catch(function (e) { clear(pv); pv.appendChild(data('p', 'bad', (e && e.message) || String(e))); }).then(function () { if (bt) busy(bt, false); });
+    var att = el('div', 'hd-att');
+    var mode = HD.pvMode || 'shown';
+    var ms = seg([['shown', 'As Jira shows it', 'eye'], ['raw', 'As sent', 'edit']], mode, function (v) { HD.pvMode = v; paint(); }, 'mini');
+    var head = el('div', 'hd-pvbar');
+    head.appendChild(pick);
+    head.appendChild(ms);
+    c3._b.appendChild(head);
+    c3._b.appendChild(pv);
+    c3._b.appendChild(att);
+    var got = null;
+    var paint = function () {
+      if (!got) return;
+      var t = got.ticket || {};
+      clear(pv);
+      var hd = el('div', 'hd-ticket-h');
+      hd.appendChild(ic('list', 16));
+      hd.appendChild(data('span', 'hd-ticket-k', t.how === 'issue' ? (t.project || '?') + '-123' : 'HD-123'));
+      if (t.priority) hd.appendChild(pill(t.priority, /High/.test(t.priority) ? 'bad' : 'warn', 'up', true));
+      pv.appendChild(hd);
+      pv.appendChild(data('h4', 'hd-ticket-t', t.summary || ''));
+      var lbs = el('div', 'hd-chips');
+      (t.labels || []).forEach(function (l) { lbs.appendChild(pill(l, 'dim', null, true)); });
+      pv.appendChild(lbs);
+      if ((HD.pvMode || 'shown') === 'shown') pv.appendChild(rendered(t.description || '', HD.cfg.format === 'wiki'));
+      else pv.appendChild(data('pre', 'hd-ticket-d', t.description || ''));
+      var where = el('div', 'muted small');
+      where.textContent = (t.how === 'issue' ? tr('Issue of project {0}, type {1}').replace('{0}', t.project || '?').replace('{1}', t.issue_type || '?') :
+        tr('Request in service desk {0}, request type {1}').replace('{0}', t.sd || '?').replace('{1}', t.rt || '?')) + (t.route ? ' · ' + tr('rule: {0}').replace('{0}', t.route) : '');
+      pv.appendChild(where);
+      clear(att);
+      var a = got.attachment || {};
+      if (a.on) {
+        var box = el('details', 'hd-attbox');
+        var sm = el('summary', '');
+        sm.appendChild(ic('archive', 15));
+        sm.appendChild(data('b', '', a.name));
+        sm.appendChild(data('span', 'muted small', Math.max(1, Math.round(a.size / 1024)) + ' kB'));
+        sm.appendChild(el('span', 'hd-att-l', 'attached'));
+        box.appendChild(sm);
+        box.appendChild(data('pre', 'hd-att-t', a.text));
+        att.appendChild(box);
+      }
     };
-    c2._b.appendChild(btn('Show it as set', 'eye', 'small', go));
-    c2._b.appendChild(pv);
+    var go = function () {
+      api('helpdesk/sample', {settings: c, key: HD.sampleKey || ''}).then(function (x) {
+        got = x;
+        HD.sampleKey = x.key;
+        clear(pick);
+        (x.choices || []).forEach(function (ch) {
+          var o = el('option', '');
+          o.value = ch.key;
+          o.textContent = (ch.real ? '● ' : '○ ') + ch.title;
+          pick.appendChild(o);
+        });
+        pick.value = x.key;
+        paint();
+      }).catch(function (e) { clear(pv); pv.appendChild(data('p', 'bad', (e && e.message) || String(e))); });
+    };
+    pick.onchange = function () { HD.sampleKey = pick.value; go(); };
+    var timer = null;
+    refresh = function () { touch(); clearTimeout(timer); timer = setTimeout(go, 600); };
+    c3._b.appendChild(el('p', 'muted small', '● a problem there is now · ○ an example'));
     go();
-    g.appendChild(c2);
+    g.appendChild(c3);
     b.appendChild(g);
+  }
+  var refresh = function () {};
+  /* Jira wiki markup as Jira shows it, the parts acme writes: h4. headings, ||tables||,
+     {noformat}, ----, links. */
+  function rendered(text, wiki) {
+    var box = el('div', 'hd-ticket-r');
+    var lines = String(text || '').split('\n');
+    var i = 0, para = [];
+    var flush = function () {
+      if (!para.length) return;
+      var p = el('p', '');
+      para.forEach(function (l, k) {
+        if (k) p.appendChild(document.createElement('br'));
+        linkify(p, l);
+      });
+      box.appendChild(p);
+      para = [];
+    };
+    while (i < lines.length) {
+      var l = lines[i];
+      if (wiki && /^\{noformat\}\s*$/.test(l)) {
+        flush();
+        var code = [];
+        i++;
+        while (i < lines.length && !/^\{noformat\}\s*$/.test(lines[i])) { code.push(lines[i]); i++; }
+        box.appendChild(data('pre', 'hd-r-code', code.join('\n')));
+        i++;
+        continue;
+      }
+      if (wiki && /^h[1-6]\.\s/.test(l)) { flush(); box.appendChild(data('h5', 'hd-r-h', l.replace(/^h[1-6]\.\s*/, ''))); i++; continue; }
+      if (/^----\s*$/.test(l)) { flush(); box.appendChild(el('hr', 'hd-r-hr')); i++; continue; }
+      if (wiki && /^\|\|/.test(l)) {
+        flush();
+        var tb = el('table', 'hd-r-t');
+        while (i < lines.length && /^\|\|/.test(lines[i])) {
+          var m = lines[i].replace(/^\|\|/, '').replace(/\|\s*$/, '');
+          var at = m.indexOf('|');
+          var tr_ = el('tr', '');
+          tr_.appendChild(data('th', '', at >= 0 ? m.slice(0, at) : m));
+          var td = el('td', '');
+          noI18n(td);
+          linkify(td, at >= 0 ? m.slice(at + 1) : '');
+          tr_.appendChild(td);
+          tb.appendChild(tr_);
+          i++;
+        }
+        box.appendChild(tb);
+        continue;
+      }
+      if (!wiki && /^[^\s].{0,30}:$/.test(l) && i + 1 < lines.length && lines[i + 1].trim()) { flush(); box.appendChild(data('h5', 'hd-r-h', l.replace(/:$/, ''))); i++; continue; }
+      if (!l.trim()) { flush(); i++; continue; }
+      para.push(l);
+      i++;
+    }
+    flush();
+    noI18n(box);
+    return box;
+  }
+  function linkify(node, text) {
+    String(text).split(/(https?:\/\/\S+)/).forEach(function (bit) {
+      if (/^https?:\/\//.test(bit)) {
+        var a = el('a', '');
+        a.href = bit;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = bit;
+        node.appendChild(a);
+      } else if (bit) node.appendChild(document.createTextNode(bit));
+    });
   }
 
   /* ---- Log ------------------------------------------------------------------------------------- */

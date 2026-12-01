@@ -154,8 +154,12 @@ def defaults():
         'priority_field': True, 'labels': ['acme'], 'key_label': True, 'components': [],
         'extra_fields': {}, 'assignee': '',
         # the words
-        'lang': '', 'summary': '[acme] {title}',
-        'description': '{said}\n\n{facts}\n\n{link}',
+        'lang': '', 'summary': '[acme] {title}', 'description': '{said}\n\n{howto}\n\n{facts}\n\n{details}\n\n{steps}\n\n{link}',
+        'summary_cs': '[acme] {title}', 'description_cs': '{said}\n\n{howto}\n\n{facts}\n\n{details}\n\n{steps}\n\n{link}', 'summary_both': 'first',
+        'format': 'plain', 'details': True, 'steps_lines': 40,
+        # the whole log as an attachment of the ticket
+        'attach_log': True, 'attach_comments': False, 'attach_debug': False,
+        'attach_max_kb': 512,
         'comment_public': 'internal',
         # what is sent
         'categories': cats, 'routes': [],
@@ -339,10 +343,25 @@ def clean(store, b):
             raise ValueError('the other fields are too long')
         c['extra_fields'] = ef
     if 'lang' in b:
-        if b['lang'] not in ('', 'cs', 'en'):
-            raise ValueError('the language is cs, en or empty (the alerts\' own)')
+        if b['lang'] not in ('', 'cs', 'en', 'both'):
+            raise ValueError('the language is cs, en, both or empty (the alerts\' own)')
         c['lang'] = b['lang']
-    for k, n in (('summary', 250), ('description', 8000)):
+    for k in ('details', 'attach_log', 'attach_comments', 'attach_debug'):
+        if k in b:
+            c[k] = bool(b[k])
+    if 'format' in b:
+        if b['format'] not in ('plain', 'wiki'):
+            raise ValueError('the format is plain or wiki (Jira wiki markup)')
+        c['format'] = b['format']
+    if 'summary_both' in b:
+        if b['summary_both'] not in ('first', 'both'):
+            raise ValueError('the summary of both languages is first or both')
+        c['summary_both'] = b['summary_both']
+    for k, lo, hi in (('steps_lines', 0, 500), ('attach_max_kb', 16, 10240)):
+        if k in b:
+            c[k] = _int(b[k], k.replace('_', ' '), lo, hi)
+    for k, n in (('summary', 250), ('description', 8000), ('summary_cs', 250),
+                 ('description_cs', 8000)):
         if k in b:
             v = str(b[k] or '').strip()
             if not v:
@@ -790,6 +809,56 @@ class Jira(object):
             E.log_sparing('helpdesk-after', 'the helpdesk: %s keeps no %s (%s)' % (
                 key, ', '.join(what), e), 'info', every=3600)
 
+    def upload(self, path, name, data, extra=None):
+        """A multipart POST of one file (X-Atlassian-Token: no-check)."""
+        bound = '----acme%s' % hashlib.sha256(data[:4096] + name.encode()).hexdigest()[:24]
+        body = b''.join([
+            b'--' + bound.encode() + b'\r\n',
+            ('Content-Disposition: form-data; name="file"; filename="%s"\r\n' % name).encode(),
+            b'Content-Type: text/plain; charset=utf-8\r\n\r\n', data, b'\r\n',
+            b'--' + bound.encode() + b'--\r\n'])
+        req = urllib.request.Request(self.base + path, data=body, method='POST')
+        req.add_header('Accept', 'application/json')
+        req.add_header('Authorization', self._auth())
+        req.add_header('X-Atlassian-Token', 'no-check')
+        req.add_header('Content-Type', 'multipart/form-data; boundary=%s' % bound)
+        t0 = time.time()
+        try:
+            resp = self._open(req, float(self.c.get('timeout_s') or 20) * 3)
+            st, raw = resp.status, resp.read(1024 * 1024)
+        except urllib.error.HTTPError as e:
+            st, raw = e.code, (e.read(65536) if hasattr(e, 'read') else b'')
+        except (urllib.error.URLError, OSError, ssl.SSLError) as e:
+            raise JiraError('Jira could not be reached: %s' % (getattr(e, 'reason', None) or e))
+        self.calls.append({'method': 'POST', 'path': path, 'status': st,
+                           'ms': int(1000 * (time.time() - t0)), 'id': ''})
+        if st not in (200, 201):
+            raise JiraError(_said(st, raw.decode('utf-8', 'replace')), st)
+        try:
+            return json.loads(raw.decode('utf-8') or '{}')
+        except ValueError:
+            return {}
+
+    def attach(self, key, name, data, how, sd=''):
+        """A file on a ticket: a request's through the service desk (a temporary file, then
+        the attachment - not public), else (or where that is refused) on the issue."""
+        if how == 'request' and sd:
+            try:
+                d = self.upload('/rest/servicedeskapi/servicedesk/%s/attachTemporaryFile' % sd,
+                                name, data)
+                ids = [x.get('temporaryAttachmentId') for x in
+                       (d.get('temporaryAttachments') or []) if x.get('temporaryAttachmentId')]
+                if ids:
+                    self.call('POST', '/rest/servicedeskapi/request/%s/attachment' % key,
+                              {'temporaryAttachmentIds': ids,
+                               'public': self.c.get('comment_public') == 'public'})
+                    return True
+            except JiraError as e:
+                if e.status not in (400, 403, 404, 415):
+                    raise
+        self.upload('/rest/api/2/issue/%s/attachments' % key, name, data)
+        return True
+
     def browse(self, key):
         return '%s/browse/%s' % (self.base, key) if key else ''
 
@@ -947,30 +1016,365 @@ def _tr(lang, words):
     return E.mail_tr(words, lang) if lang and lang != 'en' else words
 
 
-def ticket_of(store, cfg, p, lang, route=None, team=''):
-    """What the ticket of a problem says and where it goes."""
+HOWTO = {
+    'cert_expired': 'Renew it now (Certificates → the certificate → Renew now) and deploy it; '
+                    'then find out why it was not renewed in time - its last job is below and '
+                    'attached.',
+    'cert_failed': 'Read the last job (below and attached): what the CA answered or how the '
+                   'validation went. Put the source or the validation right, then Renew now.',
+    'cert_expiring': 'Nothing renews it by itself: renew it by hand, or switch on its automatic '
+                     'renewal (its source must be able to issue it again).',
+    'cert_deploy': 'The target refused it or could not be reached - the last job is below and '
+                   'attached. Check the target\'s address, its sign-in and the device itself, '
+                   'then Deploy now.',
+    'cert_test': 'The server does not serve the current certificate: restart its service, or '
+                 'check that every node behind the name got it (What happens on the target).',
+    'agents': 'Check that acme-agent runs on the server and reaches acme (the agents\' port), '
+              'and what its policy allows.',
+    'acme_own': 'acme\'s own certificate: Settings → Certificates and TLS (or Automatic '
+                'certificates).',
+    'cluster': 'Check the node and the link between the nodes: Settings → High availability.',
+    'database': 'Check the database: Settings → The database.',
+    'backups': 'Check the backup destination and the last backup: Settings → Backups.',
+    'disks': 'Free space on the node: Settings → Disks and logs.',
+    'security': 'See Settings → High security and SELinux.',
+    'updates': 'See Settings → Upgrades and maintenance, and System updates.',
+    'delivery': 'Check mail, the SMS gateway and the log shipping: Settings → Mail, Codes by '
+                'e-mail and SMS, isemon, Syslog and SIEM.',
+    'directory': 'Check the directory\'s servers and acme\'s account in it: Settings → '
+                 'Directories.',
+    'manual': 'A step waits for a person on the node - the command is in the text above.',
+    'other': 'Open acme at the link below.',
+}
+STEP_LINES = 40
+
+
+def _when_of(ts):
+    try:
+        return time.strftime('%Y-%m-%d %H:%M', time.localtime(float(ts))) if ts else '-'
+    except (TypeError, ValueError):
+        return '-'
+
+
+def _left_words(na, lang):
+    if not na:
+        return ''
+    d = int((float(na) - time.time()) // 86400)
+    if d < 0:
+        return _tr(lang, 'expired {0} days ago').replace('{0}', str(-d))
+    return _tr(lang, 'in {0} days').replace('{0}', str(d))
+
+
+def _scrub(text_):
+    try:
+        t = E.scrub_secret(text_)
+    except Exception:                                   # noqa: BLE001
+        t = str(text_)
+    # bearer tokens, basic credentials, private keys - never into a ticket
+    t = re.sub(r'(?i)(authorization:\s*)(bearer|basic)\s+\S+', r'\1\2 ***', t)
+    t = re.sub(r'-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----',
+               '-----(a private key, left out)-----', t, flags=re.S)
+    return t
+
+
+def _job_lines(row, debug=False, most=None):
+    steps = []
+    try:
+        steps = json.loads(row.get('steps') or '[]')
+    except ValueError:
+        steps = []
+    out = []
+    for st in steps:
+        if not isinstance(st, (list, tuple)) or len(st) < 3:
+            continue
+        if st[1] == 'debug' and not debug:
+            continue
+        mark = {'ok': 'OK  ', 'warn': 'WARN', 'bad': 'FAIL', 'debug': 'dbg '}.get(st[1], '    ')
+        out.append('%s %s %s' % (time.strftime('%H:%M:%S', time.localtime(float(st[0]))), mark,
+                                 _scrub(st[2]).replace('\n', ' | ')))
+    if most and len(out) > most:
+        out = ['…'] + out[-most:]
+    return out
+
+
+def _cert_rows(store, cid, lang):
+    c = store.db.row('SELECT id, name, names, issuer, challenge, key_type, key_type_alt, state, '
+                     'not_after, auto_renew, owner, last_error, last_try, fails, serial, '
+                     'version FROM certs WHERE id = ?', (cid,))
+    if not c:
+        return None, []
+    names = ', '.join((json.loads(c.get('names') or '[]') or [])[:20]) if c.get('names') else ''
+    rows = [(_tr(lang, 'Certificate'), c['name']), (_tr(lang, 'Names'), names),
+            (_tr(lang, 'Source'), c.get('issuer') or '-'),
+            (_tr(lang, 'Validation'), c.get('challenge') or '-'),
+            (_tr(lang, 'Key'), (c.get('key_type') or '-') + (' + ' + c['key_type_alt']
+                                                             if c.get('key_type_alt') else '')),
+            (_tr(lang, 'State'), c.get('state') or '-'),
+            (_tr(lang, 'Valid until'), '%s (%s)' % (_when_of(c.get('not_after')),
+                                                     _left_words(c.get('not_after'), lang))
+             if c.get('not_after') else '-'),
+            (_tr(lang, 'Renews itself'), _tr(lang, 'yes') if int(c.get('auto_renew') or 0)
+             else _tr(lang, 'no')),
+            (_tr(lang, 'Version'), str(c.get('version') or '-')),
+            (_tr(lang, 'Serial'), c.get('serial') or '-')]
+    if c.get('last_error'):
+        rows.append((_tr(lang, 'Last error'), _scrub(' '.join(str(c['last_error']).split()))[:600]))
+    if c.get('fails'):
+        rows.append((_tr(lang, 'Failed in a row'), str(c['fails'])))
+    deps = store.db.rows('SELECT target, state, deployed_version, enabled FROM cert_deploys '
+                         'WHERE cert_id = ? ORDER BY position, id', (cid,))
+    if deps:
+        rows.append((_tr(lang, 'Deployments'), '; '.join(
+            '%s (%s%s)' % (d['target'], d.get('state') or '-',
+                           (', v%s' % d['deployed_version']) if d.get('deployed_version') else '')
+            for d in deps[:20])))
+    return c, rows
+
+
+def _target_rows(store, name, lang):
+    t = store.db.row('SELECT name, kind, config, owner, enabled, last_ok, last_error FROM '
+                     'cert_targets WHERE name = ?', (name,))
+    if not t:
+        return []
+    rows = [(_tr(lang, 'Target'), t['name']),
+            (_tr(lang, 'Kind'), _title_of_kind(t.get('kind'))),
+            (_tr(lang, 'Where'), _where_of(t.get('config')) or '-')]
+    if t.get('owner'):
+        rows.append((_tr(lang, 'Its team'), t['owner']))
+    return rows
+
+
+def _title_of_kind(kind, family='target'):
+    try:
+        from acmelib.certs import store as ST
+        return str(getattr(ST.registry().get(family, kind), 'title', '') or kind or '-')
+    except Exception:                                   # noqa: BLE001
+        return str(kind or '-')
+
+
+def _where_of(cfg):
+    try:
+        from acmelib.certs import reports as RP
+        return RP._where(cfg)
+    except Exception:                                   # noqa: BLE001
+        return ''
+
+
+def context_of(store, key, lang, cfg=None, debug=False):
+    """What is known around a problem, for a person who has to put it right:
+    {details: [(label, value)], jobs: [job rows, newest first], howto}."""
+    cfg = cfg or {}
+    out = {'details': [], 'jobs': [], 'howto': _tr(lang, HOWTO.get(category_of(key), HOWTO['other']))}
+    m = re.match(r'^mod:(cert-[a-z-]+|agent-[a-z]+):(\d+)\Z', str(key))
+    try:
+        if not m:
+            return out
+        kind, ident = m.group(1), int(m.group(2))
+        if kind == 'cert-deploy':
+            d = store.db.row('SELECT id, cert_id, target, state, deployed_version, last_try, '
+                             'last_ok, last_error, fails, next_try FROM cert_deploys WHERE id = ?',
+                             (ident,))
+            if d:
+                c, crows = _cert_rows(store, d['cert_id'], lang)
+                out['details'] += _target_rows(store, d['target'], lang)
+                out['details'] += [
+                    (_tr(lang, 'Deployment'), '%s → %s' % (c['name'] if c else '?', d['target'])),
+                    (_tr(lang, 'Version on it'), '%s / %s' % (d.get('deployed_version') or '-',
+                                                              (c or {}).get('version') or '-')),
+                    (_tr(lang, 'Last tried'), _when_of(d.get('last_try'))),
+                    (_tr(lang, 'Last deployed'), _when_of(d.get('last_ok'))),
+                    (_tr(lang, 'Failed in a row'), str(d.get('fails') or 0)),
+                    (_tr(lang, 'Tried again'), _when_of(d.get('next_try')))]
+                if d.get('last_error'):
+                    out['details'].append((_tr(lang, 'Last error'),
+                                           _scrub(' '.join(str(d['last_error']).split()))[:800]))
+                out['details'] += [r for r in crows if r[0] in (
+                    _tr(lang, 'Certificate'), _tr(lang, 'Names'), _tr(lang, 'Valid until'),
+                    _tr(lang, 'Key'))]
+                out['jobs'] = store.db.rows('SELECT id, ts, kind, ok, state, said, steps, target '
+                                            'FROM cert_jobs WHERE deploy_id = ? ORDER BY ts DESC '
+                                            'LIMIT 3', (ident,))
+        elif kind == 'cert-test':
+            k = store.db.row('SELECT cert_id, test, last_at, last_ok, last_state, last_said, '
+                             'fails FROM cert_checks WHERE id = ?', (ident,))
+            if k:
+                t = store.db.row('SELECT kind, config FROM cert_tests WHERE name = ?',
+                                 (k['test'],)) or {}
+                out['details'] += [(_tr(lang, 'Test'), k['test']),
+                                   (_tr(lang, 'Kind'), _title_of_kind(t.get('kind'), 'check')),
+                                   (_tr(lang, 'Where'), _where_of(t.get('config')) or '-'),
+                                   (_tr(lang, 'Result'), k.get('last_state') or '-'),
+                                   (_tr(lang, 'What it said'),
+                                    _scrub(' '.join(str(k.get('last_said') or '').split()))[:600]),
+                                   (_tr(lang, 'Last run'), _when_of(k.get('last_at'))),
+                                   (_tr(lang, 'Last worked'), _when_of(k.get('last_ok'))),
+                                   (_tr(lang, 'Failed in a row'), str(k.get('fails') or 0))]
+                _c, crows = _cert_rows(store, k['cert_id'], lang)
+                out['details'] += crows
+                out['jobs'] = store.db.rows('SELECT id, ts, kind, ok, state, said, steps, target '
+                                            'FROM cert_jobs WHERE cert_id = ? ORDER BY ts DESC '
+                                            'LIMIT 2', (k['cert_id'],))
+        elif kind.startswith('agent-'):
+            t = store.db.row('SELECT name FROM cert_targets WHERE id = ?', (ident,))
+            if t:
+                out['details'] += _target_rows(store, t['name'], lang)
+                out['jobs'] = store.db.rows('SELECT id, ts, kind, ok, state, said, steps, target '
+                                            'FROM cert_jobs WHERE target = ? ORDER BY ts DESC '
+                                            'LIMIT 2', (t['name'],))
+        else:
+            _c, crows = _cert_rows(store, ident, lang)
+            out['details'] += crows
+            out['jobs'] = store.db.rows('SELECT id, ts, kind, ok, state, said, steps, target '
+                                        'FROM cert_jobs WHERE cert_id = ? ORDER BY ts DESC '
+                                        'LIMIT 3', (ident,))
+    except Exception as e:                              # noqa: BLE001
+        E.log_sparing('helpdesk-ctx', 'the helpdesk: what is known of %s: %s' % (key, e),
+                      'warn', every=3600)
+    return out
+
+
+def _events_near(store, p, lang, most=80):
+    """For a problem of the nodes: the warnings and faults of the last day (of its node)."""
+    try:
+        rows = store.db.rows("SELECT ts, kind, level, node, words FROM events WHERE ts > ? AND "
+                             "level IN ('warn', 'bad', 'error') ORDER BY id DESC LIMIT 400",
+                             (time.time() - 86400,))
+    except Exception:                                   # noqa: BLE001
+        return []
+    node = p.get('node') or ''
+    got = [r for r in rows if not node or (r.get('node') or '') in ('', node)][:most]
+    return ['%s %-5s %-12s %s' % (time.strftime('%m-%d %H:%M:%S', time.localtime(float(r['ts']))),
+                                  r.get('level') or '', (r.get('kind') or '')[:12],
+                                  _scrub(' '.join(str(r.get('words') or '').split()))[:400])
+            for r in reversed(got)]
+
+
+def _langs(cfg):
+    """The languages of a ticket: [('cs'|'en', summary tpl, description tpl)] - two for both."""
+    lg = cfg.get('lang') or ''
+    if lg == 'both':
+        return [('cs', cfg.get('summary_cs') or cfg['summary'],
+                 cfg.get('description_cs') or cfg['description']),
+                ('en', cfg['summary'], cfg['description'])]
+    if not lg:
+        lg = E.alerts_lang()
+    if lg == 'cs':
+        return [('cs', cfg.get('summary_cs') or cfg['summary'],
+                 cfg.get('description_cs') or cfg['description'])]
+    return [('en', cfg['summary'], cfg['description'])]
+
+
+def say_in(cfg, words):
+    """A sentence of acme's (a comment) in the ticket's language(s)."""
+    ls = [x[0] for x in _langs(cfg)]
+    got = [_tr(lg, words) for lg in ls]
+    return got[0] if len(got) == 1 or got[0] == got[1] else '%s\n%s' % (got[0], got[1])
+
+
+def _table(rows, wiki):
+    rows = [(a, b) for a, b in rows if b not in (None, '')]
+    if not rows:
+        return ''
+    if wiki:
+        return '\n'.join('||%s|%s|' % (a, str(b).replace('|', '/').replace('\n', ' '))
+                         for a, b in rows)
+    w = min(24, max(len(a) for a, _b in rows))
+    return '\n'.join('%s %s' % ((a + ':').ljust(w + 1), b) for a, b in rows)
+
+
+def _fill_lang(store, cfg, p, lg, tpl_sum, tpl_desc, route, team, ctx, wiki):
     cat = CAT_BY_ID[p['category']]
+    link = E.alerts_link() + '#settings/' + str(p.get('pane') or 'alerts')
+    level_words = _tr(lg, 'a fault') if p['level'] == 'bad' else _tr(lg, 'a warning')
+    since = float(p.get('since') or time.time())
+    dur = max(0, int(time.time() - since))
+    dur_words = ('%d h %d min' % (dur // 3600, dur % 3600 // 60)) if dur >= 3600 else \
+        '%d min' % (dur // 60)
+    facts = _table([(_tr(lg, 'Category'), _tr(lg, cat[1])), (_tr(lg, 'Level'), level_words),
+                    (_tr(lg, 'Node'), p.get('node') or '-'), (_tr(lg, 'Team'), team or '-'),
+                    (_tr(lg, 'Since'), _when_of(since)), (_tr(lg, 'Lasts'), dur_words),
+                    (_tr(lg, 'Site'), site()),
+                    (_tr(lg, 'acme'), getattr(E, 'VERSION', '') or ''),
+                    (_tr(lg, 'Problem'), p['key'])], wiki)
+    c = ctx or {}
+    det = _table(c.get('details') or [], wiki)
+    nlines = int(cfg.get('steps_lines') or STEP_LINES)
+    steps = ''
+    jobs = c.get('jobs') or []
+    if jobs and nlines:
+        j = jobs[0]
+        lines = _job_lines(j, cfg.get('attach_debug'), nlines)
+        head = '%s #%s (%s, %s, %s)' % (_tr(lg, 'The last job'), j['id'], j.get('kind') or '',
+                                       _when_of(j.get('ts')),
+                                       _tr(lg, 'went well') if int(j.get('ok') or 0) else
+                                       _tr(lg, 'failed'))
+        body = '\n'.join(lines)
+        steps = ('h4. %s\n{noformat}\n%s\n{noformat}' % (head, body)) if wiki else \
+            '%s:\n%s' % (head, body)
+    hd = (lambda t: 'h4. %s\n' % t) if wiki else (lambda t: '%s:\n' % t)
+    title = _tr(lg, p.get('title') or p['key'])
+    said = _tr(lg, p.get('said') or '') if p.get('said') else title
+    v = {'title': title, 'said': said, 'node': p.get('node') or '-', 'level': level_words,
+         'category': _tr(lg, cat[1]), 'key': p['key'], 'team': team or '-',
+         'facts': (hd(_tr(lg, 'The problem')) + facts) if facts else '',
+         'details': (hd(_tr(lg, 'What acme knows of it')) + det) if det else '',
+         'steps': steps,
+         'howto': (hd(_tr(lg, 'What to do')) + c.get('howto', '')) if c.get('howto') else '',
+         'link': _tr(lg, 'Open in acme:') + ' ' + link, 'url': link,
+         'since': _when_of(since), 'duration': dur_words, 'site': site(),
+         'version': getattr(E, 'VERSION', '') or '', 'route': (route or {}).get('name') or ''}
+    summary = ' '.join(_fill(tpl_sum, v).split())
+    desc = _fill(tpl_desc, v)
+    desc = re.sub(r'\n{3,}', '\n\n', desc).strip()
+    return summary, desc
+
+
+def attachment_of(store, cfg, p, ctx, tk):
+    """The whole log of a problem as a text file: what the ticket says, what is known, every
+    step of its last jobs (debug lines as set), the warnings of the last day for the nodes'."""
+    out = ['acme - %s' % tk['summary'], '=' * 72, '',
+           'Problem: %s' % p['key'], 'Site: %s' % site(), 'Made: %s' % _when_of(time.time()), '',
+           tk['description'], '']
+    jobs = (ctx or {}).get('jobs') or []
+    for j in jobs:
+        out += ['-' * 72, 'Job #%s  %s  %s  %s' % (j['id'], j.get('kind') or '',
+                                                  _when_of(j.get('ts')),
+                                                  'ok' if int(j.get('ok') or 0) else
+                                                  (j.get('state') or 'failed')),
+                _scrub(j.get('said') or ''), '-' * 72]
+        out += _job_lines(j, cfg.get('attach_debug'))
+        out.append('')
+    if not jobs:
+        ev = _events_near(store, p, 'en')
+        if ev:
+            out += ['-' * 72, 'Warnings and faults of the last 24 h', '-' * 72] + ev
+    data = '\n'.join(out).encode('utf-8')
+    most = int(cfg.get('attach_max_kb') or 512) * 1024
+    if len(data) > most:
+        data = data[:most] + b'\n... (cut at %d kB)\n' % (most // 1024)
+    name = 'acme-%s-%s.log' % (re.sub(r'[^A-Za-z0-9]+', '-', p['key']).strip('-')[:60],
+                               time.strftime('%Y%m%d-%H%M'))
+    return name, data
+
+
+def ticket_of(store, cfg, p, lang, route=None, team='', ctx=None):
+    """What the ticket of a problem says and where it goes - in its language or in both."""
     cc = cfg['categories'][p['category']]
     r = route or {}
-    link = E.alerts_link() + '#settings/' + str(p.get('pane') or 'alerts')
-    level_words = _tr(lang, 'a fault') if p['level'] == 'bad' else _tr(lang, 'a warning')
-    facts = '\n'.join('%s: %s' % (a, b) for a, b in (
-        (_tr(lang, 'Category'), _tr(lang, cat[1])),
-        (_tr(lang, 'Level'), level_words),
-        (_tr(lang, 'Node'), p.get('node') or '-'),
-        (_tr(lang, 'Team'), team or '-'),
-        (_tr(lang, 'Since'), time.strftime('%Y-%m-%d %H:%M', time.localtime(
-            float(p.get('since') or time.time())))),
-        (_tr(lang, 'Site'), site()),
-        (_tr(lang, 'Problem'), p['key'])) if b)
-    v = {'title': p.get('title') or p['key'], 'said': p.get('said') or p.get('title') or '',
-         'node': p.get('node') or '-', 'level': level_words, 'category': _tr(lang, cat[1]),
-         'key': p['key'], 'team': team or '-', 'facts': facts,
-         'link': _tr(lang, 'Open in acme:') + ' ' + link, 'url': link,
-         'since': time.strftime('%Y-%m-%d %H:%M', time.localtime(float(p.get('since') or
-                                                                     time.time())))}
-    summary = ' '.join(_fill(cfg['summary'], v).split())[:250]
-    desc = _fill(cfg['description'], v)[:30000]
+    wiki = cfg.get('format') == 'wiki'
+    if ctx is None and cfg.get('details', True):
+        ctx = context_of(store, p['key'], (_langs(cfg)[0][0]), cfg)
+    sums, descs = [], []
+    for lg, ts_, td in _langs(cfg):
+        c2 = ctx
+        if ctx is not None and len(_langs(cfg)) > 1:
+            c2 = context_of(store, p['key'], lg, cfg) if cfg.get('details', True) else ctx
+        s1, d1 = _fill_lang(store, cfg, p, lg, ts_, td, r, team, c2, wiki)
+        sums.append(s1)
+        descs.append(d1)
+    summary = sums[0] if len(sums) == 1 or sums[0] == sums[1] else \
+        (sums[0] if cfg.get('summary_both') != 'both' else '%s / %s' % (sums[0], sums[1]))
+    desc = descs[0] if len(descs) == 1 else '%s\n\n----\n\n%s' % (descs[0], descs[1])
     labels = list(cfg.get('labels') or []) + list(cc.get('labels') or []) + \
         list(r.get('labels') or [])
     if cfg.get('key_label', True):
@@ -988,8 +1392,8 @@ def ticket_of(store, cfg, p, lang, route=None, team=''):
                                                     cfg.get('components') or []),
             'assignee': r.get('assignee') or cfg.get('assignee') or '',
             'on_behalf': cfg.get('on_behalf') or '', 'participants': cfg.get('participants') or [],
-            'extra': cfg.get('extra_fields') or {}, 'summary': summary, 'description': desc,
-            'route': r.get('name') or ''}
+            'extra': cfg.get('extra_fields') or {}, 'summary': summary[:250],
+            'description': desc[:30000], 'route': r.get('name') or '', '_ctx': ctx}
 
 
 def _storm_ticket(cfg, ps, lang):
@@ -1186,7 +1590,7 @@ def _run(store, now, problems, jira, force):
             if rep and now - float(t.get('said_at') or t.get('made_at') or now) >= rep * 3600 and \
                     not t.get('human_closed'):
                 words = '%s\n%s: %s' % (
-                    _tr(lang, 'Still there.'), _tr(lang, 'Since'),
+                    say_in(cfg, 'Still there.'), say_in(cfg, 'Since'),
                     time.strftime('%Y-%m-%d %H:%M', time.localtime(float(t.get('made_at') or now))))
                 if r.get('said'):
                     words += '\n' + r['said']
@@ -1201,6 +1605,10 @@ def _run(store, now, problems, jira, force):
                              r['category'], r['level'], t.get('url', ''))
                     else:
                         J().comment(t['ticket'], words, t.get('how') or cfg['how'])
+                        if cfg.get('attach_log', True) and cfg.get('attach_comments'):
+                            _attach(store, cfg, J(), t['ticket'], t.get('how') or cfg['how'],
+                                    dict(problems[r['key']], key=r['key'], category=r['category'],
+                                         since=r['since']), lang)
                         _log(store, 'comment', 'still there', r['key'], t['ticket'],
                              r['category'], r['level'], t.get('url', ''))
                         res['commented'] += 1
@@ -1280,7 +1688,7 @@ def _run(store, now, problems, jira, force):
                 else:
                     try:
                         J().comment(back['ticket'], '%s\n%s' % (
-                            _tr(lang, 'It is back.'), r.get('said') or r['title']),
+                            say_in(cfg, 'It is back.'), r.get('said') or r['title']),
                             back.get('how') or cfg['how'])
                         if cfg.get('reopen_transition'):
                             J().transition(back['ticket'], cfg['reopen_transition'])
@@ -1362,6 +1770,23 @@ def _human_closed(j, cfg, t):
         raise
 
 
+def _attach(store, cfg, j, key, how, p, lang, ctx=None, tk=None):
+    """The whole log of the problem attached to its ticket - never failing the turn."""
+    try:
+        if ctx is None:
+            ctx = context_of(store, p['key'], _langs(cfg)[0][0], cfg)
+        if tk is None:
+            tk = ticket_of(store, cfg, p, lang, None, p.get('team') or '', ctx)
+        name, data = attachment_of(store, cfg, p, ctx, tk)
+        j.attach(key, name, data, how, tk.get('sd') or cfg.get('servicedesk_id'))
+        _log(store, 'attach', '%s (%d kB)' % (name, max(1, len(data) // 1024)), p['key'], key)
+    except JiraError as e:
+        _log(store, 'error', 'the log could not be attached to %s: %s' % (key, e), p['key'], key)
+    except Exception as e:                              # noqa: BLE001
+        E.log_sparing('helpdesk-attach', 'the helpdesk: the log of %s: %s' % (key, e), 'warn',
+                      every=3600)
+
+
 def _make(store, cfg, J, tk, r, trial, res, now, st, lang, words=''):
     key = r['key'] if r else 'storm'
     cat = r['category'] if r else ''
@@ -1381,6 +1806,9 @@ def _make(store, cfg, J, tk, r, trial, res, now, st, lang, words=''):
     _log(store, 'make', words or tk['summary'], key, got['key'], cat, lvl, got.get('url', ''))
     store.add_event('helpdesk', 'a ticket %s was raised in Jira: %s' % (got['key'], tk['summary']),
                     'info')
+    if r and cfg.get('attach_log', True) and got.get('key'):
+        _attach(store, cfg, J(), got['key'], tk['how'], dict(r, key=r['key']), lang,
+                tk.get('_ctx'), tk)
     return got
 
 
@@ -1395,8 +1823,8 @@ def _close(store, cfg, J, t, key, resolve, lang, trial, res, now):
         _log(store, 'trial', 'would close %s: over' % t['ticket'], key, t['ticket'],
              t.get('category', ''), t.get('level', ''))
         return
-    words = _tr(lang, 'It is over - acme sees it no more.') + '\n%s: %s' % (
-        _tr(lang, 'Since'), time.strftime('%Y-%m-%d %H:%M', time.localtime(
+    words = say_in(cfg, 'It is over - acme sees it no more.') + '\n%s: %s' % (
+        say_in(cfg, 'Since'), time.strftime('%Y-%m-%d %H:%M', time.localtime(
             float(t.get('gone_at') or now))))
     try:
         if t.get('human_closed') or _human_closed(J(), cfg, t):
@@ -1560,32 +1988,107 @@ def lookup(store, what, b):
     raise ValueError('nothing to look up as %s' % what)
 
 
-def sample(store, b=None):
-    """The ticket a problem would make, as set now (the page's preview)."""
+EXAMPLE_JOB = [[0, 'info', 'deploying www.example.com (version 4) to lb-web (ssh)'],
+               [2, 'info', 'connecting to 10.0.0.15:22 as acme-deploy'],
+               [12, 'bad', 'connection refused - nothing listens on 10.0.0.15:22'],
+               [12, 'info', 'tried again in 30 min (3rd attempt)']]
+
+
+def _examples(store):
+    """A problem of each kind for the preview: a real certificate, deployment or test of this
+    installation where there is one, else made up."""
+    out = []
+    def one(key, cat, title, level='bad', pane='certs'):
+        out.append({'key': key, 'category': cat, 'level': level, 'title': title, 'said': '',
+                    'node': '', 'pane': pane, 'since': time.time() - 3 * 3600, 'example': True})
+    try:
+        c = store.db.row('SELECT id, name FROM certs ORDER BY id LIMIT 1')
+        d = store.db.row('SELECT d.id, d.target, c.name FROM cert_deploys d JOIN certs c ON '
+                         'c.id = d.cert_id ORDER BY d.id LIMIT 1')
+        k = store.db.row('SELECT k.id, k.test, c.name FROM cert_checks k JOIN certs c ON '
+                         'c.id = k.cert_id ORDER BY k.id LIMIT 1')
+    except Exception:                                   # noqa: BLE001
+        c = d = k = None
+    if d:
+        one('mod:cert-deploy:%s' % d['id'], 'cert_deploy', 'deploying %s to %s failed: '
+            'connection refused' % (d['name'], d['target']))
+    else:
+        one('mod:cert-deploy:0', 'cert_deploy', 'deploying www.example.com to lb-web failed: '
+            'connection refused')
+    if c:
+        one('mod:cert-failed:%s' % c['id'], 'cert_failed', 'renewing the certificate %s failed: '
+            'the CA refused the order (rateLimited)' % c['name'])
+        one('mod:cert-expired:%s' % c['id'], 'cert_expired', 'the certificate %s has expired'
+            % c['name'])
+    if k:
+        one('mod:cert-test:%s' % k['id'], 'cert_test', 'the test %s of %s fails: an older '
+            'version is served' % (k['test'], k['name']))
+    one('node:b', 'cluster', 'b is not heard from', pane='ha')
+    one('disk:a:/var', 'disks', 'a: /var is 96 % full', pane='logs')
+    return out
+
+
+def sample(store, b=None, key=None):
+    """The ticket a problem would make, as set now (the page's preview): the ticket, its log
+    file (its name, size and text) and the problems to choose from."""
     cfg = config(store)
     if b:
         over = clean(store, dict(b, on=False))
-        for k in ('summary', 'description', 'labels', 'components', 'lang', 'categories',
+        for k in ('summary', 'description', 'summary_cs', 'description_cs', 'summary_both',
+                  'format', 'details', 'steps_lines', 'attach_log', 'attach_debug',
+                  'attach_max_kb', 'labels', 'components', 'lang', 'categories',
                   'routes', 'key_label', 'site_tag', 'how', 'project_key', 'issue_type',
                   'servicedesk_id', 'request_type_id', 'assignee', 'extra_fields'):
             cfg[k] = over[k]
     lang = _lang(cfg)
     st = state(store)
-    probs = E.alert_problems(store, lang)
+    try:
+        probs = E.alert_problems(store, lang)
+    except Exception:                                   # noqa: BLE001
+        probs = {}
     rows = plan(store, cfg, probs, st)
-    pick = next((r for r in rows if r['verdict'] in ('make', 'wait', 'ticket')), None)
-    if pick:
+    choices = [{'key': r['key'], 'title': r['title'], 'category': r['category'],
+                'level': r['level'], 'real': True} for r in rows]
+    ex = _examples(store)
+    choices += [{'key': e['key'], 'title': e['title'], 'category': e['category'],
+                 'level': e['level'], 'real': False} for e in ex
+                if e['key'] not in {c['key'] for c in choices}]
+    pick = None
+    if key:
+        pick = next((r for r in rows if r['key'] == key), None)
+        if pick is None:
+            e = next((e for e in ex if e['key'] == key), None)
+            if e:
+                pick = dict(e)
+    if pick is None:
+        pick = next((r for r in rows if r['verdict'] in ('make', 'wait', 'ticket')), None) or \
+            (dict(ex[0]) if ex else None)
+    if pick.get('example'):
+        p = dict(pick)
+        team = _owner_of(store, p['key'], {})
+    else:
         p = dict(probs[pick['key']], key=pick['key'], category=pick['category'],
                  since=pick['since'])
         team = pick.get('team') or ''
-    else:
-        p = {'key': 'mod:cert-deploy:0', 'category': 'cert_deploy', 'level': 'bad',
-             'title': 'deploying www.example.com to lb-web failed: connection refused',
-             'said': '', 'node': '', 'pane': 'certs', 'since': time.time() - 7200}
-        team = ''
     chain = _teams_up(store, team, {})
     r = route_of(cfg, dict(p, title=p.get('title'), said=p.get('said', '')), chain)
-    return ticket_of(store, cfg, p, lang, r, team)
+    ctx = context_of(store, p['key'], _langs(cfg)[0][0], cfg) if cfg.get('details', True) \
+        else None
+    if ctx is not None and p['key'] == 'mod:cert-deploy:0':
+        now = time.time() - 600
+        ctx['details'] = [(_tr(_langs(cfg)[0][0], a), b) for a, b in (
+            ('Target', 'lb-web'), ('Kind', 'Linux / Unix server (SSH)'), ('Where', '10.0.0.15:22'),
+            ('Deployment', 'www.example.com → lb-web'), ('Version on it', '3 / 4'),
+            ('Failed in a row', '3'), ('Last error', 'connection refused'))]
+        ctx['jobs'] = [{'id': 1234, 'ts': now, 'kind': 'deploy', 'ok': 0, 'state': 'failed',
+                        'said': 'connection refused', 'target': 'lb-web',
+                        'steps': json.dumps([[now + a, lv, w] for a, lv, w in EXAMPLE_JOB])}]
+    tk = ticket_of(store, cfg, p, lang, r, team, ctx)
+    name, data = attachment_of(store, cfg, p, ctx, tk)
+    tk.pop('_ctx', None)
+    return {'ticket': tk, 'key': p['key'], 'choices': choices[:80],
+            'attachment': {'on': bool(cfg.get('attach_log', True)), 'name': name,
+                           'size': len(data), 'text': data.decode('utf-8', 'replace')[:20000]}}
 
 
 def test_ticket(store, by):

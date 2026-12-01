@@ -80,7 +80,11 @@ class Jira(object):
         u = urllib.parse.urlsplit(h.path)
         q = dict(urllib.parse.parse_qsl(u.query))
         n = int(h.headers.get('Content-Length') or 0)
-        body = json.loads(h.rfile.read(n).decode('utf-8')) if n else None
+        raw = h.rfile.read(n) if n else b''
+        if 'multipart/form-data' in (h.headers.get('Content-Type') or ''):
+            body = {'multipart': raw, 'xsrf': h.headers.get('X-Atlassian-Token')}
+        else:
+            body = json.loads(raw.decode('utf-8')) if raw else None
         auth = h.headers.get('Authorization') or ''
         self.calls.append({'method': method, 'path': u.path, 'query': q, 'body': body,
                            'auth': auth})
@@ -128,6 +132,16 @@ class Jira(object):
                 self.labels_open[lb] = key
             return 201, {'id': str(self.n), 'key': key}
         parts = p.split('/')
+        if p.endswith('/attachTemporaryFile'):
+            self.temp = body
+            return 201, {'temporaryAttachments': [{'temporaryAttachmentId': 'tmp-1',
+                                                   'fileName': 'x'}]}
+        if p.startswith('/rest/servicedeskapi/request/') and p.endswith('/attachment'):
+            self.issues[parts[4]].setdefault('files', []).append(self.temp['multipart'])
+            return 201, {}
+        if p.startswith('/rest/api/2/issue/') and p.endswith('/attachments'):
+            self.issues[parts[5]].setdefault('files', []).append(body['multipart'])
+            return 200, [{'id': '1'}]
         if p.startswith('/rest/servicedeskapi/request/') and p.endswith('/comment'):
             key = parts[4]
             if key not in self.issues:
@@ -524,12 +538,56 @@ class Units(unittest.TestCase):
 
     def test_sample_and_test_ticket(self):
         self.setup(summary='ACME: {title} ({category})')
-        t = H.sample(STORE)
+        t = H.sample(STORE)['ticket']
         self.assertTrue(t['summary'].startswith('ACME: '))
         got = H.test_ticket(STORE, 'jan')
         self.assertTrue(got['key'].startswith('HD-'))
         fv = JIRA.issues[got['key']]['body']['requestFieldValues']
         self.assertIn('acme-test', fv['labels'])
+
+    def test_rich_ticket_both_languages_and_the_log_attached(self):
+        STORE.db.run('DELETE FROM cert_jobs')
+        cid = STORE.db.value("SELECT id FROM certs WHERE name = 'shop-r'", (), None)
+        if cid is None:
+            if not STORE.db.row("SELECT id FROM cert_issuers WHERE name = 'self'"):
+                STORE.db.insert('cert_issuers', {'name': 'self', 'kind': 'selfsigned',
+                                                 'config': '{}', 'enabled': 1})
+            cid = A.cert_save(STORE, {'name': 'shop-r', 'names': ['shop-r.example.test'],
+                                      'issuer': 'self', 'key_type': 'ec-256'}, 't')
+        STORE.db.run("DELETE FROM cert_targets WHERE name = 'lb-h'")
+        STORE.db.insert('cert_targets', {'name': 'lb-h', 'kind': 'ssh', 'enabled': 1,
+                                         'config': json.dumps({'host': 'lb.example.test',
+                                                               'password': 'Pw-Secret-9'})})
+        did = STORE.db.insert('cert_deploys', {'cert_id': cid, 'target': 'lb-h', 'enabled': 1,
+                                               'state': 'failed', 'fails': 3,
+                                               'last_error': 'connection refused'})
+        now = time.time()
+        STORE.db.insert('cert_jobs', {'ts': now, 'kind': 'deploy', 'cert_id': cid,
+                                      'deploy_id': did, 'target': 'lb-h', 'state': 'failed',
+                                      'ok': 0, 'said': 'connection refused', 'steps': json.dumps(
+                                          [[now, 'info', 'connecting to lb.example.test:22'],
+                                           [now, 'debug', 'Authorization: Bearer abc.def'],
+                                           [now, 'bad', 'connection refused']])})
+        self.setup(lang='both', format='wiki', summary_cs='[acme] {title} (cz)')
+        key = 'mod:cert-deploy:%d' % did
+        H.run(STORE, problems={key: P('bad', 'deploying shop-h to lb-h failed: refused')})
+        iss = list(JIRA.issues.values())[0]
+        d = iss['body']['requestFieldValues']['description']
+        self.assertTrue(iss['body']['requestFieldValues']['summary'].endswith('(cz)'))
+        for w in ('lb.example.test', 'connection refused', 'Co dělat', 'What to do', '{noformat}',
+                  '||', '----', 'shop-r'):
+            self.assertIn(w, d)
+        self.assertNotIn('Pw-Secret-9', d)
+        self.assertNotIn('abc.def', d, 'debug lines and tokens never go')
+        self.assertEqual(len(iss.get('files') or []), 1)
+        f = iss['files'][0].decode('utf-8', 'replace')
+        self.assertIn('connecting to lb.example.test:22', f)
+        self.assertNotIn('abc.def', f)
+        self.assertEqual([r['action'] for r in H.log_rows(STORE)[:2]], ['attach', 'make'])
+        smp = H.sample(STORE, None, key)
+        self.assertEqual(smp['key'], key)
+        self.assertIn('connection refused', smp['attachment']['text'])
+        self.assertTrue(any(c['key'] == 'node:b' for c in smp['choices']))
 
     def test_forget(self):
         self.setup()

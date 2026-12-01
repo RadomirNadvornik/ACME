@@ -80095,6 +80095,334 @@
   "z_3720": {
    "source": "which problem?",
    "text": "který problém?"
+  },
+  "z_3721": {
+   "source": "Language and form",
+   "text": "Jazyk a podoba"
+  },
+  "z_3722": {
+   "source": "In which language the tickets are written - or in both, Czech first - and whether Jira shows them formatted.",
+   "text": "V jakém jazyce se tikety píší – nebo v obou, nejdřív česky – a zda je Jira zobrazí formátované."
+  },
+  "z_3723": {
+   "source": "The alerts'",
+   "text": "Jako upozornění"
+  },
+  "z_3724": {
+   "source": "cs + en",
+   "text": "cs + en"
+  },
+  "z_3725": {
+   "source": "The summary of both",
+   "text": "Shrnutí u obou jazyků"
+  },
+  "z_3726": {
+   "source": "Czech only",
+   "text": "Jen česky"
+  },
+  "z_3727": {
+   "source": "Czech / English",
+   "text": "Česky / anglicky"
+  },
+  "z_3728": {
+   "source": "The description has both, Czech first, a line between.",
+   "text": "Popis má oba jazyky, nejdřív češtinu, mezi nimi čára."
+  },
+  "z_3729": {
+   "source": "Form",
+   "text": "Podoba"
+  },
+  "z_3730": {
+   "source": "as written",
+   "text": "jak je napsáno"
+  },
+  "z_3731": {
+   "source": "Jira wiki markup",
+   "text": "Jira wiki markup"
+  },
+  "z_3732": {
+   "source": "headings, tables, the log as code",
+   "text": "nadpisy, tabulky, log jako kód"
+  },
+  "z_3733": {
+   "source": "Each language has its own words; what is between braces is put in, in the ticket's language.",
+   "text": "Každý jazyk má vlastní texty; co je ve složených závorkách, se vloží v jazyce tiketu."
+  },
+  "z_3734": {
+   "source": "Not used with the language chosen",
+   "text": "Se zvoleným jazykem se nepoužije"
+  },
+  "z_3735": {
+   "source": "Detailed",
+   "text": "Podrobný"
+  },
+  "z_3736": {
+   "source": "everything that helps to put it right",
+   "text": "vše, co pomůže problém vyřešit"
+  },
+  "z_3737": {
+   "source": "Short",
+   "text": "Krátký"
+  },
+  "z_3738": {
+   "source": "the problem and the link",
+   "text": "problém a odkaz"
+  },
+  "z_3739": {
+   "source": "For the helpdesk",
+   "text": "Pro helpdesk"
+  },
+  "z_3740": {
+   "source": "what to do first, the facts after",
+   "text": "nejdřív co dělat, pak fakta"
+  },
+  "z_3741": {
+   "source": "Put in - click one",
+   "text": "Vložit – klikněte"
+  },
+  "z_3742": {
+   "source": "The problem in one line",
+   "text": "Problém na jeden řádek"
+  },
+  "z_3743": {
+   "source": "What acme says of it",
+   "text": "Co o něm acme říká"
+  },
+  "z_3744": {
+   "source": "What to do - a hint for its kind",
+   "text": "Co dělat – rada podle druhu"
+  },
+  "z_3745": {
+   "source": "The problem: category, level, node, team, since, how long, site, version, key",
+   "text": "Problém: kategorie, úroveň, uzel, tým, od kdy, jak dlouho, místo, verze, klíč"
+  },
+  "z_3746": {
+   "source": "What acme knows of it: the certificate, the target, the test, the last error",
+   "text": "Co o něm acme ví: certifikát, cíl, test, poslední chyba"
+  },
+  "z_3747": {
+   "source": "The steps of its last job (as many lines as set)",
+   "text": "Kroky jeho poslední úlohy (tolik řádků, kolik je nastaveno)"
+  },
+  "z_3748": {
+   "source": "Open in acme: and the address",
+   "text": "Otevřít v acme: a adresa"
+  },
+  "z_3749": {
+   "source": "The address only",
+   "text": "Jen adresa"
+  },
+  "z_3750": {
+   "source": "Its category",
+   "text": "Jeho kategorie"
+  },
+  "z_3751": {
+   "source": "Fault or warning",
+   "text": "Chyba, nebo varování"
+  },
+  "z_3752": {
+   "source": "The node",
+   "text": "Uzel"
+  },
+  "z_3753": {
+   "source": "The team it belongs to",
+   "text": "Tým, kterému patří"
+  },
+  "z_3754": {
+   "source": "Since when",
+   "text": "Od kdy"
+  },
+  "z_3755": {
+   "source": "How long it lasts",
+   "text": "Jak dlouho trvá"
+  },
+  "z_3756": {
+   "source": "acme's version",
+   "text": "Verze acme"
+  },
+  "z_3757": {
+   "source": "The problem's key",
+   "text": "Klíč problému"
+  },
+  "z_3758": {
+   "source": "The rule that sent it",
+   "text": "Pravidlo, které ho poslalo"
+  },
+  "z_3759": {
+   "source": "What goes with it",
+   "text": "Co jde s ním"
+  },
+  "z_3760": {
+   "source": "As much as helps to put it right - never a password, a token or a private key.",
+   "text": "Tolik, kolik pomůže problém vyřešit – nikdy heslo, token ani privátní klíč."
+  },
+  "z_3761": {
+   "source": "What acme knows of it",
+   "text": "Co o něm acme ví"
+  },
+  "z_3762": {
+   "source": "{details} and {steps}: the certificate, the target or the test, the last error, the last job.",
+   "text": "{details} a {steps}: certifikát, cíl nebo test, poslední chyba, poslední úloha."
+  },
+  "z_3763": {
+   "source": "Lines of the last job",
+   "text": "Řádky poslední úlohy"
+  },
+  "z_3764": {
+   "source": "In the description; the whole job is in the log attached.",
+   "text": "V popisu; celá úloha je v přiloženém logu."
+  },
+  "z_3765": {
+   "source": "Attach the whole log",
+   "text": "Přiložit celý log"
+  },
+  "z_3766": {
+   "source": "A text file on each new ticket: what it says, what is known, every step of its last jobs - or, for a problem of the nodes, the warnings of the last day.",
+   "text": "Textový soubor u každého nového tiketu: co říká, co je známo, každý krok posledních úloh – u problému uzlů varování za poslední den."
+  },
+  "z_3767": {
+   "source": "With the comments too",
+   "text": "I ke komentářům"
+  },
+  "z_3768": {
+   "source": "A fresh log with each \"still there\".",
+   "text": "Čerstvý log s každým „stále trvá“."
+  },
+  "z_3769": {
+   "source": "The debug lines too",
+   "text": "I ladicí řádky"
+  },
+  "z_3770": {
+   "source": "What was sent and answered, in full - for the one who digs.",
+   "text": "Co se poslalo a co přišlo zpět, celé – pro toho, kdo pátrá."
+  },
+  "z_3771": {
+   "source": "The log at most (kB)",
+   "text": "Log nejvýše (kB)"
+  },
+  "z_3772": {
+   "source": "Of a problem there is now, or an example of each kind - as set here, saved or not.",
+   "text": "Pro problém, který teď je, nebo příklad každého druhu – podle nastavení zde, uloženého i neuloženého."
+  },
+  "z_3773": {
+   "source": "As Jira shows it",
+   "text": "Jak to ukáže Jira"
+  },
+  "z_3774": {
+   "source": "As sent",
+   "text": "Jak se posílá"
+  },
+  "z_3775": {
+   "source": "● a problem there is now · ○ an example",
+   "text": "● problém, který teď je · ○ příklad"
+  },
+  "z_3776": {
+   "source": "Attached",
+   "text": "Přiloženo"
+  },
+  "z_3777": {
+   "source": "Renew it now (Certificates → the certificate → Renew now) and deploy it; then find out why it was not renewed in time - its last job is below and attached.",
+   "text": "Obnovte ho hned (Certifikáty → certifikát → Obnovit teď) a nasaďte; pak zjistěte, proč se neobnovil včas – jeho poslední úloha je níže a v příloze."
+  },
+  "z_3778": {
+   "source": "Read the last job (below and attached): what the CA answered or how the validation went. Put the source or the validation right, then Renew now.",
+   "text": "Přečtěte poslední úlohu (níže a v příloze): co odpověděla CA nebo jak dopadla validace. Opravte zdroj nebo validaci a pak Obnovit teď."
+  },
+  "z_3779": {
+   "source": "Nothing renews it by itself: renew it by hand, or switch on its automatic renewal (its source must be able to issue it again).",
+   "text": "Nic ho samo neobnoví: obnovte ho ručně, nebo zapněte automatické obnovení (jeho zdroj ho musí umět vydat znovu)."
+  },
+  "z_3780": {
+   "source": "The target refused it or could not be reached - the last job is below and attached. Check the target's address, its sign-in and the device itself, then Deploy now.",
+   "text": "Cíl ho odmítl nebo nebyl dostupný – poslední úloha je níže a v příloze. Zkontrolujte adresu cíle, přihlášení a samotné zařízení, pak Nasadit teď."
+  },
+  "z_3781": {
+   "source": "The server does not serve the current certificate: restart its service, or check that every node behind the name got it (What happens on the target).",
+   "text": "Server nedává aktuální certifikát: restartujte jeho službu, nebo ověřte, že ho dostal každý uzel za tím jménem (Co se stane na cíli)."
+  },
+  "z_3782": {
+   "source": "Check that acme-agent runs on the server and reaches acme (the agents' port), and what its policy allows.",
+   "text": "Ověřte, že na serveru běží acme-agent a dosáhne na acme (port agentů), a co povoluje jeho politika."
+  },
+  "z_3783": {
+   "source": "acme's own certificate: Settings → Certificates and TLS (or Automatic certificates).",
+   "text": "Vlastní certifikát acme: Nastavení → Certifikáty a TLS (nebo Automatické certifikáty)."
+  },
+  "z_3784": {
+   "source": "Check the node and the link between the nodes: Settings → High availability.",
+   "text": "Zkontrolujte uzel a spojení mezi uzly: Nastavení → Vysoká dostupnost."
+  },
+  "z_3785": {
+   "source": "Check the database: Settings → The database.",
+   "text": "Zkontrolujte databázi: Nastavení → Databáze."
+  },
+  "z_3786": {
+   "source": "Check the backup destination and the last backup: Settings → Backups.",
+   "text": "Zkontrolujte cíl záloh a poslední zálohu: Nastavení → Zálohy."
+  },
+  "z_3787": {
+   "source": "Free space on the node: Settings → Disks and logs.",
+   "text": "Uvolněte místo na uzlu: Nastavení → Disky a logy."
+  },
+  "z_3788": {
+   "source": "See Settings → High security and SELinux.",
+   "text": "Viz Nastavení → Vysoké zabezpečení a SELinux."
+  },
+  "z_3789": {
+   "source": "See Settings → Upgrades and maintenance, and System updates.",
+   "text": "Viz Nastavení → Upgrady a údržba a Aktualizace systému."
+  },
+  "z_3790": {
+   "source": "Check mail, the SMS gateway and the log shipping: Settings → Mail, Codes by e-mail and SMS, isemon, Syslog and SIEM.",
+   "text": "Zkontrolujte maily, SMS bránu a odesílání logů: Nastavení → Mail, Kódy e-mailem a SMS, isemon, Syslog a SIEM."
+  },
+  "z_3791": {
+   "source": "Check the directory's servers and acme's account in it: Settings → Directories.",
+   "text": "Zkontrolujte servery adresáře a účet acme v něm: Nastavení → Adresáře."
+  },
+  "z_3792": {
+   "source": "A step waits for a person on the node - the command is in the text above.",
+   "text": "Na uzlu čeká krok na člověka – příkaz je v textu výše."
+  },
+  "z_3793": {
+   "source": "Open acme at the link below.",
+   "text": "Otevřete acme odkazem níže."
+  },
+  "z_3794": {
+   "source": "Failed in a row",
+   "text": "Selhalo za sebou"
+  },
+  "z_3795": {
+   "source": "Its team",
+   "text": "Jeho tým"
+  },
+  "z_3796": {
+   "source": "Tried again",
+   "text": "Zkusí se znovu"
+  },
+  "z_3797": {
+   "source": "Lasts",
+   "text": "Trvá"
+  },
+  "z_3798": {
+   "source": "The last job",
+   "text": "Poslední úloha"
+  },
+  "z_3799": {
+   "source": "The problem",
+   "text": "Problém"
+  },
+  "z_3800": {
+   "source": "the language is cs, en, both or empty (the alerts' own)",
+   "text": "jazyk je cs, en, both nebo prázdný (jazyk upozornění)"
+  },
+  "z_3801": {
+   "source": "the format is plain or wiki (Jira wiki markup)",
+   "text": "podoba je plain, nebo wiki (Jira wiki markup)"
+  },
+  "z_3802": {
+   "source": "the summary of both languages is first or both",
+   "text": "shrnutí u obou jazyků je first, nebo both"
   }
  },
  "patterns": {
@@ -112109,6 +112437,14 @@
   "pz_1467": {
    "source": "rule {0}: {1} is a number",
    "text": "pravidlo {0}: {1} je číslo"
+  },
+  "pz_1468": {
+   "source": "the log could not be attached to {0}: {1}",
+   "text": "log nešlo přiložit k {0}: {1}"
+  },
+  "pz_1469": {
+   "source": "the {0} cannot be empty",
+   "text": "{0} nemůže být prázdné"
   }
  },
  "rich": {
