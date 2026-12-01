@@ -104,8 +104,11 @@ class Scan(unittest.TestCase):
                       RR(bytes([3, 0, 2]) + hashlib.sha512(der).digest()),
                       RR(bytes([2, 0, 1]) + b'x' * 32)]
 
+        asked = []
+
         class R(object):
-            def ask_any(self, *a, **k):
+            def ask_any(self, name, qtype, **k):
+                asked.append((name, qtype))
                 return M()
         was = dnssets.resolver
         dnssets.resolver = lambda *a, **k: R()
@@ -114,6 +117,11 @@ class Scan(unittest.TestCase):
         finally:
             dnssets.resolver = was
         self.assertEqual(got['name'], '_443._tcp.t.example.test')
+        # asked as a number: the DNS module knows no TLSA by name (1.0.158 said "unknown record
+        # type TLSA"), and a question is made of it as acme makes every question
+        from acmelib.plugins.challenges import _dns as D
+        self.assertEqual(asked, [('_443._tcp.t.example.test', 52)])
+        self.assertEqual(D.make_query(asked[0][0], asked[0][1]).question[0][1], 52)
         self.assertTrue(got['dnssec'])
         self.assertEqual([x['match'] for x in got['records']], [True, True, False])
         self.assertTrue(got['matches'])

@@ -869,7 +869,7 @@ def _tlsa(name, port, ders, store):
     out['name'] = q
     try:
         from acmelib.certs import dnssets
-        m = dnssets.resolver('public', store).ask_any(q, 'TLSA', timeout=3)
+        m = dnssets.resolver('public', store).ask_any(q, 52, timeout=3)
     except Exception as e:                              # noqa: BLE001
         out['error'] = str(e)[:200]
         return out

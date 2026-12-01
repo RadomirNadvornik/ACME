@@ -6,6 +6,8 @@ the people who run acme - one `## X.Y.Z - date` heading per version.
 
 ## 1.0.159 - not released
 
+- The TLS test: the TLSA records are asked for again - 1.0.158 asked by a name the DNS part of acme does not know and said "unknown record type TLSA" for every server.
+
 ## 1.0.158 - 2026-12-01
 
 - The TLS test of a server: DANE - the TLSA records of the name and port, each matched against the chain served, and whether the answer was DNSSEC-validated (a banner and a card). Its pages are no longer against the window's edges.
