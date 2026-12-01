@@ -4,6 +4,8 @@ Newest first. Each version's section is what the pages show before an
 upgrade (and, going back, what is given up), so it says what changed for
 the people who run acme - one `## X.Y.Z - date` heading per version.
 
+## 1.0.152 - not released
+
 ## 1.0.151 - 2026-12-01
 
 - Reports: the certificate inventory can be the complete report - besides the certificates, its deployments (state, version on the target, last error), the targets (kind, team, where, deployments failed) and the tests (result, last run, what was said). Each section is switched on or off in the report's settings (also `--report-sections` and the console); a new inventory has every one, one defined before keeps the certificates only.
