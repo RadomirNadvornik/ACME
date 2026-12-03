@@ -6,6 +6,8 @@ the people who run acme - one `## X.Y.Z - date` heading per version.
 
 ## 1.0.164 - not released
 
+- Signing in with Windows: a keytab whose realm is written in small letters (`ktpass -princ HTTP/acme.corp.loc@corp.loc`) is said as that. Kerberos realms are case-sensitive, so it holds no key for the tickets of CORP.LOC and every sign-in was refused with "ticket not accepted"; the card still showed the names *by name* in the keytab (it compared without regard to case). Now the names are marked *the realm in other letters - not taken*, the keytab's card warns, and the refusal in Events says which principal the keytab has and the `-princ` to make it with.
+
 ## 1.0.163 - 2026-12-03
 
 - Who may reach the pages from the command line: `acme --web-access` shows the lists of the enrolment pages, the administration and the health check (and whether nginx of each node has them); `acme --web-access admin=everybody`, `portal=10.0.0.0/8,192.168.1.5`, `all=everybody` sets them as Settings → Firewall and access does - on trial, kept with `acme --change-keep fw`. In the console under Cluster, VIP address and maintenance.

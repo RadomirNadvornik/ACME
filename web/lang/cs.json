@@ -81775,6 +81775,14 @@
   "z_4140": {
    "source": "a certificate is sent twice",
    "text": "certifikát se posílá dvakrát"
+  },
+  "z_4141": {
+   "source": "The realm of these keys is written in other letters than the realm set: Kerberos realms are case-sensitive, so no ticket is taken. Make the keytab again with the realm in capitals (the ktpass command below) and put it in.",
+   "text": "Realm těchto klíčů je napsaný jinými písmeny než nastavený realm: Kerberos rozlišuje velká a malá písmena, takže žádný ticket nebude přijat. Vytvořte keytab znovu s realmem velkými písmeny (příkaz ktpass níže) a nahrajte ho."
+  },
+  "z_4142": {
+   "source": "the realm in other letters - not taken",
+   "text": "realm jinými písmeny - nepřijme se"
   }
  },
  "patterns": {
@@ -114081,6 +114089,18 @@
   "pz_1540": {
    "source": "RIPEstat {0} gave HTTP {1}",
    "text": "RIPEstat {0} odpověděl HTTP {1}"
+  },
+  "pz_1541": {
+   "source": "the keytab has {0}: the realm in other letters, and Kerberos realms are case-sensitive. Make the keytab again with -princ {1}",
+   "text": "keytab obsahuje {0}: realm jinými písmeny a Kerberos rozlišuje velká a malá písmena. Vytvořte keytab znovu s -princ {1}"
+  },
+  "pz_1542": {
+   "source": "the keytab's realm is {0}, the ticket's {1}: Kerberos realms are case-sensitive. Make the keytab again with -princ HTTP/<name>@{2}",
+   "text": "realm keytabu je {0}, ticketu {1}: Kerberos rozlišuje velká a malá písmena. Vytvořte keytab znovu s -princ HTTP/<jméno>@{2}"
+  },
+  "pz_1543": {
+   "source": "the keytab has {0}",
+   "text": "keytab obsahuje {0}"
   }
  },
  "rich": {

@@ -208,6 +208,16 @@ On a domain controller, as a domain administrator (the card shows these filled i
 4. **Put it in**: *Settings → Accounts → Signing in with Windows → Put in a keytab…*, or
    `acme --kerberos-keytab acme-http.keytab` as root. Once, for both parts and every node.
 
+**The realm after `@` in capitals** (`@CORP.EXAMPLE`, as the card's command has it). Kerberos
+realms are case-sensitive: a keytab made with `-princ HTTP/acme.corp.example@corp.example`
+holds no key for the tickets of `CORP.EXAMPLE`, and every sign-in is refused with *ticket not
+accepted* - in Events *Request ticket server HTTP/...@CORP.EXAMPLE not found in keytab*. Since
+1.0.164 acme says why there (*the keytab has HTTP/...@corp.example: the realm in other
+letters...*), the card marks the names *the realm in other letters - not taken* (it showed
+them *by name* before) and warns over the keytab. Run `ktpass` again with the realm in capitals
+and put the new keytab in (ktpass also set the account's userPrincipalName to the
+lower-case one; running it again puts that right too).
+
 **The domain in `DOMAIN\account`** is the domain's NetBIOS name (*Domain name (pre-Windows
 2000)*), which need not be the first label of its DNS name: `merit.cz` may well be `MERIT_NT`.
 The card reads it from the directory - the domain's crossRef in the configuration partition

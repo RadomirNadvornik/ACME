@@ -8956,6 +8956,14 @@ function drawKrb(part) {
       if (e.weak) { var w = el('span', ''); w.appendChild(k); w.appendChild(krbTag('warn', 'weak')); k = w; }
       return [noI18n(el('span', 'mono', e.principal)), String(e.kvno), k];
     }));
+    if ((d.keytab.realm_case || []).length) {
+      /* ktpass -princ HTTP/name@corp.local: the tickets are of CORP.LOCAL, and the keys were
+         never found (1.0.164). */
+      var rc = el('p', 'note warn');
+      rc.appendChild(document.createTextNode('The realm of these keys is written in other letters than the realm set: Kerberos realms are case-sensitive, so no ticket is taken. Make the keytab again with the realm in capitals (the ktpass command below) and put it in. '));
+      rc.appendChild(noI18n(el('span', 'mono small', d.keytab.realm_case.join(', ') + ' ≠ @' + (d.realms || []).join(', @'))));
+      host.appendChild(rc);
+    }
     if ((d.keytab.dropped || []).length) {
       host.appendChild(el('p', 'note warn', 'Left out of the file put in - only AES keys of web services (HTTP/) are kept and written out:'));
       krbTable(host, ['Principal', 'Key version', 'Kind of key', 'Why'], d.keytab.dropped.map(function (e) {
@@ -9007,7 +9015,7 @@ function drawKrb(part) {
   host.appendChild(el('h3', 'peek-h', 'The names the pages are opened by'));
   host.appendChild(el('p', 'note', 'The browser asks for a ticket of HTTP/<the name in its address bar>. Each name needs its SPN on the service account in AD; one key of that account in the keytab serves them all. Never an address: there is no SPN for one, and Windows then offers NTLM - which is refused.'));
   krbTable(host, ['Name', 'Of', 'SPN', 'In the keytab'], d.names.map(function (n) {
-    var tag = n.in_keytab === 'name' ? krbTag('ok', 'by name') : (n.in_keytab === 'key' ? krbTag('dim', 'by the account’s key, if the SPN is on it') : krbTag('warn', 'no keytab'));
+    var tag = n.in_keytab === 'name' ? krbTag('ok', 'by name') : n.in_keytab === 'case' ? krbTag('crit', 'the realm in other letters - not taken') : (n.in_keytab === 'key' ? krbTag('dim', 'by the account’s key, if the SPN is on it') : krbTag('warn', 'no keytab'));
     var of = n.of === 'this page' ? el('span', '', 'this page') : noI18n(el('span', '', n.of === 'vip' ? 'VIP' : n.of));
     return [noI18n(el('span', 'mono', n.name)), of, noI18n(el('span', 'mono', n.spn)), tag];
   }));

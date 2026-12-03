@@ -992,7 +992,8 @@ def krb_ticket(h, part, b, try_only=False):
         principal = krb_accept(token, krb_keytab_path())
         user, realm = krb_split(principal)
     except KrbError as e:
-        raise KrbRefused(str(e), 'replay' if 'replay' in str(e).lower() else krb_kind_of(str(e)))
+        raise KrbRefused(str(e) + krb_keytab_hint(e, row.get('entries')),
+                         'replay' if 'replay' in str(e).lower() else krb_kind_of(str(e)))
     want, _ = krb_realm(h.d, part)
     if not want:
         raise KrbRefused('the realm is not known: set it, or a base DN of the directory',
@@ -1007,6 +1008,43 @@ def krb_ticket(h, part, b, try_only=False):
         raise KrbRefused('the ticket of %s was used already - sent again (a replay?)' % principal,
                          'replay')
     return user, principal
+
+
+def krb_keytab_hint(why, entries):
+    """What to do when the library found the ticket's server in no key of the keytab
+    (1.0.164): a realm written in other letters (ktpass -princ HTTP/name@corp.local, the
+    tickets of CORP.LOCAL) said as that - realms are case-sensitive and the page showed the
+    name as in the keytab."""
+    m = re.search(r'Request ticket server (\S+) not found in keytab', str(why or ''))
+    if not m:
+        return ''
+    want = m.group(1)
+    have = sorted({str(e.get('principal') or '') for e in entries or []} - {''})
+    same = [p for p in have if p.upper() == want.upper() and p != want]
+    if same:
+        return (' - the keytab has %s: the realm in other letters, and Kerberos realms are '
+                'case-sensitive. Make the keytab again with -princ %s' % (same[0], want))
+    realm = want.rpartition('@')[2]
+    other = sorted({p.rpartition('@')[2] for p in have
+                    if p.rpartition('@')[2] != realm and p.rpartition('@')[2].upper() == realm.upper()})
+    if other:
+        return (' - the keytab\'s realm is %s, the ticket\'s %s: Kerberos realms are '
+                'case-sensitive. Make the keytab again with -princ HTTP/<name>@%s'
+                % (other[0], realm, realm))
+    if have:
+        return ' - the keytab has %s' % ', '.join(have)[:200]
+    return ''
+
+
+def krb_realm_case(entries, realms):
+    """The keytab's principals whose realm is one of the realms set, written in other letters."""
+    out = []
+    for e in entries or []:
+        p = str(e.get('principal') or '')
+        r = p.rpartition('@')[2]
+        if r and r not in realms and r.upper() in {x.upper() for x in realms} and p not in out:
+            out.append(p)
+    return out
 
 
 def krb_refused_event(h, part, why, principal=''):
@@ -1403,7 +1441,8 @@ def krb_view(h):
     store = h.store
     row = krb_keytab_row(store)
     keytab = krb_keytab_view(row)
-    principals = {e['principal'].upper() for e in (row or {}).get('entries') or []}
+    exact = {e['principal'] for e in (row or {}).get('entries') or []}
+    principals = {x.upper() for x in exact}
     parts = {}
     for part in KRB_PARTS:
         realm, where = krb_realm(h.d, part)
@@ -1424,8 +1463,12 @@ def krb_view(h):
     names = []
     for one in krb_names(store, h.headers.get('X-Acme-Host') or ''):
         spn = 'HTTP/%s' % one['name']
-        by_name = [r for r in realms if ('%s@%s' % (spn, r)).upper() in principals]
-        one.update(spn=spn, in_keytab='name' if by_name else ('key' if principals else ''))
+        # Exactly (1.0.164): HTTP/name@corp.local is no key for the tickets of CORP.LOCAL.
+        by_name = [r for r in realms if '%s@%s' % (spn, r) in exact]
+        by_case = [r for r in realms if ('%s@%s' % (spn, r)).upper() in principals]
+        one.update(spn=spn, in_keytab='name' if by_name else 'case' if by_case else (
+            '' if not principals else 'key' if not realms or any(
+                x.rpartition('@')[2] in realms for x in exact) else 'case'))
         names.append(one)
     nodes = []
     now = time.time()
@@ -1446,6 +1489,8 @@ def krb_view(h):
     # is MERIT for merit.cz where the domain is MERIT_NT.
     domain = parts['admin']['names']['netbios'] if parts['admin']['directory'] else \
         parts['portal']['names']['netbios']
+    if keytab:
+        keytab['realm_case'] = krb_realm_case(keytab['entries'], realms)
     return {'keytab': keytab, 'parts': parts, 'names': names, 'nodes': nodes, 'realms': realms,
             'domain': domain, 'account': KRB_ACCOUNT_DEFAULT, 'lib': krb_lib_state(),
             'ntlm': 'never taken'}
