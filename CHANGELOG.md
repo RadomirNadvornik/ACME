@@ -4,6 +4,8 @@ Newest first. Each version's section is what the pages show before an
 upgrade (and, going back, what is given up), so it says what changed for
 the people who run acme - one `## X.Y.Z - date` heading per version.
 
+## 1.0.164 - not released
+
 ## 1.0.163 - 2026-12-03
 
 - Who may reach the pages from the command line: `acme --web-access` shows the lists of the enrolment pages, the administration and the health check (and whether nginx of each node has them); `acme --web-access admin=everybody`, `portal=10.0.0.0/8,192.168.1.5`, `all=everybody` sets them as Settings → Firewall and access does - on trial, kept with `acme --change-keep fw`. In the console under Cluster, VIP address and maintenance.
