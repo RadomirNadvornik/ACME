@@ -6,6 +6,8 @@ the people who run acme - one `## X.Y.Z - date` heading per version.
 
 ## 1.0.163 - not released
 
+- Who may reach the pages from the command line: `acme --web-access` shows the lists of the enrolment pages, the administration and the health check (and whether nginx of each node has them); `acme --web-access admin=everybody`, `portal=10.0.0.0/8,192.168.1.5`, `all=everybody` sets them as Settings → Firewall and access does - on trial, kept with `acme --change-keep fw`. In the console under Cluster, VIP address and maintenance.
+
 ## 1.0.162 - 2026-12-01
 
 - DNSSEC: a signed MX (and SOA, SRV - any record with a name inside) is checked right - the name came compressed and in capitals as servers send it and was signed in its canonical form, so every signed zone with an MX was said to fail ("the signature by key ... does not verify") while the resolver said it validated.

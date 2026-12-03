@@ -390,6 +390,21 @@ A team's webhooks are kept sealed: `acme --api POST /api/teams/hooks -` with the
 *View as* is a sign-in of the pages and the saved views are the pages' lists - neither has a
 command line.
 
+## Who may reach the pages (Settings → Firewall and access) (1.0.163)
+
+| | |
+|---|---|
+| `acme --web-access [--json]` | who may reach the enrolment pages (`/`), the administration (`/admin/`) and the health check (`/healthz`): *everybody* or *only from* a list; whether nginx of each node has it so already; a change waiting to be kept |
+| `acme --web-access PART=WHO...` | set it: PART is `portal`, `admin`, `health` or `all` (the three at once); WHO is `everybody` (or `all`) or addresses and networks, IPv4 or IPv6, with commas. A part not named stays as it is. The same as the page: on trial for `fw_confirm_min` minutes - kept with `acme --change-keep fw`, put back at once with `acme --change-back fw`; written into Events; refused when high security wants the administration only from given networks |
+
+```bash
+acme --web-access all=everybody
+acme --web-access admin=10.0.0.0/8,192.168.1.5 portal=everybody
+acme --change-keep fw
+```
+
+127.0.0.1, ::1, the other node and the VIP address are always let in. In the console (`acme --console`): *Cluster, VIP address and maintenance → Who may reach the pages*.
+
 ## Who is signed in (Settings → Accounts → Signed in now)
 
 | | |

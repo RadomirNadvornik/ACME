@@ -77,7 +77,9 @@ It opens on the **live log** (every line); Esc goes to the main menu.
   key** opens the same window for a key typed.
 - **Cluster**: maintenance of this node (on / off, why), the VIP address moved
   to a node picked from the list (the one holding it marked), replication
-  paused / resumed. **Upgrades → from the web**: what is newer at
+  paused / resumed, **who may reach the pages** (the enrolment pages, the
+  administration, the health check or all three: everybody or only from
+  addresses and networks - on trial, kept at once or later; 1.0.163). **Upgrades → from the web**: what is newer at
   upgrade_url, a version picked, Yes, then every node upgraded one at a time
   with its progress bars.
 - **Certificates** (`c`): everything the Certificates pages do - the

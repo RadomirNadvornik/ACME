@@ -1442,6 +1442,48 @@ class Console(object):
                 self.act('--change-keep' if act == 'keep' else '--change-back', x['kind'],
                          *(['--node', x['node']] if x.get('node') else []))
                 self.st_now = True
+        def access():
+            # Who may reach the pages (1.0.163), as Settings - Firewall and access sets it.
+            got = self.out('--web-access') or {}
+            now = got.get('access') or {}
+            def words(one):
+                one = one or {}
+                if one.get('any'):
+                    return 'everybody'
+                return ', '.join(one.get('from') or []) or '?'
+            part = self.choose('Who may reach the pages', [
+                ('portal', 'Enrolment pages  /         - %s' % words(now.get('portal'))),
+                ('admin', 'Administration   /admin/   - %s' % words(now.get('admin'))),
+                ('health', 'Health check     /healthz  - %s' % words(now.get('health'))),
+                ('all', 'All three at once')],
+                '127.0.0.1, ::1, the other node and the VIP address are always let in.')
+            if not part:
+                return
+            one = (now.get(part) or {}) if part != 'all' else {}
+            got = self.form('Who may reach the pages - %s' % part, [
+                {'key': 'who', 'label': 'who', 'kind': 'choice', 'options': [
+                    ('any', 'everybody'), ('from', 'only from')],
+                 'value': 'any' if one.get('any') or part == 'all' else 'from'},
+                {'key': 'nets', 'label': 'addresses', 'value': ', '.join(one.get('from') or []),
+                 'help': 'Addresses and networks, IPv4 or IPv6, with commas '
+                         '(10.0.0.0/8, 192.168.1.5).',
+                 'when': lambda v: v.get('who') == 'from',
+                 'check': lambda x, v: None if v.get('who') != 'from' or x.strip() else
+                 'give an address or a network'}])
+            if not got:
+                return
+            who = 'everybody' if got['who'] == 'any' else \
+                ','.join(x for x in re.split(r'[\s,;]+', got['nets']) if x)
+            if not self.confirm('Who may reach the pages', '%s: %s. The change is on trial: '
+                                'not kept in time, it goes back by itself.' % (part, who),
+                                'Change it'):
+                return
+            if self.act('--web-access', '%s=%s' % (part, who)) == 0:
+                self.st_now = True
+                if self.confirm('Keep the change', 'Check that the pages and SSH still '
+                                'answer, then keep it. Not kept, it goes back by itself.',
+                                'Keep it', 'Not yet'):
+                    self.act('--change-keep', 'fw')
         return self.sub('Cluster, VIP address and maintenance', [
             ('0', 'Keep or put back a change on trial (network, firewall)', trials),
             ('1', 'The cluster', lambda: self.act('--ha-status')),
@@ -1453,6 +1495,7 @@ class Console(object):
                                             'it is resumed.')),
             ('6', 'Resume replication', lambda: self.act('--ha-resume')),
             ('7', 'Compare the two databases', lambda: self.act('--ha-compare')),
+            ('8', 'Who may reach the pages (everybody or only from)', access),
         ])
 
     # ---- settings on the text screen: arrows, Enter, a window to change one (1.0.134)

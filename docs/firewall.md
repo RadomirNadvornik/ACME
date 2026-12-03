@@ -111,7 +111,20 @@ IPv6.
 iptables -S ACME-IN; ip6tables -S ACME-IN
 grep -n acme /etc/sysconfig/iptables
 acme --web-status                  # what root did last, node by node
+acme --web-access                  # who may reach the pages, and nginx of each node
 ```
+
+## From the command line (1.0.163)
+
+```
+acme --web-access all=everybody                         # the three pages for everybody
+acme --web-access admin=10.0.0.0/8,192.168.1.5          # the administration only from these
+acme --web-access portal=everybody health=10.1.1.0/24   # several parts at once
+acme --change-keep fw                                   # keep it (else it goes back)
+```
+
+The same as the page (the trial, the event, the checks); in the console:
+*Cluster, VIP address and maintenance → Who may reach the pages*.
 
 ## On trial (1.0.137)
 

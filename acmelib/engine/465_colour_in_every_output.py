@@ -876,6 +876,11 @@ def build_parser():
                    'database\'s tables; the database itself is not touched. Every node, one at '
                    'a time (--yes: without asking)')
     g.add_argument('--rename-from-opt', action='store_true', help=argparse.SUPPRESS)
+    g.add_argument('--web-access', nargs='*', metavar='PART=WHO', help='who may reach the '
+                   'pages (Settings - Firewall and access): without PART=WHO, the lists as they '
+                   'are; PART is admin, portal, health or all, WHO is everybody or addresses and '
+                   'networks with commas (admin=10.0.0.0/8,192.168.1.5); a part not given stays '
+                   'as it is. On trial: keep it with --change-keep fw')
     g.add_argument('--change-keep', metavar='net|fw', choices=('net', 'fw'),
                    help='keep a change on trial: a node\'s new network (with --node) or the '
                         'firewall - not kept, it goes back by itself')
@@ -1850,6 +1855,91 @@ def cli_ha_compare(store, pal, as_json=False):
                             'acme --ha-status; the node that was away is rebuilt with '
                             'acme --ha-resync --yes ON THAT NODE.'))
     return 0 if same else 4
+
+
+WEB_ACCESS_EVERYBODY = ('everybody', 'all', 'any', 'everyone', '*', '0.0.0.0/0')
+
+
+def web_access_parse(words, now):
+    """--web-access PART=WHO ...: the three lists as /api/firewall takes them, the parts not
+    named as they are now (1.0.163)."""
+    want = {k: {'any': bool((now.get(k) or {}).get('any')),
+                'from': list((now.get(k) or {}).get('from') or [])} for k in ACCESS_WORDS}
+    for w in words:
+        part, eq, who = str(w).partition('=')
+        part, who = part.strip().lower(), who.strip()
+        if not eq or not who:
+            raise SystemExit('acme: %s: give PART=WHO - e.g. admin=everybody or '
+                             'admin=10.0.0.0/8,192.168.1.5' % w)
+        parts = list(ACCESS_WORDS) if part == 'all' else [part]
+        if parts[0] not in ACCESS_WORDS:
+            raise SystemExit('acme: %s: the part is admin, portal, health or all' % part)
+        if who.lower() in WEB_ACCESS_EVERYBODY:
+            one = {'any': True, 'from': []}
+        else:
+            nets = [x for x in re.split(r'[\s,;]+', who) if x]
+            if any(x.lower() in WEB_ACCESS_EVERYBODY for x in nets):
+                raise SystemExit('acme: %s: everybody, or a list of addresses - not both' % w)
+            one = {'any': False, 'from': nets}
+        for k in parts:
+            want[k] = dict(one, **{'from': list(one['from'])})
+    return want
+
+
+def cli_web_access(args, pal, store):
+    """Who may reach the pages on the command line (1.0.163), as Settings - Firewall and
+    access sets it: through the same route, so the trial, the event, the check of high
+    security and of nobody shut out are those of the pages."""
+    who = cli_who()
+    d = Daemon(store, serve=False)
+    if args.web_access:
+        now = cli_api(d, who, 'GET', '/api/firewall').get('access') or {}
+        want = web_access_parse(args.web_access, now)
+        got = cli_api(d, who, 'POST', '/api/firewall', dict(want, action='access'))
+        if not args.json:
+            print(pal.ok_line(got.get('message') or 'kept'))
+            n = fw_trial_min()
+            if n:
+                print(pal.warn_line('on trial: not kept within %d min, it goes back by itself - '
+                                    'keep it with  acme --change-keep fw' % n))
+    v = cli_api(d, who, 'GET', '/api/firewall')
+    a = v.get('access') or {}
+    nodes = [{'node': x.get('name'), 'nginx': x.get('access') or {}} for x in v.get('nodes') or []]
+    if args.json:
+        print(json.dumps({'access': {k: a.get(k) for k in ACCESS_WORDS},
+                          'from_nginx': bool(a.get('from_nginx')), 'nodes': nodes,
+                          'trials': [x for x in trials_view(store) if x['kind'] == 'fw']},
+                         indent=2, default=str, ensure_ascii=False))
+        return 0
+
+    def words(one):
+        if not isinstance(one, dict) or not one:
+            return '?'
+        if one.get('any'):
+            return 'everybody'
+        return ('only from ' + ', '.join(one['from'])) if one.get('from') else \
+            '? (nginx not read)'
+    print('who may reach the pages%s:' % (' (as nginx has it - never set here)'
+                                         if a.get('from_nginx') else ''))
+    for k, label in (('portal', 'portal  /'), ('admin', 'admin   /admin/'),
+                     ('health', 'health  /healthz')):
+        print('  %-18s %s' % (label, words(a.get(k))))
+    print(pal.dim('  always let in: 127.0.0.1, ::1, the other node and the VIP address'))
+    for x in nodes:
+        ng = x['nginx']
+        if not ng:
+            continue
+        same = all(bool((ng.get(k) or {}).get('any')) == bool((a.get(k) or {}).get('any')) and
+                   sorted((ng.get(k) or {}).get('from') or []) ==
+                   sorted((a.get(k) or {}).get('from') or []) for k in ACCESS_WORDS)
+        print('  nginx on %-10s %s' % (x['node'], pal.good('as above') if same else pal.warn(
+            'not yet: ' + '; '.join('%s %s' % (k, words(ng.get(k))) for k in ACCESS_WORDS))))
+    for t in trials_view(store):
+        if t['kind'] == 'fw':
+            print(pal.warn_line('the change waits to be kept: %d min left - acme --change-keep fw'
+                                ' (or --change-back fw)' % max(0, int((t['until'] - time.time())
+                                                                     // 60))))
+    return 0
 
 
 def cli_web(args, pal, store):
@@ -3237,7 +3327,7 @@ def cli_main(argv=None):
     # Anything not its default is asked (1.0.207) - --proxy-test alone is '' -,
     # and a default is not: --reboot, --db-tls-ca and --days have one, and
     # `acme` alone printed the help, not the status.
-    acted = any(v != parser.get_default(k) and v != []
+    acted = any((v != parser.get_default(k) and v != []) or (k == 'web_access' and v is not None)
                 for k, v in vars(args).items()
                 if k not in ('no_color', 'json', 'debug', 'config', 'limit', 'hours', 'search',
                              'role', 'note', 'yes', 'replace', 'invert', 'pending', 'no_qr',
@@ -3445,6 +3535,8 @@ def cli_main(argv=None):
             print('  the authority ends %s' % datetime.fromtimestamp(
                 v['authority_end'][0]).strftime('%Y-%m-%d'))
         return 0
+    if args.web_access is not None:
+        return cli_web_access(args, pal, store)
     if args.change_keep or args.change_back:
         kind = args.change_keep or args.change_back
         act = 'keep' if args.change_keep else 'back'
