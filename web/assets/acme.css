@@ -145,7 +145,7 @@
   [hidden]{display:none !important}
 
   header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-  header h1{font-size:19px;margin:0;font-weight:650;letter-spacing:.2px}
+  header h1{font-size:19px;margin:0;font-weight:600;letter-spacing:0}
   header .host{color:var(--tx-dim);font-weight:400}
   .spacer{flex:1}
   .updated{color:var(--tx-mut);font-size:13px;text-align:right;line-height:1.35;
@@ -163,9 +163,9 @@
   .tabs{display:flex;gap:4px;margin-bottom:12px;border-bottom:1px solid var(--line);
         flex-wrap:wrap}
   .tabs button{appearance:none;background:none;border:0;border-bottom:2px solid transparent;
-    color:var(--tx-dim);font:inherit;font-weight:600;font-size:13px;padding:7px 13px;
+    color:var(--tx-dim);font:inherit;font-size:13px;padding:7px 13px;
     cursor:pointer;border-radius:6px 6px 0 0;transition:color .15s,border-color .15s;
-    display:inline-flex;align-items:center;gap:8px}
+    display:inline-flex;align-items:center;gap:8px;font-weight:500}
   .tabs button svg{opacity:.8}
   .tabs button[aria-selected="true"] svg{opacity:1}
   .tabs button:hover{color:var(--tx)}
@@ -173,7 +173,7 @@
   .tabs .count:empty{display:none}
   @media (max-width:760px){.tabs button span:not(.count){display:none}
     .tabs{gap:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .tabs button{padding:7px 9px;flex:none}}
-  .tabs button[aria-selected="true"]{color:var(--info);border-bottom-color:var(--info)}
+  .tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
 
   /* The doors under the chart. The same idea as the tabs along the top and
      deliberately quieter: these are one card's own tabs, not the page's. */
@@ -249,8 +249,8 @@
   .guide-note.warn{background:var(--warn-bg);color:var(--tx)}
   .guide > .guide-code{margin-left:0;margin-bottom:14px}
   .tabs .count{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:999px;
-    background:var(--panel2);color:var(--tx-mut);font-size:12px;font-weight:700}
-  .tabs button[aria-selected="true"] .count{background:var(--info-bg);color:var(--info)}
+    background:var(--panel2);color:var(--tx-mut);font-size:12px;font-weight:600}
+  .tabs button[aria-selected="true"] .count{background:var(--surface-blue-subtle);color:var(--text-on-blue-subtle)}
   .tabs .count.hot{background:var(--crit-bg);color:var(--crit)}
 
   .grid{display:grid;gap:14px}
@@ -266,10 +266,10 @@
   .full{grid-column:1/-1}
   @media (max-width:560px){.halves,.thirds{grid-template-columns:minmax(0,1fr)}}
 
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
-        padding:17px 19px;min-width:0}
-  .card h2{margin:0 0 10px;font-size:13px;font-weight:650;color:var(--tx);
-           display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .card{background:var(--panel);border-radius:var(--r);
+        padding:17px 19px;min-width:0;border:1px solid var(--border-subtle);border-top-color:var(--border-shiny);box-shadow:var(--elevation)}
+  .card h2{margin:0 0 10px;font-size:13px;color:var(--tx);
+           display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:600}
   .card h2 .right{margin-left:auto;font-size:13px;font-weight:500;color:var(--tx-dim)}
   /* One card after another down a page is spaced; cards side by side in a
      grid are not, because a margin there does not separate them - the gap
@@ -295,34 +295,36 @@
      kinds of thing. So each is a column: label at the top, number under it,
      and whatever words there are pushed to the bottom. */
   .metric{display:flex;flex-direction:column;min-height:100%}
-  .metric .label{font-size:12px;font-weight:700;
-                 color:var(--tx-mut);margin-bottom:9px;min-height:15px}
-  .metric .value{font-size:32px;font-weight:680;line-height:1.05;letter-spacing:-.5px}
+  .metric .label{font-size:12px;margin-bottom:9px;min-height:15px;font-weight:500;color:var(--tx-dim);display:flex;align-items:center;gap:6px}
+  .metric .value{line-height:1.05;font-size:27px;font-weight:650;letter-spacing:0;font-variation-settings:var(--font-axes-headings)}
   .metric .value .unit{font-size:13px;font-weight:600;color:var(--tx-dim);margin-left:3px}
   .metric .sub{color:var(--tx-dim);font-size:13px;margin-top:6px;margin-bottom:0}
   /* the row they sit in stretches them all to the tallest */
   .grid.top{align-items:stretch}
   .grid.top > .card{display:flex;flex-direction:column}
-  .metric.ok .value{color:var(--ok)} .metric.warn .value{color:var(--warn)}
-  .metric.crit .value{color:var(--crit)} .metric.info .value{color:var(--info)}
+  .metric .label::before{content:'';flex:none;width:6px;height:6px;border-radius:999px;background:var(--tx-mut)}
+  .metric.ok .label::before{background:var(--ok)} .metric.warn .label::before{background:var(--warn)}
+  .metric.crit .label::before{background:var(--crit)} .metric.info .label::before{background:var(--info)}
+  .metric .value{color:var(--tx)}
+  .metric.warn .value{color:var(--warn)} .metric.crit .value{color:var(--crit)}
 
-  .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
-        font-weight:600;font-size:13px;border:1px solid transparent}
-  .pill .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
-  .pill.ok{background:var(--ok-bg);color:var(--ok);border-color:color-mix(in oklch, var(--ok) 30%, transparent)}
-  .pill.warn{background:var(--warn-bg);color:var(--warn);border-color:color-mix(in oklch, var(--warn) 30%, transparent)}
-  .pill.crit{background:var(--crit-bg);color:var(--crit);border-color:color-mix(in oklch, var(--crit) 30%, transparent)}
+  .pill{display:inline-flex;align-items:center;border-radius:999px;border:1px solid transparent;padding:0 10px;height:26px;gap:6px;font-size:12px;font-weight:500}
+  .pill .dot{border-radius:50%;flex:0 0 auto;width:7px;height:7px}
+  .pill.ok{background:var(--surface-green-subtle);color:var(--text-on-green-subtle);border-color:transparent}
+  .pill.warn{background:var(--surface-amber-subtle);color:var(--text-on-amber-subtle);border-color:transparent}
+  .pill.crit{background:var(--surface-red-subtle);color:var(--text-on-red-subtle);border-color:transparent}
   .pill.unknown{background:var(--panel2);color:var(--tx-dim)}
   .pill.ok .dot{background:var(--ok)} .pill.warn .dot{background:var(--warn)}
   .pill.crit .dot{background:var(--crit);animation:pulse 1.4s infinite}
   .pill.unknown .dot{background:var(--tx-mut)}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  @media (prefers-reduced-motion: reduce){.pill.crit .dot{animation:none}}
   /* Something turning while a machine that is not this one is being waited
      for. A directory takes as long as it takes, and a page that shows
      nothing at all while it does reads as a page that did nothing. */
   @keyframes turn{to{transform:rotate(360deg)}}
 
-  .tag{display:inline-block;padding:1px 7px;border-radius:6px;font-size:12px;font-weight:700;white-space:nowrap}
+  .tag{display:inline-block;white-space:nowrap;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;line-height:20px;background:var(--surface-neutral-subtle);color:var(--text-on-neutral-subtle)}
   /* A pill has seven pixels of padding of its own. Where the pill is the
      whole of a cell's contents, those seven pixels sit between the word
      above the column and the first letter under it, and a column of pills
@@ -340,14 +342,14 @@
      lined up with the heading above it. What the pull-back is about is the
      first pill under the heading; whether something follows it in the same
      cell has nothing to do with that. */
-  td:not(:first-child) > .tag:first-child{margin-left:-7px}
+  td:not(:first-child) > .tag:first-child{margin-left:-8px}
   /* Names on one line of a list: small enough to sit inside a line of the
      grey text around them, and in the typeface a name is written in. */
   .namesrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}
   .tag.namepill{text-transform:none;font-size:12px;padding:0 5px;
                 font-family:var(--mono);letter-spacing:0}
-  .tag.ok{background:var(--ok-bg);color:var(--ok)}
-  .tag.warn{background:var(--warn-bg);color:var(--warn)}
+  .tag.ok{background:var(--surface-green-subtle);color:var(--text-on-green-subtle)}
+  .tag.warn{background:var(--surface-amber-subtle);color:var(--text-on-amber-subtle)}
   /* A tag whose text is somebody's own word - a VLAN named after a
      department rather than numbered - and which upper case would mangle. */
   .tag.asgiven{text-transform:none;letter-spacing:.2px}
@@ -360,22 +362,27 @@
                  color:var(--tx)}
 
   .aclpreview .mine{color:var(--tx-mut)}
-  .tag.crit{background:var(--crit-bg);color:var(--crit)}
-  .tag.info{background:var(--info-bg);color:var(--info)}
+  .tag.crit{background:var(--surface-red-subtle);color:var(--text-on-red-subtle)}
+  .tag.info{background:var(--surface-blue-subtle);color:var(--text-on-blue-subtle)}
   /* good / bad as the panes write them (1.0.108: YES, LOCKED, DONE, REFUSED drew without colour) */
-  .tag.good{background:var(--ok-bg);color:var(--ok)}
-  .tag.bad{background:var(--crit-bg);color:var(--crit)}
-  .tag.dim{background:var(--panel2);color:var(--tx-dim)}
-  .tag.violet{background:var(--violet-bg);color:var(--violet)}
-  .tag.load{background:color-mix(in oklch, var(--load) 14%, transparent);color:var(--load)}
+  .tag.good{background:var(--surface-green-subtle);color:var(--text-on-green-subtle)}
+  .tag.bad{background:var(--surface-red-subtle);color:var(--text-on-red-subtle)}
+  .tag.dim{background:var(--surface-neutral-subtle);color:var(--text-on-neutral-subtle)}
+  .tag.violet{background:var(--surface-violet-subtle);color:var(--text-on-violet-subtle)}
+  .tag.load{background:color-mix(in oklch, var(--load) 16%, var(--panel));color:var(--tx)}
+  /* a state says itself with a dot too, so it reads without the colour */
+  .tag:is(.ok,.good,.warn,.crit,.bad,.info,.load)::before{content:'';display:inline-block;width:6px;height:6px;
+    border-radius:999px;margin-right:6px;vertical-align:1px;background:var(--tx-mut)}
+  .tag:is(.ok,.good)::before{background:var(--ok)} .tag.warn::before{background:var(--warn)}
+  .tag:is(.crit,.bad)::before{background:var(--crit)} .tag.info::before{background:var(--info)}
+  .tag.load::before{background:var(--load)}
 
   table{width:100%;border-collapse:collapse;font-size:13px}
   /* Digits of one width in every table: "3 s ago", counters, times redrawn every 5 s keep
      their width, and the columns laid out by them do not twitch. */
   td{font-variant-numeric:tabular-nums}
-  th{text-align:left;font-size:12px;
-     color:var(--tx-mut);font-weight:700;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);
-     white-space:nowrap}
+  th{text-align:left;font-size:12px;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);
+     white-space:nowrap;font-weight:600;color:var(--tx-dim)}
   td{padding:7px 10px 7px 0;border-bottom:1px solid color-mix(in oklch, var(--line) 55%, transparent);vertical-align:top}
 
   /* Room down the left of every table for the bar that marks a row.
@@ -425,10 +432,7 @@
   .card table tbody tr:hover,
   .facet table tbody tr:hover,
   table.plain tbody tr:hover,
-  table.plain.tight tbody tr:hover{background:color-mix(in oklch, var(--info) 8%, transparent)}
-  .card table tbody tr:hover > td:first-child,
-  .facet table tbody tr:hover > td:first-child,
-  table.plain tbody tr:hover > td:first-child{box-shadow:inset 3px 0 0 var(--info)}
+  table.plain.tight tbody tr:hover{background:var(--surface-main-dim)}
   table.plain tbody tr{cursor:default}
   /* ---- anything on the front page that can be pressed -------------------
      A number nobody can get behind is a number somebody has to go and look
@@ -436,13 +440,12 @@
      whole page is the same gesture: point at it, press it, read it. The
      highlight is what says so before the press. */
   table.plain tbody tr.tappable{cursor:pointer}
-  table.plain tbody tr.tappable:hover{background:color-mix(in oklch, var(--info) 8%, transparent)}
-  table.plain tbody tr.tappable:hover td:first-child{box-shadow:inset 3px 0 0 var(--info)}
-  table.plain tbody tr.tappable:focus-visible{outline:2px solid var(--info);outline-offset:-2px}
+  table.plain tbody tr.tappable:hover{background:var(--surface-main-dim)}
+  table.plain tbody tr.tappable:focus-visible{outline-offset:-2px;outline:2px solid var(--accent)}
   .card.tappable{cursor:pointer;transition:border-color .15s,background .15s,transform .06s}
-  .card.tappable:hover{border-color:color-mix(in oklch, var(--info) 45%, transparent);background:var(--panel2)}
+  .card.tappable:hover{border-color:var(--border-strong);background:var(--surface-main-dim)}
   .card.tappable:active{transform:translateY(1px)}
-  .card.tappable:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+  .card.tappable:focus-visible{outline-offset:2px;outline:none;box-shadow:var(--focus-ring)}
   /* The little arrow in the corner. It is drawn only on hover: four cards
      each wearing one at rest is four pieces of furniture saying the same
      thing the highlight already says. */
@@ -473,12 +476,13 @@
   h3.peek-h{margin:18px 0 8px;font-size:13px;font-weight:700;color:var(--tx-dim)}
   h3.peek-h:first-child{margin-top:0}
 
-  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--tx);
-       font:inherit;font-weight:600;font-size:13px;padding:9px 15px;border-radius:6px;
+  .btn{appearance:none;color:var(--tx);
+       font:inherit;font-size:13px;padding:9px 15px;border-radius:6px;
        cursor:pointer;transition:border-color .15s,background .15s,transform .05s;
-       display:inline-flex;align-items:center;gap:8px}
-  .btn:hover:not(:disabled){border-color:var(--info);color:var(--info)}
+       display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border-strong);background:var(--surface-control);font-weight:500;box-shadow:var(--elevation)}
+  .btn:hover:not(:disabled){border-color:var(--border-strong);color:var(--tx);background:color-mix(in oklch, var(--surface-control) 92%, var(--tx))}
   .btn:active:not(:disabled){transform:translateY(1px)}
+  .btn:focus-visible{outline:none;box-shadow:var(--focus-ring)}
   .btn:disabled{opacity:.45;cursor:not-allowed}
   .btn.danger:hover:not(:disabled){border-color:var(--crit);color:var(--crit)}
   .btn.primary{background:var(--info-bg);border-color:color-mix(in oklch, var(--info) 35%, transparent);color:var(--info)}
@@ -661,7 +665,7 @@
   select{appearance:none;font-weight:600;padding:9px 32px 9px 12px;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%238b94a3' d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
     background-repeat:no-repeat;background-position:right 10px center;background-size:14px}
-  input[type=checkbox]{width:16px;height:16px;accent-color:var(--info);cursor:pointer}
+  input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--accent)}
   /* A row's own buttons and pickers on one line, the same height, centred
      (1.10.201): a picker beside small buttons stood taller and lower. */
   select.small{font-size:12px;padding:6px 30px 6px 11px;border-radius:6px;
@@ -2031,23 +2035,21 @@ table td.mono, table td > .mono, table td > span.mono, .fields dd{white-space:no
 body{font-size:13px}
 /* -- controls ------------------------------------------------------------ */
 input[type=text],input[type=search],input[type=password],input[type=number],input[type=email],
-input[type=url],input[type=tel],input[type=date],input[type=time],select{
-  height:var(--h);padding:0 12px;font-size:13px;line-height:1.2;border-radius:var(--rad);
-  background-color:var(--panel2);color:var(--tx);border:1px solid var(--line);font-family:inherit}
+input[type=url],input[type=tel],input[type=date],input[type=time],select{height:var(--h);padding:0 12px;font-size:13px;line-height:1.2;border-radius:var(--rad);color:var(--tx);font-family:inherit;background-color:var(--surface-control);border:1px solid var(--border-strong);box-shadow:var(--embossment)}
 select{padding:0 34px 0 12px}
 input.mono,textarea.mono{font-family:var(--mono);font-size:13px}
-textarea{border-radius:var(--rad);padding:10px 12px;background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+textarea{border-radius:var(--rad);padding:10px 12px;color:var(--tx);background:var(--surface-control);border:1px solid var(--border-strong);box-shadow:var(--embossment)}
 input:disabled,select:disabled,textarea:disabled{opacity:.5;cursor:not-allowed;background-color:var(--panel2);color:var(--tx-dim)}
 /* The box inside a switch stays hidden while disabled (1.0.164): the rule above showed it,
    a checkbox over the switch while the console at login was being switched. */
 .sw input, .sw input:disabled{opacity:0;width:0;height:0;margin:0}
-input:focus,select:focus,textarea:focus{border-color:var(--info);box-shadow:0 0 0 3px color-mix(in oklch, var(--info) 15%, transparent)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in oklch, var(--accent) 25%, transparent)}
 .btn,.btn.cmd{height:var(--h);padding:0 16px;font-size:13px;border-radius:var(--rad);gap:8px;
   display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1}
 .btn.small,.btn.cmd.small{height:var(--h-s);padding:0 12px;font-size:12px;border-radius:6px}
 .btn.iconbtn,.btn.iconbtn.small{width:var(--h-s);height:var(--h-s);padding:0;justify-content:center;border-radius:6px}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-solid)}
-.btn.primary:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:var(--on-solid)}
+.btn.primary{background:var(--accent);color:var(--on-solid);border-color:transparent}
+.btn.primary:hover:not(:disabled){color:var(--on-solid);background:color-mix(in oklch, var(--accent) 88%, var(--tx));border-color:transparent}
 .btn.primary svg{opacity:1}
 .btn.danger{color:var(--crit);border-color:color-mix(in oklch, var(--crit) 45%, transparent);background:var(--crit-bg)}
 .btn.danger:hover:not(:disabled){background:color-mix(in oklch, var(--crit) 22%, transparent);color:var(--crit);border-color:var(--crit)}
