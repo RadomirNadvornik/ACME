@@ -1093,6 +1093,23 @@ function showMe() {
     };
     lsec.appendChild(formField('The language of these pages', lang));
 
+    /* The colour scheme: dark (the default), light, or the device's own - kept with the account
+       and in a cookie, so the sign-in page and the portal come in it too; no reload needed. */
+    var tsec = el('div', 'me-sec');
+    tsec.appendChild(el('h3', '', 'Appearance'));
+    body.appendChild(tsec);
+    var theme = selectBox([['dark', 'Dark'], ['light', 'Light'], ['system', 'As the device']],
+                          document.documentElement.getAttribute('data-theme') || 'dark');
+    theme.onchange = function () {
+      var want = theme.value;
+      api('prefs', {theme: want}).then(function () {
+        document.documentElement.setAttribute('data-theme', want);
+        document.cookie = 'acme_theme=' + want + '; path=/; max-age=31536000; SameSite=Strict'
+          + (location.protocol === 'https:' ? '; Secure' : '');
+      }).catch(oops);
+    };
+    tsec.appendChild(formField('The colours of these pages', theme));
+
     /* Passkeys - Face ID, Touch ID (1.0.53): while a passkey is a way of the second step, the
        account's own - listed, renamed, taken away, one of this device added. */
     if (ME.passkeys_on) body.appendChild(meSecPasskeys());
@@ -14101,7 +14118,7 @@ function txEditable(ed, f, doc) {
       ed.style.outline = on ? '2px solid #2563eb' : (ed._hover ? '1px dashed #60a5fa' : (changed ? '1px dashed #f59e0b' : '1px dashed transparent'));
       ed.style.outlineOffset = '3px';
       ed.style.borderRadius = '3px';
-      ed.style.background = on ? 'rgba(37,99,235,.06)' : '';
+      ed.style.background = on ? 'color-mix(in oklch, var(--accent) 6%, transparent)' : '';
     }
     ed.classList.toggle('tx-changed', changed);
     if (ed._mark2) ed._mark2(changed);

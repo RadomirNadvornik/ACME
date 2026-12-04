@@ -663,15 +663,17 @@ $site    = (string) ($initial['site'] ?? '');
 $title   = $site !== '' ? $site . ' · ACME' : 'acme';
 $lang    = acme_lang_pick($me, (string) ($health['lang'] ?? 'cs'));
 $load    = $lang !== 'en' && acme_lang_pack($lang) !== null;
+$theme   = acme_theme_pick($me);
+acme_theme_remember($me, $theme);
 if ($me && ($_COOKIE['acme_lang'] ?? '') !== $lang) {
     setcookie('acme_lang', $lang, ['expires' => time() + 365 * 86400, 'path' => '/',
               'secure' => acme_https(), 'httponly' => false, 'samesite' => 'Strict']);
 }
 ?>
 <!doctype html>
-<html lang="<?= h($lang) ?>" class="app-shell-root<?= $load ? ' i18n-wait' : '' ?>">
+<html lang="<?= h($lang) ?>" data-theme="<?= h($theme) ?>" class="app-shell-root<?= $load ? ' i18n-wait' : '' ?>">
 <head>
-<?php acme_head($title, $lang, $load, $nonce, '/'); ?>
+<?php acme_head($title, $lang, $load, $nonce, '/', $theme); ?>
 <?php if ($me && is_file(dirname(__DIR__) . '/assets/certs.css')): ?>
 <link rel="stylesheet" nonce="<?= h($nonce) ?>" href="/assets/certs.css?v=<?= h(ACME_VERSION . '-' . (int) @filemtime(dirname(__DIR__) . '/assets/certs.css')) ?>">
 <?php endif; ?>
