@@ -2667,14 +2667,18 @@ function drawSettings() {
 /* Name, control, then the words, each in its own row of the grid, so every
    box on a row starts at the same height even where one name takes two
    lines (1.0.20). */
-/* What a setting does, in three lines at most (1.0.156): a click opens the
+/* What a setting does, in two lines at most (1.0.156): a click opens the
    rest in place; the whole is on the name and its (i) as well. */
 function saysClamped(words) {
   var box = saysBlock(words);
   box.classList.add('clamp');
   box.addEventListener('click', function () { box.classList.toggle('open'); });
-  /* Marked once drawn, so only a text that is cut looks like one. */
-  setTimeout(function () { if (box.scrollHeight > box.clientHeight + 2) box.classList.add('cut'); }, 0);
+  /* Marked once it is seen (and again when its width changes), so only a text
+     that is cut looks like one - at drawing time it is not on the page yet. */
+  foldMeasured(box, function () {
+    if (!box.isConnected || !box.clientHeight || box.classList.contains('open')) return;
+    box.classList.toggle('cut', box.scrollHeight > box.clientHeight + 2);
+  });
   return box;
 }
 function settingItem(s) {
