@@ -173,6 +173,8 @@
   .tabs .count:empty{display:none}
   @media (max-width:760px){.tabs button span:not(.count){display:none}
     .tabs{gap:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .tabs button{padding:7px 9px;flex:none}}
+  /* ...but the chosen one keeps its word: an icon alone does not say where one is */
+  @media (max-width:760px){.tabs button[aria-selected="true"] span:not(.count){display:inline}}
   .tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
 
   /* The doors under the chart. The same idea as the tabs along the top and
@@ -301,6 +303,15 @@
   .metric .sub{color:var(--tx-dim);font-size:13px;margin-top:6px;margin-bottom:0}
   /* the row they sit in stretches them all to the tallest */
   .grid.top{align-items:stretch}
+  /* the certificates' four tiles two by two on a phone, not four screens tall */
+  #ov-row1{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+  /* The server's own state under the certificates' tiles - this server, high availability, the
+     database, maintenance, isemon: a strip of small tiles, a word each rather than a headline. */
+  .ov-strip{margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+  .ov-strip > .card.metric{padding:12px 16px}
+  .ov-strip .metric .label{margin-bottom:4px;min-height:0}
+  .ov-strip .metric .value{font-size:16px;font-weight:600;font-variation-settings:var(--font-axes-body)}
+  .ov-strip .metric .sub{font-size:12px;margin-top:2px}
   .grid.top > .card{display:flex;flex-direction:column}
   .metric .label::before{content:'';flex:none;width:6px;height:6px;border-radius:999px;background:var(--tx-mut)}
   .metric.ok .label::before{background:var(--ok)} .metric.warn .label::before{background:var(--warn)}

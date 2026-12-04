@@ -8986,7 +8986,9 @@ function drawOverviewCerts(box, d, counts, total) {
   var row1 = $('ov-row1');
   var grid = row1 || el('div', 'grid top ct-ovtiles');
   if (row1) Array.prototype.slice.call(row1.querySelectorAll('.ct-ovtile')).forEach(function (n) { n.remove(); });
-  var anchor = row1 ? $('card-isemon') : null;
+  /* in front of isemon's tile while it stood in this row; it is in the server's strip now */
+  var isemonTile = $('card-isemon');
+  var anchor = row1 && isemonTile && isemonTile.parentNode === row1 ? isemonTile : null;
   var says = {'': 'Every certificate acme keeps: how many are valid and how many are being renewed.',
               expiring: 'The certificates that end within ' + days + ' days.',
               failed: 'What failed: renewals, and deployments to the targets.',
@@ -9017,7 +9019,7 @@ function drawOverviewCerts(box, d, counts, total) {
     if (anchor) grid.insertBefore(card, anchor); else grid.appendChild(card);
   });
   if (!row1) box.appendChild(grid);
-  var ch = el('div', 'card full ct-ovcard');
+  var ch = el('div', 'card ct-ovcard');
   var h = el('h2', 'ct-ovchart-h', 'When certificates run out');
   /* The window looked at (1.0.77): chosen, kept in this browser - the next 12 weeks were all. */
   var spanSel = selectBox(OV_SPANS.map(function (x) { return [x[0], tr(x[1])]; }), d.span || ovSpan());
@@ -9053,7 +9055,6 @@ function drawOverviewCerts(box, d, counts, total) {
     lg.appendChild(s);
   });
   ch.appendChild(lg);
-  box.appendChild(ch);
   var halves = el('div', 'grid halves ct-ovhalves');
   /* what runs out soonest */
   var s1 = el('div', 'card ct-ovcard');
@@ -9083,8 +9084,9 @@ function drawOverviewCerts(box, d, counts, total) {
     s1.appendChild(l1);
   }
   halves.appendChild(s1);
-  /* what needs a look: the daemon's own alerts */
-  var s2 = el('div', 'card ct-ovcard');
+  /* what needs a look: the daemon's own alerts - first under the tiles and the whole width, as
+     what is to be done comes before what is only to be known */
+  var s2 = el('div', 'card full ct-ovcard ct-ovlook');
   var fails = rowsOf(d.alerts || d.failures);
   var h2 = el('h2', '', 'What needs a look');
   if (fails.length) h2.appendChild(el('span', 'right tag ' + (fails.some(function (a) { return a.level === 'bad'; }) ? 'crit' : 'warn'), num(fails.length)));
@@ -9130,7 +9132,8 @@ function drawOverviewCerts(box, d, counts, total) {
     }
     s2.appendChild(l2);
   }
-  halves.appendChild(s2);
+  box.appendChild(s2);
+  halves.appendChild(ch);
   box.appendChild(halves);
   /* recent jobs */
   var s3 = el('div', 'card full ct-ovcard');
