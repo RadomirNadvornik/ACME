@@ -239,7 +239,7 @@
 
 /* or from the network (1.0.156): what a server serves, or a file at an address */
 .cv-online{display:flex;flex-direction:column;gap:10px;margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--info) 6%,var(--panel2)),var(--panel2))}
+  background:var(--panel2)}
 .cv-online-h{display:flex;align-items:center;gap:8px;color:var(--tx)}
 .cv-online-h .cv-ic{color:var(--info);display:inline-flex}
 .cv-online-seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
@@ -278,7 +278,7 @@
 @keyframes cvspin{to{transform:rotate(360deg)}}
 .cv-trep{display:flex;flex-direction:column;gap:14px;min-width:0}
 .cv-thero{display:flex;gap:22px;align-items:center;flex-wrap:wrap;padding:20px 22px;border:1px solid var(--line);border-radius:12px;
-  background:radial-gradient(120% 160% at 0% 0%,color-mix(in srgb,var(--cv-g) 20%,transparent),transparent 55%),var(--panel2)}
+  background:var(--panel2)}
 .cv-thero.g-ap,.cv-thero.g-a{--cv-g:var(--ok)}
 .cv-thero.g-am,.cv-thero.g-b{--cv-g:var(--warn)}
 .cv-thero.g-c,.cv-thero.g-d{--cv-g:var(--load)}
@@ -452,7 +452,7 @@
 .cv-rec code{font-size:12px;overflow-wrap:anywhere}
 .cv-rec > .cv-tp{justify-self:start}
 .cv-rec-ttl{white-space:nowrap}
-.cv-dhero{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:18px 22px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--info) 13%,var(--panel2)),var(--panel2))}
+.cv-dhero{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:18px 22px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
 .cv-dhero-ic{display:inline-flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:12px;background:color-mix(in srgb,var(--info) 20%,var(--panel));color:var(--info);flex:none}
 .cv-nsl{display:flex;flex-direction:column;gap:6px}
 .cv-ns{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--line)}

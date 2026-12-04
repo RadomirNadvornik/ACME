@@ -13,7 +13,7 @@
   color:var(--tx-dim);font-size:13px;font-weight:600;white-space:nowrap;transition:background .15s,color .15s}
 .cal-segb:hover{color:var(--tx);background:var(--panel2)}
 .cal-segb:focus-visible{outline:2px solid var(--info);outline-offset:1px}
-.cal-segb.on{color:var(--tx);background:linear-gradient(180deg,color-mix(in srgb,var(--info) 22%,var(--panel2)),color-mix(in srgb,var(--info) 12%,var(--panel2)));
+.cal-segb.on{color:var(--tx);background:color-mix(in srgb,var(--info) 22%,var(--panel2));
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--info) 40%,transparent)}
 .cal-segb.on .cal-ic{color:var(--info)}
 .card.cal-on .ct-filters,.card.cal-on #ct-table,.card.cal-on #ct-pager{display:none !important}
@@ -167,7 +167,7 @@
 
 /* ---- the subscription ---- */
 .cal-subhero{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:12px;border:1px solid var(--line);
-  background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--info) 12%,transparent),transparent 60%),var(--panel2)}
+  background:var(--panel2)}
 .cal-subhero > .cal-ic{width:46px;height:46px;border-radius:12px;color:var(--info);background:var(--info-bg)}
 .cal-subhero p{margin:4px 0 0}
 .cal-link{display:flex;gap:8px;margin:14px 0 0;min-width:0}

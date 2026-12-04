@@ -12,7 +12,7 @@
 /* the head: the certificate, its source, validation and deployments */
 .rp-hero{display:flex;gap:22px;align-items:stretch;flex-wrap:wrap;padding:18px 20px;
   border:1px solid var(--line);border-radius:var(--r);
-  background:linear-gradient(135deg,color-mix(in oklch, var(--info) 10%, transparent),color-mix(in oklch, var(--violet) 7%, transparent) 60%,transparent),var(--panel)}
+  background:var(--panel)}
 .rp-hero-l{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:10px}
 .rp-hero-t{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .rp-hero-ic{color:var(--accent)}

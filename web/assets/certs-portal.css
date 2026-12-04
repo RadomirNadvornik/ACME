@@ -131,10 +131,10 @@ td.cp-changed{color:var(--warn);font-weight:600}
 /* ---- 1.0.125: the portal redesigned (portal-teams.css has the team workspace) ------------- */
 .cp-card h2.cp-title{font-size:16px;gap:12px}
 .cp-title-ic{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:12px;flex:none;
-  color:var(--info);background:linear-gradient(135deg,color-mix(in oklch, var(--info) 22%, transparent),color-mix(in oklch, var(--violet) 16%, transparent));border:1px solid color-mix(in oklch, var(--info) 25%, transparent)}
+  color:var(--info);background:color-mix(in oklch, var(--info) 22%, transparent);border:1px solid color-mix(in oklch, var(--info) 25%, transparent)}
 .portal .card.cp-card{padding:18px 20px;border-radius:12px}
 .portal .card.pt-hello{border-radius:12px;border-color:color-mix(in oklch, var(--info) 22%, transparent);
-  background:radial-gradient(700px 200px at 0% 0%,color-mix(in oklch, var(--info) 13%, transparent),transparent 60%),var(--panel)}
+  background:var(--panel)}
 .cp-lede{margin-top:-2px}
 .cp-skel-card{display:flex;flex-direction:column;gap:14px}
 .cp-skel-h{height:22px;width:220px}
@@ -142,7 +142,7 @@ td.cp-changed{color:var(--warn);font-weight:600}
 .cp-skel-dot{width:70px;height:20px;border-radius:999px;flex:none}
 .cp-skel-line{height:13px;flex:1}
 .cp-skel-short{height:13px;width:90px;flex:none}
-.cp-empty .ct-blank-ic{background:radial-gradient(circle at 30% 25%,color-mix(in oklch, var(--info) 28%, transparent),color-mix(in oklch, var(--violet) 10%, transparent))}
+.cp-empty .ct-blank-ic{background:var(--surface-blue-subtle)}
 .cp-pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px 6px 6px;color:var(--tx-dim);font-size:13px}
 .cp-pager-w{margin-right:auto;font-variant-numeric:tabular-nums}
 .cp-pager-n{font-variant-numeric:tabular-nums;min-width:52px;text-align:center}

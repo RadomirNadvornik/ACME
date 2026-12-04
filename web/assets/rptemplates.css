@@ -11,8 +11,7 @@
 @media (prefers-reduced-motion:reduce){.rpf-dlg *{animation:none !important;transition:none !important}}
 
 .rpf-lede{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:12px;border:1px solid var(--line);
-  background:radial-gradient(110% 150% at 0% 0%,color-mix(in srgb,var(--violet) 12%,transparent),transparent 55%),
-    radial-gradient(90% 140% at 100% 100%,color-mix(in srgb,var(--info) 10%,transparent),transparent 60%),var(--panel2)}
+  background:var(--panel2)}
 .rpf-lede > .rpf-ic{width:44px;height:44px;border-radius:12px;color:var(--violet);background:var(--violet-bg)}
 .rpf-lede p{margin:4px 0 0;max-width:760px}
 
@@ -61,7 +60,7 @@
 .rpf-back:hover{background:var(--info-bg)}
 .rpf-back:focus-visible{outline:2px solid var(--info)}
 .rpf-hero{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:12px;border:1px solid color-mix(in srgb,var(--rpf-t) 30%,var(--line));
-  background:radial-gradient(120% 160% at 0% 0%,color-mix(in srgb,var(--rpf-t) 13%,transparent),transparent 60%),var(--panel2);--rpf-t:var(--info)}
+  background:var(--panel2);--rpf-t:var(--info)}
 .rpf-hero .rpf-tile{width:52px;height:52px;border-radius:12px}
 .rpf-hw b{font-size:16px}
 .rpf-hw p{margin:3px 0 0}

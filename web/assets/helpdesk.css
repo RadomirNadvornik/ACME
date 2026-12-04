@@ -1,5 +1,5 @@
 /* ui-lint: off - Jira's own blues, for what comes from Jira */
-:root{--jira:#2684ff;--jira-deep:#0052cc;--jira-link:light-dark(#0052cc,#4c9aff)}
+:root{--jira:#2684ff;--jira-link:light-dark(#0052cc,#4c9aff)}
 /* ui-lint: on */
 /* helpdesk.css - Settings → Helpdesk (Jira) (1.0.152, helpdesk.js): a hero with the state and
    the numbers, tabs, cards; colours only from the theme's variables. */
@@ -10,17 +10,16 @@
 
 /* the hero */
 .hd-hero{position:relative;display:flex;flex-direction:column;gap:16px;padding:20px 22px;border:1px solid var(--line);border-radius:12px;overflow:hidden;
-  background:radial-gradient(130% 150% at 0% 0%,color-mix(in srgb,var(--hd-m) 18%,transparent),transparent 55%),
-             radial-gradient(90% 120% at 100% 0%,color-mix(in srgb,var(--jira) 14%,transparent),transparent 60%),var(--panel);
+  background:var(--panel);
   box-shadow:0 1px 2px color-mix(in oklch, var(--shadow) 20%, transparent),0 16px 40px -26px color-mix(in srgb,var(--hd-m) 60%,transparent)}
 .hd-hero.m-off{--hd-m:var(--tx-mut)}
 .hd-hero.m-trial{--hd-m:var(--violet)}
 .hd-hero.m-live{--hd-m:var(--ok)}
-.hd-hero::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--hd-m),color-mix(in srgb,var(--hd-m) 30%,transparent))}
+.hd-hero::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--hd-m)}
 .hd-hero-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;min-width:0}
 .hd-logo{flex:none;width:58px;height:58px;border-radius:12px;display:grid;place-items:center;
-  background:linear-gradient(145deg,color-mix(in srgb,var(--jira) 22%,var(--panel2)),var(--panel2));
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--jira) 35%,transparent),0 8px 20px -10px var(--jira-deep)}
+  background:var(--panel2);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--jira) 35%,transparent)}
 .hd-hero-tw{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:6px}
 .hd .hd-hero-t{margin:0;font-size:22px;font-weight:700;letter-spacing:-.2px}
 .hd-hero-s{margin:0;color:var(--tx-dim);font-size:13px;line-height:1.45}
@@ -61,7 +60,7 @@ a.hd-pill:hover{filter:brightness(1.15);text-decoration:underline}
 /* the numbers */
 .hd-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .hd-tile{position:relative;display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);min-width:0;
-  background:linear-gradient(160deg,color-mix(in srgb,var(--hd-t) 10%,var(--panel2)),var(--panel2) 70%)}
+  background:var(--panel2)}
 .hd-tile.t-ok{--hd-t:var(--ok)}
 .hd-tile.t-warn{--hd-t:var(--warn)}
 .hd-tile.t-bad{--hd-t:var(--crit)}
@@ -87,7 +86,7 @@ a.hd-pill:hover{filter:brightness(1.15);text-decoration:underline}
   font-size:13px;font-weight:600;color:var(--tx-dim);white-space:nowrap;transition:background .15s,color .15s}
 .hd-tab:hover{color:var(--tx);background:var(--panel2)}
 .hd-tab:focus-visible{outline:2px solid var(--info);outline-offset:1px}
-.hd-tab.on{color:var(--tx);background:linear-gradient(180deg,color-mix(in srgb,var(--info) 16%,var(--panel2)),var(--panel2));
+.hd-tab.on{color:var(--tx);background:color-mix(in srgb,var(--info) 16%,var(--panel2));
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--info) 40%,transparent)}
 .hd-tab.on .hd-ic{color:var(--info)}
 .hd-tab-n{font-style:normal;font-size:12px;font-weight:750;min-width:18px;padding:1px 6px;border-radius:999px;background:var(--warn-bg);color:var(--warn);text-align:center}
@@ -100,7 +99,7 @@ a.hd-pill:hover{filter:brightness(1.15);text-decoration:underline}
 
 /* cards */
 .hd-card{display:flex;flex-direction:column;gap:12px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;min-width:0;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--hd-k,var(--info)) 5%,var(--panel)),var(--panel) 60%);
+  background:var(--panel);
   border-top:3px solid color-mix(in srgb,var(--hd-k,var(--info)) 65%,var(--line))}
 .hd-card.k-info{--hd-k:var(--info)}
 .hd-card.k-ok{--hd-k:var(--ok)}
@@ -165,7 +164,7 @@ a.hd-pill:hover{filter:brightness(1.15);text-decoration:underline}
 .hd-tkr{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
 .hd-tkr.gone{opacity:.75}
 .hd-tkk{flex:none;font:700 12px/1 var(--mono);padding:7px 10px;border-radius:6px;color:#fff;text-decoration:none; /* ui-lint: keep - white on Jira's blue */
-  background:linear-gradient(135deg,var(--jira),var(--jira-deep));box-shadow:0 4px 12px -6px var(--jira-deep)}
+  background:var(--jira)}
 a.hd-tkk:hover{filter:brightness(1.1)}
 .hd-tkw{display:flex;flex-direction:column;gap:4px;min-width:0}
 .hd-tkw b{font-size:13px;overflow-wrap:anywhere}
@@ -173,8 +172,8 @@ a.hd-tkk:hover{filter:brightness(1.1)}
 /* the categories */
 .hd-cat{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);
   transition:border-color .15s,box-shadow .15s,opacity .15s;opacity:.78;min-width:0}
-.hd-cat.on{opacity:1;border-color:color-mix(in srgb,var(--info) 40%,var(--line));box-shadow:0 10px 26px -18px color-mix(in srgb,var(--info) 70%,transparent);
-  background:linear-gradient(180deg,color-mix(in srgb,var(--info) 6%,var(--panel)),var(--panel) 60%)}
+.hd-cat.on{opacity:1;border-color:color-mix(in srgb,var(--info) 40%,var(--line));box-shadow:var(--elevation);
+  background:color-mix(in srgb,var(--info) 6%,var(--panel))}
 .hd-cat-h{display:flex;align-items:center;gap:10px}
 .hd-cat-ic{width:34px;height:34px;border-radius:6px;align-items:center;justify-content:center;color:var(--tx-dim);background:var(--panel2)}
 .hd-cat.on .hd-cat-ic{color:var(--info);background:var(--info-bg)}

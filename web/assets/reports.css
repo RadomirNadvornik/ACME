@@ -10,7 +10,7 @@
 
 /* the bar over the cards */
 .rpt-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);
-  background:radial-gradient(120% 160% at 0% 0%,color-mix(in srgb,var(--info) 12%,transparent),transparent 60%),var(--panel)}
+  background:var(--panel)}
 .rpt-bar-w{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 260px}
 .rpt-bar-w b{display:block;font-size:13px}
 .rpt-bar-s{display:block}
@@ -23,7 +23,7 @@
 .rpt-empty-h h3{margin:2px 0 4px;font-size:16px}
 .rpt-empty-h p{margin:0;max-width:720px}
 .rpt-empty-ic{width:56px;height:56px;border-radius:12px;align-items:center;justify-content:center;color:var(--info);
-  background:linear-gradient(135deg,color-mix(in srgb,var(--info) 22%,var(--panel2)),color-mix(in srgb,var(--violet) 16%,var(--panel2)))}
+  background:color-mix(in srgb,var(--info) 22%,var(--panel2))}
 .rpt-kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .rpt-kinds.compact{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
 .rpt-kind{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:5px;padding:14px;border-radius:12px;cursor:pointer;min-width:0;
@@ -48,7 +48,7 @@
 .rpt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
 .rpt-card{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px 16px 14px;border:1px solid var(--line);border-radius:var(--r);min-width:0;
   border-top:3px solid color-mix(in srgb,var(--rpt-c,var(--info)) 70%,var(--line));
-  background:linear-gradient(180deg,color-mix(in srgb,var(--rpt-c,var(--info)) 6%,var(--panel)),var(--panel) 70%);
+  background:var(--panel);
   box-shadow:0 1px 2px color-mix(in oklch, var(--shadow) 18%, transparent);transition:border-color .15s,box-shadow .15s}
 .rpt-card:hover{border-color:color-mix(in srgb,var(--rpt-c,var(--info)) 40%,var(--line));box-shadow:0 10px 26px color-mix(in oklch, var(--shadow) 22%, transparent)}
 .rpt-card.paused{opacity:.85}
@@ -143,9 +143,9 @@
 /* a team's Digest tab */
 .rpt-dg{display:flex;flex-direction:column;gap:14px;min-width:0}
 .rpt-dg-hero{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:16px 18px;border:1px solid var(--line);border-radius:var(--r);
-  background:radial-gradient(120% 160% at 0% 0%,color-mix(in srgb,var(--tx-mut) 10%,transparent),transparent 60%),var(--panel)}
+  background:var(--panel)}
 .rpt-dg-hero.on{border-color:color-mix(in srgb,var(--ok) 35%,var(--line));
-  background:radial-gradient(120% 160% at 0% 0%,color-mix(in srgb,var(--ok) 14%,transparent),transparent 60%),var(--panel)}
+  background:color-mix(in srgb,var(--ok) 6%,var(--panel))}
 .rpt-dg-hic{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:12px;color:var(--tx-dim);background:var(--panel2);
   box-shadow:inset 0 0 0 1px var(--line)}
 .rpt-dg-hero.on .rpt-dg-hic{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 35%,transparent)}

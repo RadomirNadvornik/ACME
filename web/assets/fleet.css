@@ -15,8 +15,7 @@
 /* ---- the hero ---- */
 .fl-hero{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(240px,340px);gap:22px;align-items:center;padding:18px 20px;
   border:1px solid var(--line);border-radius:12px;
-  background:radial-gradient(110% 150% at 0% 0%,color-mix(in srgb,var(--ok) 10%,transparent),transparent 55%),
-    radial-gradient(90% 140% at 100% 100%,color-mix(in srgb,var(--violet) 12%,transparent),transparent 60%),var(--panel);
+  background:var(--panel);
   box-shadow:0 10px 30px -18px color-mix(in oklch, var(--shadow) 60%, transparent)}
 .fl-hero-ring{display:flex;align-items:center;gap:16px}
 .fl-hero-mid{min-width:0;display:flex;flex-direction:column;gap:10px}
@@ -123,7 +122,7 @@
 /* ---- groups ---- */
 .fl-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
 .fl-group{position:relative;display:flex;flex-direction:column;gap:10px;padding:14px 15px 13px;border:1px solid var(--line);border-radius:12px;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--fl-c,var(--info)) 9%,var(--panel)),var(--panel) 46%);overflow:hidden;
+  background:var(--panel);overflow:hidden;
   box-shadow:0 8px 22px -16px color-mix(in oklch, var(--shadow) 65%, transparent);transition:border-color .15s,transform .15s var(--fl-ease);animation:fl-in .22s var(--fl-ease)}
 .fl-group::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:var(--fl-c,var(--info))}
 .fl-group:hover{border-color:color-mix(in srgb,var(--fl-c,var(--info)) 45%,var(--line))}
@@ -226,7 +225,7 @@
 .fl-tpl{display:flex;flex-direction:column;gap:8px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0;
   transition:border-color .15s}
 .fl-tpl:hover{border-color:color-mix(in srgb,var(--violet) 40%,var(--line))}
-.fl-tpl.own{background:linear-gradient(180deg,color-mix(in srgb,var(--violet) 7%,var(--panel)),var(--panel) 55%)}
+.fl-tpl.own{background:var(--panel)}
 .fl-tpl-h{display:flex;align-items:center;gap:10px}
 .fl-tpl-ic{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:12px;font-weight:800;
   color:var(--info);background:var(--info-bg)}
