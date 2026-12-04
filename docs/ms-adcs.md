@@ -28,9 +28,12 @@ always encrypted (packet privacy): no IIS, no Web Enrollment, nothing installed 
    request id is kept in the module's state, under the request's public key. The
    job ends with *the CA holds the request N … acme asks for it again at the next
    try*; every later try asks `certnew.cer?ReqID=N` until it is issued (or
-   denied). Set **Keep the key** on certificates whose template needs approval:
-   a new key makes a new request (the old pending one is for a key acme no
-   longer uses).
+   denied). The request is kept by the certificate (not by its key), with its
+   key and CSR sealed beside it (1.0.80): a renewal that makes a new key each
+   time still finds it, and the certificate issued after the approval comes
+   with the key of the request - *Keep the key* is not needed. No new request
+   is filed while one waits; a denied one is let go and the next try files a
+   new one.
 4. The certificate is checked to be for the request's key before it is taken.
 
 ## Signing in

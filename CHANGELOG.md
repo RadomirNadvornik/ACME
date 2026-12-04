@@ -6,6 +6,8 @@ the people who run acme - one `## X.Y.Z - date` heading per version.
 
 ## 1.0.165 - not released
 
+- Docs: the three Microsoft CA modules no longer ask for *Keep the key* on certificates whose template needs a certificate manager's approval - the request waiting at the CA has been kept by the certificate with its own key since 1.0.80.
+
 ## 1.0.164 - 2026-12-03
 
 - Signing in with Windows: a keytab whose realm is written in small letters (`ktpass -princ HTTP/acme.corp.loc@corp.loc`) is said as that. Kerberos realms are case-sensitive, so it holds no key for the tickets of CORP.LOC and every sign-in was refused with "ticket not accepted"; the card still showed the names *by name* in the keytab (it compared without regard to case). Now the names are marked *the realm in other letters - not taken*, the keytab's card warns, and the refusal in Events says which principal the keytab has and the `-princ` to make it with.

@@ -43,8 +43,8 @@ server, no password in acme).
    * *under submission* (5, the template wants a certificate manager's approval): the
      request ID is kept in the module's state with the request's key (sealed) and the
      job says so; every later try asks the CA for that request ID with no request
-     (MS-WCCE's retrieval) until it is issued or denied. Set **Keep the key** on such
-     certificates.
+     (MS-WCCE's retrieval) until it is issued or denied. Kept by the certificate, so a
+     renewal with a new key still finds it; *Keep the key* is not needed.
    * *denied* (2) or an error code: said in words, the CA's own message with it
      (e.g. `0x80094012`: the user may not enroll for the template).
 

@@ -169,4 +169,4 @@ offered and allowed - nothing is requested.
 | `0x80070005` - access denied | the CA's Security: Request Certificates for the computer account |
 | `0x800706ba` - RPC server unavailable | the CA's name, DNS, the firewall (135 and the dynamic ports) |
 | `0x80094800` - the CA does not offer the template | publish it on the CA; give its name, not its display name |
-| pending | approve it (certsrv.msc → Pending Requests → Issue); set **Keep the key** on the certificate |
+| pending | approve it (certsrv.msc → Pending Requests → Issue); acme fetches it at the next try, with the key of the request it kept (*Keep the key* is not needed) |
